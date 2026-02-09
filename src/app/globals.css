@@ -1,26 +1,181 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --accent: #4aadd2;
+  --accent-light: #e8f4f8;
+  --accent-dark: #2c8aaf;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-accent: var(--accent);
+  --color-accent-light: var(--accent-light);
+  --color-accent-dark: var(--accent-dark);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ── Base ────────────────────────────────────── */
+
+html,
+body {
+  height: 100%;
+  height: 100dvh;
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+  background: #f8f8f8;
+}
+
+/* ── Glassmorphism ───────────────────────────── */
+
+.glass {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.glass-strong {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+/* ── Theme transition on interactive elements ── */
+
+button,
+a,
+input,
+select,
+textarea,
+.glass,
+.card,
+.fab,
+.badge {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    color 0.35s ease,
+    transform 0.15s ease;
+}
+
+/* Keep map internals snappy — no transition lag */
+.gm-style,
+.gm-style * {
+  transition: none !important;
+}
+
+/* ── Hide scrollbar but keep scrollable ──────── */
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ── Marker pulse ring for in-stock pins ─────── */
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.marker-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--accent);
+  animation: pulse-ring 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  z-index: -1;
+}
+
+/* ── Subtle float animation for FAB ──────────── */
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.fab-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* ── Safe area padding ───────────────────────── */
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ── Google Maps info-window font fix ────────── */
+
+.gm-style .gm-style-iw-c {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  border-radius: 16px !important;
+  padding: 4px !important;
+}
+
+.gm-style .gm-style-iw-d {
+  overflow: auto !important;
+}
+
+/* ── Accent-aware focus ring ─────────────────── */
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-light) !important;
+  outline: none;
+}
+
+/* ── Google Places autocomplete dropdown ─────── */
+
+.pac-container {
+  z-index: 10000 !important;
+  border-radius: 12px !important;
+  border: none !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12) !important;
+  margin-top: 4px !important;
+  font-family: var(--font-geist-sans), system-ui, sans-serif !important;
+}
+
+.pac-item {
+  padding: 8px 14px !important;
+  font-size: 14px !important;
+  cursor: pointer !important;
+  border-top: 1px solid #f0f0f0 !important;
+}
+
+.pac-item:first-child {
+  border-top: none !important;
+}
+
+.pac-item:hover {
+  background: var(--accent-light) !important;
+}
+
+.pac-item-query {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+
+.pac-icon {
+  display: none !important;
 }
