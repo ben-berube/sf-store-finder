@@ -165,10 +165,22 @@ function AppContent() {
     }
   }, []);
 
+  // ─── Active flavor filter name (null = show all) ──
+  const flavorFilter = flavor.id === "all" ? null : flavor.name;
+
   // ─── Filtered + sorted pins ───────────────────
   const sortedPins = useMemo(() => {
     let result = [...pins];
 
+    // Flavor filter from picker
+    if (flavorFilter) {
+      const fq = flavorFilter.toLowerCase();
+      result = result.filter(
+        (p) => p.flavors?.toLowerCase().includes(fq)
+      );
+    }
+
+    // Text search
     if (search) {
       const q = search.toLowerCase();
       result = result.filter(
@@ -212,11 +224,22 @@ function AppContent() {
     }
 
     return result;
-  }, [pins, search, sort, userLocation]);
+  }, [pins, flavorFilter, search, sort, userLocation]);
 
   // ─── Render ───────────────────────────────────
   return (
     <div className="h-[100dvh] w-full relative overflow-hidden">
+      {/* Color wash overlay when flavor is active */}
+      <div
+        className="absolute inset-0 z-[1] pointer-events-none transition-opacity duration-500"
+        style={{
+          background: flavorFilter
+            ? `radial-gradient(ellipse at top, var(--accent-light) 0%, transparent 60%)`
+            : "none",
+          opacity: flavorFilter ? 0.6 : 0,
+        }}
+      />
+
       {/* Full-screen Map */}
       <MapView
         pins={sortedPins}
@@ -251,10 +274,12 @@ function AppContent() {
               </div>
             </div>
             <div
-              className="rounded-full px-3 py-1.5 text-[11px] font-bold text-white shadow-sm"
+              className="rounded-full px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-all duration-300"
               style={{ backgroundColor: "var(--accent)" }}
             >
-              {pins.length} spot{pins.length !== 1 ? "s" : ""}
+              {flavorFilter
+                ? `${sortedPins.length} / ${pins.length}`
+                : `${pins.length} spot${pins.length !== 1 ? "s" : ""}`}
             </div>
           </div>
 
