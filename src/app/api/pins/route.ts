@@ -1,55 +1,31 @@
-import { NextRequest, NextResponse } from "next/server";
-import { sql } from "@/lib/db";
-import type { NewPin } from "@/lib/types";
+import { NextRequest } from "next/server";
+import { pinsBackend } from "@/lib/server/backend";
+import { failure, json, readJson } from "@/lib/server/http";
+import { parseNewPin } from "@/lib/server/pin-input";
 
+export const dynamic = "force-dynamic";
+
+/**
+ * Verified sightings, newest first.
+ *
+ * Without POSTGRES_URL this returns sample preview rows instead, each flagged
+ * `sample: true`, and the `x-zap-data-mode` response header reads "sample".
+ */
 export async function GET() {
   try {
-    const { rows } = await sql`
-      SELECT * FROM pins ORDER BY created_at DESC
-    `;
-    return NextResponse.json(rows);
+    return json(await pinsBackend().list());
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Database error";
-    // Table might not exist yet
-    if (message.includes("does not exist")) {
-      return NextResponse.json([]);
-    }
-    return NextResponse.json({ error: message }, { status: 500 });
+    return failure(error);
   }
 }
 
 export async function POST(request: NextRequest) {
-  const body: NewPin = await request.json();
-
-  if (
-    !body.name ||
-    typeof body.lat !== "number" ||
-    typeof body.lng !== "number"
-  ) {
-    return NextResponse.json(
-      { error: "name, lat, and lng are required" },
-      { status: 400 }
-    );
-  }
+  const parsed = parseNewPin(await readJson(request));
+  if (!parsed.ok) return json({ error: parsed.error }, 400);
 
   try {
-    const { rows } = await sql`
-      INSERT INTO pins (name, address, lat, lng, price, availability, flavors, notes)
-      VALUES (
-        ${body.name},
-        ${body.address || null},
-        ${body.lat},
-        ${body.lng},
-        ${body.price || null},
-        ${body.availability || null},
-        ${body.flavors || null},
-        ${body.notes || null}
-      )
-      RETURNING *
-    `;
-    return NextResponse.json(rows[0], { status: 201 });
+    return json(await pinsBackend().insert(parsed.value), 201);
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Database error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return failure(error);
   }
 }

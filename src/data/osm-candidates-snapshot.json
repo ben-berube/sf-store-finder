@@ -1,0 +1,5 @@
+{
+  "fetchedAt": null,
+  "source": "OpenStreetMap via Overpass API. Refresh with: npm run snapshot:candidates",
+  "elements": []
+}

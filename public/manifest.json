@@ -4,8 +4,8 @@
   "description": "Community-powered Zyn finder for San Francisco",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#4AADD2",
+  "background_color": "#F5F2EC",
+  "theme_color": "#F5F2EC",
   "icons": [
     {
       "src": "/icon-192.png",
