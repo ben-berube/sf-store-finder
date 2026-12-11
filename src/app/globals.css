@@ -1,133 +1,1038 @@
 @import "tailwindcss";
 
+/* ── Sunlit porcelain + brushed aluminum ─────────────────────────────────── */
+
+/* Registered as colours so a flavor change glides across the whole UI. */
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #dd4a1f;
+}
+
+@property --accent-light {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fbeae3;
+}
+
+@property --accent-dark {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b03814;
+}
+
 :root {
-  --accent: #4aadd2;
-  --accent-light: #e8f4f8;
-  --accent-dark: #2c8aaf;
+  transition:
+    --accent 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    --accent-light 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    --accent-dark 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+
+  --paper: #f5f2ec;
+  --surface: #fbfaf6;
+  --raised: #ffffff;
+  --sunk: #efebe3;
+  --ink: #171614;
+  --ink-2: #55524b;
+  --ink-3: #8b867c;
+  --line: rgba(23, 22, 20, 0.09);
+  --line-strong: rgba(23, 22, 20, 0.17);
+
+  /* Flavor-reactive accent; International Orange until a flavor is picked. */
+  --accent: #dd4a1f;
+  --accent-light: #fbeae3;
+  --accent-dark: #b03814;
+
+  --in-stock: #2c9a5b;
+  --limited: #d9971a;
+  --out: #c4503c;
+  --muted: #8b867c;
+
+  --shadow-sm: 0 1px 2px rgba(23, 22, 20, 0.06), 0 1px 1px rgba(23, 22, 20, 0.04);
+  --shadow-md: 0 1px 2px rgba(23, 22, 20, 0.05), 0 6px 16px -4px rgba(23, 22, 20, 0.1);
+  --shadow-lg:
+    0 1px 2px rgba(23, 22, 20, 0.05), 0 12px 28px -8px rgba(23, 22, 20, 0.16),
+    0 32px 64px -24px rgba(23, 22, 20, 0.2);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-serif: var(--font-instrument-serif), "Iowan Old Style", Georgia, serif;
+
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-accent: var(--accent);
   --color-accent-light: var(--accent-light);
   --color-accent-dark: var(--accent-dark);
+  --color-in-stock: var(--in-stock);
+  --color-limited: var(--limited);
+  --color-out: var(--out);
+
+  --shadow-soft: var(--shadow-sm);
+  --shadow-panel: var(--shadow-md);
+  --shadow-float: var(--shadow-lg);
 }
 
-/* ── Base ────────────────────────────────────── */
+/* ── Base ─────────────────────────────────────────────────────────────────── */
 
 html,
 body {
   height: 100%;
   height: 100dvh;
+  overflow: hidden;
   overscroll-behavior: none;
-  -webkit-overflow-scrolling: touch;
-  background: #f8f8f8;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* ── Glassmorphism ───────────────────────────── */
-
-.glass {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.45);
+body {
+  font-feature-settings: "ss01", "cv11";
+  text-rendering: optimizeLegibility;
 }
 
-.glass-strong {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+button {
+  cursor: pointer;
 }
 
-/* ── Theme transition on interactive elements ── */
+button:disabled {
+  cursor: default;
+}
 
-button,
-a,
-input,
-select,
-textarea,
-.glass,
-.card,
-.fab,
-.badge {
+::selection {
+  background: var(--accent-light);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+/* A wash of the active flavor at the top of a surface. */
+.ambient {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 9%, transparent) 0,
+    transparent 150px
+  );
+}
+
+/* ── Type ─────────────────────────────────────────────────────────────────── */
+
+/* Small caps label, as stamped on equipment. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1;
+}
+
+/* ── Surfaces ─────────────────────────────────────────────────────────────── */
+
+/* Glazed porcelain: opaque enough to read on, with a lit top edge. */
+.porcelain {
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    var(--shadow-lg);
+}
+
+/* Large sheets sit over busy map content, so they give up the translucency. */
+.porcelain-solid {
+  background: var(--surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.card {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    var(--shadow-sm);
+}
+
+/* Brushed aluminum: fine horizontal grain over a soft vertical falloff. */
+.aluminum {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.16) 0 1px,
+      rgba(23, 22, 20, 0.018) 1px 2px,
+      rgba(255, 255, 255, 0) 2px 4px
+    ),
+    linear-gradient(180deg, #fdfcfa 0%, #f1eee8 46%, #e4e0d8 100%);
+  border: 1px solid rgba(23, 22, 20, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(23, 22, 20, 0.06),
+    var(--shadow-md);
+}
+
+/* A recessed channel milled into a surface. */
+.well {
+  background: var(--sunk);
+  box-shadow:
+    inset 0 1px 2px rgba(23, 22, 20, 0.1),
+    inset 0 0 0 1px rgba(23, 22, 20, 0.04),
+    0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.hairline {
+  height: 1px;
+  background: var(--line);
+}
+
+/* ── Controls ─────────────────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  user-select: none;
   transition:
-    background-color 0.35s ease,
-    border-color 0.35s ease,
-    box-shadow 0.35s ease,
-    color 0.35s ease,
-    transform 0.15s ease;
+    transform 0.16s var(--ease-out),
+    box-shadow 0.2s var(--ease-out),
+    background-color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out),
+    color 0.3s var(--ease-out),
+    opacity 0.2s;
 }
 
-/* Keep map internals snappy — no transition lag */
-.gm-style,
-.gm-style * {
-  transition: none !important;
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
-/* ── Hide scrollbar but keep scrollable ──────── */
+.btn:disabled {
+  opacity: 0.45;
+}
+
+.btn-ink {
+  background: var(--ink);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 1px 2px rgba(23, 22, 20, 0.3),
+    0 8px 18px -8px rgba(23, 22, 20, 0.5);
+}
+
+.btn-ink:hover:not(:disabled) {
+  background: #2a2925;
+}
+
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+    0 1px 2px rgba(23, 22, 20, 0.2),
+    0 10px 22px -10px var(--accent);
+}
+
+.btn-accent:hover:not(:disabled) {
+  background: var(--accent-dark);
+}
+
+.btn-plain {
+  background: var(--raised);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    var(--shadow-sm);
+}
+
+.btn-plain:hover:not(:disabled) {
+  border-color: rgba(23, 22, 20, 0.3);
+}
+
+.btn-ghost {
+  color: var(--ink-2);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(23, 22, 20, 0.05);
+  color: var(--ink);
+}
+
+.btn-sm {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  gap: 6px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--ink-2);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.16s var(--ease-out);
+}
+
+.icon-btn:hover {
+  background: rgba(23, 22, 20, 0.06);
+  color: var(--ink);
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+/* Pill toggles: filters, neighborhoods, categories. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--raised);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 #fff;
+  transition:
+    background-color 0.3s var(--ease-out),
+    border-color 0.3s var(--ease-out),
+    color 0.3s var(--ease-out),
+    transform 0.16s var(--ease-out),
+    box-shadow 0.3s var(--ease-out);
+}
+
+/* Lets three quick filters share one row on a phone. */
+.chip-tight {
+  flex: 1 1 auto;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 8px;
+  font-size: 12.5px;
+  letter-spacing: -0.01em;
+}
+
+.chip:hover {
+  border-color: rgba(23, 22, 20, 0.32);
+  color: var(--ink);
+}
+
+.chip:active {
+  transform: scale(0.96);
+}
+
+.chip[aria-pressed="true"],
+.chip[aria-selected="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 4px 10px -4px rgba(23, 22, 20, 0.5);
+}
+
+.chip-accent[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 6px 14px -6px var(--accent);
+}
+
+.chip .count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+.field {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 13px;
+  border: 1px solid var(--line-strong);
+  background: var(--raised);
+  font-size: 15px;
+  color: var(--ink);
+  box-shadow: inset 0 1px 2px rgba(23, 22, 20, 0.05);
+  transition:
+    border-color 0.25s var(--ease-out),
+    box-shadow 0.25s var(--ease-out);
+}
+
+textarea.field {
+  height: auto;
+  padding: 12px 14px;
+  line-height: 1.45;
+  resize: none;
+}
+
+.field::placeholder {
+  color: var(--ink-3);
+}
+
+.field:focus {
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 1px 2px rgba(23, 22, 20, 0.04),
+    0 0 0 4px var(--accent-light);
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  background: var(--raised);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+/* ── Badges ───────────────────────────────────────────────────────────────── */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+/* Unverified is always dashed and colourless: no status is implied. */
+.badge-unverified {
+  border: 1px dashed rgba(23, 22, 20, 0.42);
+  background: transparent;
+  color: var(--ink-2);
+}
+
+/* Sample data wears hazard stripes so it can never pass for live stock. */
+.badge-sample {
+  color: #6d4a00;
+  border: 1px solid rgba(160, 110, 0, 0.35);
+  background: repeating-linear-gradient(
+    -45deg,
+    #fbf1cf 0 6px,
+    #f6e6ad 6px 12px
+  );
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── Flavor puck ──────────────────────────────────────────────────────────── */
+
+.puck {
+  --puck: var(--accent);
+  position: relative;
+  display: block;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  flex: none;
+  /* Spun-aluminum rim. */
+  background: conic-gradient(
+    from 210deg,
+    #fdfcfa,
+    #cfcac0 12%,
+    #f8f6f2 24%,
+    #d6d1c7 38%,
+    #fdfcfa 50%,
+    #cbc6bb 63%,
+    #f6f4ef 76%,
+    #d3cec4 88%,
+    #fdfcfa
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(23, 22, 20, 0.16),
+    0 1px 1px rgba(23, 22, 20, 0.14),
+    0 5px 10px -3px rgba(23, 22, 20, 0.28);
+  transition: box-shadow 0.35s var(--ease-out);
+}
+
+/* The printed lid. */
+.puck::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background:
+    radial-gradient(120% 90% at 30% 12%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 52%),
+    radial-gradient(90% 90% at 70% 100%, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0) 60%),
+    var(--puck);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.18),
+    inset 0 2px 3px rgba(255, 255, 255, 0.25);
+}
+
+/* The debossed ring every tin lid has. */
+.puck::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+.puck > span {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.28);
+}
+
+.puck[data-active="true"] {
+  box-shadow:
+    inset 0 0 0 1px rgba(23, 22, 20, 0.16),
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--puck),
+    0 10px 22px -6px var(--puck);
+}
+
+.puck[data-size="sm"] {
+  width: 40px;
+  height: 40px;
+}
+
+.puck[data-size="sm"]::before {
+  inset: 3px;
+}
+
+.puck[data-size="sm"]::after {
+  inset: 7px;
+}
+
+.puck[data-size="sm"] > span {
+  font-size: 10px;
+}
+
+.puck[data-empty="true"] {
+  filter: saturate(0.25);
+  opacity: 0.55;
+}
+
+/* ── Map markers ──────────────────────────────────────────────────────────── */
+
+.map-surface {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.map-surface[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.map-surface[data-dragging="true"] .marker {
+  pointer-events: none;
+}
+
+.marker-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Positioned by the map engine each frame; the anchor is the point itself. */
+.marker-anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.marker {
+  --status: var(--muted);
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 7px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.marker-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  border-radius: 10px;
+  background: var(--raised);
+  border: 1px solid rgba(23, 22, 20, 0.16);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 1px 2px rgba(23, 22, 20, 0.12),
+    0 6px 12px -4px rgba(23, 22, 20, 0.22);
+  transform-origin: 50% calc(100% + 7px);
+  transition:
+    transform 0.28s var(--ease-out),
+    box-shadow 0.28s var(--ease-out),
+    background-color 0.28s var(--ease-out),
+    border-color 0.28s var(--ease-out),
+    color 0.28s var(--ease-out);
+}
+
+/* The stem that pins the tag to its exact location. */
+.marker-tag::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 9px;
+  height: 9px;
+  margin: -5px 0 0 -4.5px;
+  background: inherit;
+  border-right: 1px solid rgba(23, 22, 20, 0.16);
+  border-bottom: 1px solid rgba(23, 22, 20, 0.16);
+  border-bottom-right-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.marker-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--status);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--status) 22%, transparent);
+  flex: none;
+}
+
+.marker[data-status="in_stock"] {
+  --status: var(--in-stock);
+}
+.marker[data-status="limited"] {
+  --status: var(--limited);
+}
+.marker[data-status="out_of_stock"] {
+  --status: var(--out);
+}
+
+.marker[data-status="out_of_stock"] .marker-tag,
+.marker[data-status="not_carried"] .marker-tag {
+  color: var(--ink-3);
+  background: #f4f1eb;
+}
+
+.marker[data-status="not_carried"] .marker-dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+}
+
+/* Older reports recede so fresh ones lead the eye. */
+.marker[data-fresh="aging"] .marker-tag {
+  opacity: 0.86;
+}
+.marker[data-fresh="stale"] .marker-tag {
+  opacity: 0.7;
+}
+
+.marker[data-match="true"] .marker-tag {
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent),
+    0 6px 12px -4px rgba(23, 22, 20, 0.22);
+}
+
+.marker:hover .marker-tag,
+.marker:focus-visible .marker-tag {
+  transform: translateY(-2px) scale(1.06);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 2px 4px rgba(23, 22, 20, 0.12),
+    0 14px 22px -8px rgba(23, 22, 20, 0.34);
+}
+
+.marker[data-selected="true"] {
+  z-index: 3;
+}
+
+.marker[data-selected="true"] .marker-tag {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+  opacity: 1;
+  transform: translateY(-3px) scale(1.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 0 0 4px color-mix(in srgb, var(--accent) 34%, transparent),
+    0 18px 28px -10px rgba(23, 22, 20, 0.55);
+}
+
+.marker[data-selected="true"] .marker-tag::after {
+  border-color: var(--ink);
+}
+
+.marker[data-best="true"] .marker-tag {
+  padding-left: 6px;
+}
+
+.marker-crown {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.marker-sample {
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #f6e6ad;
+  border: 1px solid rgba(160, 110, 0, 0.4);
+  color: #6d4a00;
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+.marker[data-pending="true"] .marker-tag {
+  animation: marker-pending 1.1s ease-in-out infinite;
+}
+
+@keyframes marker-pending {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes marker-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.8);
+  }
+}
+
+.marker-tag {
+  animation: marker-drop 0.5s var(--ease-out) backwards;
+}
+
+/* Citywide view: tags collapse to status dots so the map stays legible. */
+[data-tier="far"] .marker {
+  padding-bottom: 0;
+  transform: translate(-50%, 50%);
+}
+
+[data-tier="far"] .marker-tag {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: var(--status);
+  box-shadow:
+    0 0 0 1px rgba(23, 22, 20, 0.18),
+    0 2px 5px rgba(23, 22, 20, 0.3);
+  transform-origin: 50% 50%;
+}
+
+[data-tier="far"] .marker-tag::after,
+[data-tier="far"] .marker-tag > * {
+  display: none;
+}
+
+[data-tier="far"] .marker[data-status="not_carried"] .marker-tag {
+  background: #d9d5cc;
+}
+
+[data-tier="far"] .marker[data-selected="true"] .marker-tag {
+  background: var(--ink);
+  transform: scale(1.5);
+}
+
+[data-tier="far"] .marker[data-best="true"] .marker-tag {
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 2px 5px rgba(23, 22, 20, 0.3);
+}
+
+[data-tier="mid"] .marker-sample {
+  display: none;
+}
+
+/* Inside a Google advanced marker the tag sits in normal flow. */
+.gmarker .marker {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+}
+
+[data-tier="far"] .gmarker .marker {
+  transform: translateY(50%);
+}
+
+.lead-tooltip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Lead marker on the Google map: hollow and dashed, like the canvas layer. */
+.lead-ring {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(23, 22, 20, 0.6);
+  background: rgba(251, 250, 246, 0.94);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-out);
+}
+
+.lead-ring::after {
+  content: "";
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(23, 22, 20, 0.6);
+}
+
+.lead-ring:hover,
+.lead-ring[data-active="true"] {
+  transform: scale(1.35);
+  border-color: var(--ink);
+}
+
+/* ── Place-on-map crosshair ───────────────────────────────────────────────── */
+
+.crosshair {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.crosshair::before {
+  content: "";
+  position: absolute;
+  left: -30px;
+  top: -30px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--ink);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  animation: spin 14s linear infinite;
+}
+
+.crosshair::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 2px 6px rgba(23, 22, 20, 0.4);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Price dial ───────────────────────────────────────────────────────────── */
+
+.dial {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: grab;
+}
+
+.dial:active {
+  cursor: grabbing;
+}
+
+.dial::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0 var(--fill, 0%),
+    var(--sunk) var(--fill, 0%) 100%
+  );
+  box-shadow:
+    inset 0 1px 2px rgba(23, 22, 20, 0.16),
+    0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.dial::-moz-range-track {
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0 var(--fill, 0%),
+    var(--sunk) var(--fill, 0%) 100%
+  );
+  box-shadow: inset 0 1px 2px rgba(23, 22, 20, 0.16);
+}
+
+.dial::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 34px;
+  height: 34px;
+  margin-top: -12px;
+  border-radius: 50%;
+  border: 1px solid rgba(23, 22, 20, 0.22);
+  background:
+    radial-gradient(circle at 50% 50%, var(--accent) 0 4px, transparent 4.5px),
+    conic-gradient(from 210deg, #fdfcfa, #d2cdc3 14%, #fbfaf7 30%, #d6d1c7 48%, #fdfcfa 64%, #cdc8be 82%, #fdfcfa);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 2px 4px rgba(23, 22, 20, 0.2),
+    0 8px 14px -6px rgba(23, 22, 20, 0.4);
+  transition: transform 0.18s var(--ease-out);
+}
+
+.dial::-moz-range-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(23, 22, 20, 0.22);
+  background:
+    radial-gradient(circle at 50% 50%, var(--accent) 0 4px, transparent 4.5px),
+    conic-gradient(from 210deg, #fdfcfa, #d2cdc3 14%, #fbfaf7 30%, #d6d1c7 48%, #fdfcfa 64%, #cdc8be 82%, #fdfcfa);
+  box-shadow:
+    0 2px 4px rgba(23, 22, 20, 0.2),
+    0 8px 14px -6px rgba(23, 22, 20, 0.4);
+}
+
+.dial:active::-webkit-slider-thumb {
+  transform: scale(1.1);
+}
+
+.dial:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ── Utilities ────────────────────────────────────────────────────────────── */
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
-/* ── Marker pulse ring for in-stock pins ─────── */
-
-@keyframes pulse-ring {
-  0% {
-    transform: scale(1);
-    opacity: 0.45;
-  }
-  100% {
-    transform: scale(2);
-    opacity: 0;
-  }
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(23, 22, 20, 0.18) transparent;
 }
 
-/* ── Flavor puck ping (selected state) ────────── */
-
-@keyframes ping {
-  75%,
-  100% {
-    transform: scale(1.6);
-    opacity: 0;
-  }
+/* Soft fade at the ends of a horizontally scrolling row. */
+.fade-x {
+  mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
 }
 
-.animate-ping {
-  animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+.fade-x-end {
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%);
 }
-
-.marker-pulse::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: var(--accent);
-  animation: pulse-ring 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  z-index: -1;
-}
-
-/* ── Subtle float animation for FAB ──────────── */
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-.fab-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-/* ── Safe area padding ───────────────────────── */
 
 .safe-top {
   padding-top: env(safe-area-inset-top, 0px);
@@ -137,51 +1042,59 @@ textarea,
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* ── Google Maps info-window font fix ────────── */
-
-.gm-style .gm-style-iw-c {
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-  border-radius: 16px !important;
-  padding: 4px !important;
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
 }
 
-.gm-style .gm-style-iw-d {
-  overflow: auto !important;
+.skeleton {
+  border-radius: 12px;
+  background: linear-gradient(90deg, #ece8e0 25%, #f6f3ed 50%, #ece8e0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
 }
 
-/* ── Accent-aware focus ring ─────────────────── */
-
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--accent) !important;
-  box-shadow: 0 0 0 3px var(--accent-light) !important;
-  outline: none;
+@keyframes pulse-soft {
+  50% {
+    opacity: 0.4;
+  }
 }
 
-/* ── Google Places autocomplete dropdown ─────── */
+.pulse-soft {
+  animation: pulse-soft 1.6s ease-in-out infinite;
+}
+
+/* ── Google Maps ──────────────────────────────────────────────────────────── */
+
+.gm-style,
+.gm-style * {
+  transition: none;
+}
 
 .pac-container {
   z-index: 10000 !important;
-  border-radius: 12px !important;
-  border: none !important;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12) !important;
-  margin-top: 4px !important;
+  margin-top: 6px !important;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--shadow-lg) !important;
   font-family: var(--font-geist-sans), system-ui, sans-serif !important;
+  overflow: hidden;
 }
 
 .pac-item {
-  padding: 8px 14px !important;
+  padding: 9px 14px !important;
+  border-top: 1px solid var(--line) !important;
   font-size: 14px !important;
   cursor: pointer !important;
-  border-top: 1px solid #f0f0f0 !important;
 }
 
 .pac-item:first-child {
   border-top: none !important;
 }
 
-.pac-item:hover {
+.pac-item:hover,
+.pac-item-selected {
   background: var(--accent-light) !important;
 }
 
@@ -192,4 +1105,14 @@ textarea:focus {
 
 .pac-icon {
   display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

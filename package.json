@@ -6,11 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "bake:basemap": "npm --prefix scripts/basemap install && npm --prefix scripts/basemap run build",
+    "snapshot:candidates": "node scripts/snapshot-candidates.mjs"
   },
   "dependencies": {
     "@vercel/postgres": "^0.10.0",
     "@vis.gl/react-google-maps": "^1.7.1",
+    "lucide-react": "^1.90.0",
+    "motion": "^15.0.2",
     "next": "16.1.6",
     "react": "19.2.3",
     "react-dom": "19.2.3"
