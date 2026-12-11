@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Geist, Geist_Mono, Tilt_Neon } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -7,10 +7,20 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+const tiltNeon = Tilt_Neon({
+  variable: "--font-tilt-neon",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
-  title: "Zap — Find Zyns Near You",
+  title: "Zap — SF Zyn Radar",
   description:
-    "Community-powered map of every Zyn location in San Francisco. Prices, availability, and flavors updated in real time.",
+    "Community-powered radar for Zyn in San Francisco corner stores. Verified prices, flavors and stock by neighborhood, plus unverified leads waiting for a scout.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -25,6 +35,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
+  themeColor: "#05060a",
 };
 
 export default function RootLayout({
@@ -34,7 +45,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} font-sans antialiased`}>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} ${tiltNeon.variable} font-sans antialiased`}
+      >
         {children}
       </body>
     </html>
