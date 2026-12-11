@@ -1,0 +1,982 @@
+"use client";
+
+import { APIProvider } from "@vis.gl/react-google-maps";
+import {
+  ChevronLeft,
+  CircleCheck,
+  Clock,
+  Crosshair,
+  DollarSign,
+  FilterX,
+  FlaskConical,
+  LocateFixed,
+  Navigation,
+  Plus,
+  Radar,
+  RotateCcw,
+  Search,
+} from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useCandidates } from "@/hooks/useCandidates";
+import { useGeolocation } from "@/hooks/useGeolocation";
+import { useMediaQuery, useViewportSize } from "@/hooks/useMediaQuery";
+import { useNow } from "@/hooks/useNow";
+import { usePersistentState } from "@/hooks/usePersistentState";
+import { usePins } from "@/hooks/usePins";
+import { useToasts } from "@/hooks/useToasts";
+import {
+  FLAVORS,
+  NEUTRAL_THEME,
+  applyFlavorTheme,
+  hasFlavor,
+  parseFlavors,
+  type FlavorTheme,
+} from "@/lib/flavors";
+import { neighborhoodAt, neighborhoodByName } from "@/lib/neighborhoods";
+import {
+  sortPinViews,
+  toLeadView,
+  toPinView,
+  type LeadView,
+  type PinView,
+  type SortMode,
+} from "@/lib/pin-view";
+import { computePricePulse } from "@/lib/pricing";
+import { SAMPLE_DATA_LABEL } from "@/lib/sample-pins";
+import { STOCK_META, isNotCarried, stockKey } from "@/lib/status";
+import type { CheckInReport, LatLng, NewPin, Pin } from "@/lib/types";
+import { cx } from "@/lib/utils";
+import AddPinSheet, { EMPTY_DRAFT, type SightingDraft } from "./AddPinSheet";
+import BrowsePanel, { leadSourceSummary, type BrowseTab } from "./BrowsePanel";
+import CommandPalette, { type PaletteAction } from "./CommandPalette";
+import { Celebration, Toasts } from "./Feedback";
+import FlavorVault from "./FlavorVault";
+import LeadDetail from "./LeadDetail";
+import { Legend, MapControls, ScoutToggle } from "./MapControls";
+import MobileDrawer, { drawerHeights, type DrawerSnap } from "./MobileDrawer";
+import StoreDetail from "./StoreDetail";
+import GoogleMapView from "./map/GoogleMapView";
+import MapBoundary from "./map/MapBoundary";
+import RadarMap from "./map/RadarMap";
+import type { MapHandle, MapPadding, Selection } from "./map/types";
+import { Kbd } from "./ui";
+
+const GOOGLE_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "";
+
+const RAIL_WIDTH = 392;
+const DETAIL_WIDTH = 400;
+const GUTTER = 16;
+const VAULT_HEIGHT = 92;
+const MOBILE_HEADER = 150;
+
+declare global {
+  interface Window {
+    gm_authFailure?: () => void;
+  }
+}
+
+interface SheetState {
+  key: number;
+  mode: "new" | "edit";
+  initial: SightingDraft;
+  pinId?: string;
+  allowNoStatus: boolean;
+}
+
+export default function ZapApp() {
+  const [googleFailed, setGoogleFailed] = useState(false);
+  const failGoogle = useCallback(() => setGoogleFailed(true), []);
+
+  // If the key is rejected, fall back to the built-in radar map instead of a grey box.
+  useEffect(() => {
+    if (!GOOGLE_KEY) return;
+    window.gm_authFailure = failGoogle;
+    return () => {
+      delete window.gm_authFailure;
+    };
+  }, [failGoogle]);
+
+  if (!GOOGLE_KEY) return <RadarShell googleMaps={false} onMapError={failGoogle} />;
+  // The provider stays mounted after a failure so the fallback keeps the open panels and filters.
+  return (
+    <APIProvider apiKey={GOOGLE_KEY} onError={failGoogle}>
+      <RadarShell googleMaps={!googleFailed} onMapError={failGoogle} />
+    </APIProvider>
+  );
+}
+
+function isTyping(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
+}
+
+function RadarShell({
+  googleMaps,
+  onMapError,
+}: {
+  googleMaps: boolean;
+  onMapError: () => void;
+}) {
+  const { toasts, notify, dismiss } = useToasts();
+  const store = usePins(notify);
+  const candidates = useCandidates(store.pins);
+  const geo = useGeolocation();
+  const now = useNow();
+  const desktop = useMediaQuery("(min-width: 1024px)");
+  const viewport = useViewportSize();
+
+  const [flavor, setFlavor] = useState<FlavorTheme | null>(null);
+  const [pingKey, setPingKey] = useState(0);
+  const [sort, setSort] = useState<SortMode>("freshest");
+  const [inStockOnly, setInStockOnly] = useState(false);
+  const [hood, setHood] = useState<string | null>(null);
+  const [scoutOn, setScoutOn] = usePersistentState("zap.scout-radar", true);
+  // The drawer is short on a phone, so the pulse starts folded there to keep the list in view.
+  const [pulseOpen, setPulseOpen] = usePersistentState("zap.price-pulse", desktop);
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const [tab, setTab] = useState<BrowseTab>("sightings");
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [sheet, setSheet] = useState<SheetState | null>(null);
+  const [draftLocation, setDraftLocation] = useState<LatLng | null>(null);
+  const [placing, setPlacing] = useState(false);
+  const [snap, setSnap] = useState<DrawerSnap>("peek");
+  const [legendOpen, setLegendOpen] = useState(false);
+  const [burst, setBurst] = useState(0);
+  const mapRef = useRef<MapHandle>(null);
+  const sheetKey = useRef(0);
+
+  useEffect(() => {
+    applyFlavorTheme(flavor ?? NEUTRAL_THEME);
+  }, [flavor]);
+
+  // ── Derived data ───────────────────────────────────────────────────────────
+
+  const allViews = useMemo(
+    () => store.pins.map((pin) => toPinView(pin, { now, flavor, userLocation: geo.location })),
+    [store.pins, now, flavor, geo.location]
+  );
+
+  const effectiveSort: SortMode = sort === "nearest" && !geo.location ? "freshest" : sort;
+
+  const visibleViews = useMemo(
+    () =>
+      sortPinViews(
+        allViews.filter(
+          (view) =>
+            (!flavor || view.matchesFlavor) &&
+            (!inStockOnly || view.stock === "in_stock" || view.stock === "limited") &&
+            (!hood || view.hood === hood)
+        ),
+        effectiveSort
+      ),
+    [allViews, flavor, inStockOnly, hood, effectiveSort]
+  );
+
+  const flavorCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const entry of FLAVORS) {
+      counts[entry.id] = store.pins.filter(
+        (pin) => !isNotCarried(pin) && hasFlavor(pin.flavors, entry)
+      ).length;
+    }
+    return counts;
+  }, [store.pins]);
+
+  const hoodCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const view of allViews) {
+      if (view.hood) counts.set(view.hood, (counts.get(view.hood) ?? 0) + 1);
+    }
+    return counts;
+  }, [allViews]);
+
+  const pulse = useMemo(
+    () => computePricePulse(store.pins, (pin) => neighborhoodAt(pin.lat, pin.lng)),
+    [store.pins]
+  );
+
+  const allLeadViews = useMemo(
+    () => candidates.leads.map((lead) => toLeadView(lead, geo.location)),
+    [candidates.leads, geo.location]
+  );
+
+  const visibleLeadViews = useMemo(() => {
+    if (!scoutOn) return [];
+    const filtered = hood ? allLeadViews.filter((view) => view.hood === hood) : [...allLeadViews];
+    return filtered.sort((a, b) =>
+      a.distanceMi !== null && b.distanceMi !== null
+        ? a.distanceMi - b.distanceMi
+        : a.lead.name.localeCompare(b.lead.name)
+    );
+  }, [allLeadViews, scoutOn, hood]);
+
+  const mapLeads = useMemo(() => visibleLeadViews.map((view) => view.lead), [visibleLeadViews]);
+
+  const selectedView =
+    selection?.kind === "pin" ? allViews.find((view) => view.pin.id === selection.id) : undefined;
+  const selectedLead =
+    selection?.kind === "lead"
+      ? allLeadViews.find((view) => view.lead.id === selection.id)
+      : undefined;
+  const detailOpen = Boolean(selectedView || selectedLead);
+  const hasFilters = flavor !== null || inStockOnly || hood !== null;
+
+  const heights = drawerHeights(viewport.height);
+  const drawerVisible = heights[snap];
+
+  const padding = useMemo<MapPadding>(
+    () =>
+      desktop
+        ? {
+            top: GUTTER + VAULT_HEIGHT + 12,
+            left: RAIL_WIDTH + GUTTER * 2,
+            right: detailOpen ? DETAIL_WIDTH + GUTTER * 2 : GUTTER,
+            bottom: GUTTER,
+          }
+        : { top: MOBILE_HEADER, left: 0, right: 0, bottom: Math.min(drawerVisible, heights.half) },
+    [desktop, detailOpen, drawerVisible, heights.half]
+  );
+
+  // ── Actions ────────────────────────────────────────────────────────────────
+
+  const selectPin = useCallback(
+    (view: PinView, motionKind: "fly" | "pan") => {
+      setSelection({ kind: "pin", id: view.pin.id });
+      setSnap("half");
+      const target = { lat: view.pin.lat, lng: view.pin.lng };
+      if (motionKind === "fly") mapRef.current?.flyTo(target);
+      else mapRef.current?.panTo(target);
+    },
+    []
+  );
+
+  const selectLead = useCallback((view: LeadView, motionKind: "fly" | "pan") => {
+    setSelection({ kind: "lead", id: view.lead.id });
+    setSnap("half");
+    const target = { lat: view.lead.lat, lng: view.lead.lng };
+    if (motionKind === "fly") mapRef.current?.flyTo(target);
+    else mapRef.current?.panTo(target);
+  }, []);
+
+  const clearSelection = useCallback(() => setSelection(null), []);
+
+  const changeFlavor = useCallback((next: FlavorTheme | null) => {
+    setFlavor(next);
+    setPingKey((key) => key + 1);
+  }, []);
+
+  const changeSort = useCallback(
+    async (next: SortMode) => {
+      if (next === "nearest" && !geo.location) {
+        const point = await geo.request();
+        if (!point) {
+          notify("Allow location access to sort by distance.", "error");
+          return;
+        }
+      }
+      setSort(next);
+    },
+    [geo, notify]
+  );
+
+  const focusHood = useCallback((name: string | null) => {
+    setHood(name);
+    if (!name) return;
+    const target = neighborhoodByName(name);
+    if (target) mapRef.current?.flyTo(target.label, 14.4);
+  }, []);
+
+  const clearFilters = useCallback(() => {
+    setFlavor(null);
+    setInStockOnly(false);
+    setHood(null);
+  }, []);
+
+  const locate = useCallback(async () => {
+    const point = geo.location ?? (await geo.request());
+    if (point) mapRef.current?.flyTo(point, 15.5);
+    else notify("Couldn't get your location. Check your browser's location permission.", "error");
+  }, [geo, notify]);
+
+  const openSheet = useCallback(
+    (next: Omit<SheetState, "key">, location: LatLng | null) => {
+      sheetKey.current += 1;
+      setSheet({ ...next, key: sheetKey.current });
+      setDraftLocation(location);
+      setPlacing(false);
+      setPaletteOpen(false);
+    },
+    []
+  );
+
+  const openNewSheet = useCallback(() => {
+    openSheet({ mode: "new", initial: EMPTY_DRAFT, allowNoStatus: false }, null);
+  }, [openSheet]);
+
+  const verifyLead = useCallback(
+    (view: LeadView, preset?: "not_carried") => {
+      openSheet(
+        {
+          mode: "new",
+          initial: {
+            ...EMPTY_DRAFT,
+            name: view.lead.name,
+            address: view.lead.address ?? "",
+            status: preset ?? null,
+            category: view.lead.category,
+            sourceRef: view.lead.id,
+          },
+          allowNoStatus: false,
+        },
+        { lat: view.lead.lat, lng: view.lead.lng }
+      );
+    },
+    [openSheet]
+  );
+
+  const editPin = useCallback(
+    (pin: Pin) => {
+      const stock = stockKey(pin);
+      openSheet(
+        {
+          mode: "edit",
+          pinId: pin.id,
+          initial: {
+            name: pin.name,
+            address: pin.address ?? "",
+            status: stock === "unknown" ? null : stock,
+            price: pin.price ?? "",
+            flavors: parseFlavors(pin.flavors),
+            notes: pin.notes ?? "",
+            category: pin.category ?? undefined,
+            sourceRef: pin.source_ref ?? undefined,
+          },
+          allowNoStatus: pin.availability === null,
+        },
+        { lat: pin.lat, lng: pin.lng }
+      );
+    },
+    [openSheet]
+  );
+
+  const closeSheet = useCallback(() => {
+    setSheet(null);
+    setDraftLocation(null);
+    setPlacing(false);
+  }, []);
+
+  const submitSheet = async (input: NewPin): Promise<boolean> => {
+    if (!sheet) return false;
+    if (sheet.mode === "edit" && sheet.pinId) {
+      const saved = await store.updatePin(sheet.pinId, input);
+      if (!saved) return false;
+      closeSheet();
+      notify("Sighting updated.", "success");
+      return true;
+    }
+    const saved = await store.addPin(input);
+    if (!saved) return false;
+    closeSheet();
+    setTab("sightings");
+    setSelection({ kind: "pin", id: saved.id });
+    setSnap("half");
+    mapRef.current?.flyTo({ lat: saved.lat, lng: saved.lng });
+    setBurst((value) => value + 1);
+    const where = neighborhoodAt(saved.lat, saved.lng);
+    notify(
+      saved.carries === false
+        ? `Logged: ${saved.name} doesn't carry Zyn. Trip saved for the next person.`
+        : `Pin dropped${where ? ` in ${where}` : ""}. Thanks, scout.${store.preview ? " (Saved on this device.)" : ""}`,
+      "success"
+    );
+    return true;
+  };
+
+  const checkIn = async (view: PinView, report: CheckInReport) => {
+    const ok = await store.checkIn(view.pin.id, report);
+    if (!ok) return;
+    if (report === "in_stock") setBurst((value) => value + 1);
+    const label = report === "not_carried" ? "Doesn't carry" : STOCK_META[report].label;
+    notify(
+      view.pin.sample
+        ? `Preview only: "${label}" isn't saved on sample data.`
+        : `Checked in: ${label}. Thanks for keeping it fresh.`,
+      view.pin.sample ? "info" : "success"
+    );
+  };
+
+  const removePin = async (view: PinView) => {
+    const ok = await store.deletePin(view.pin.id);
+    if (!ok) return;
+    setSelection(null);
+    notify("Sighting removed.", "info");
+  };
+
+  const startPlacing = () => {
+    setPlacing(true);
+    setSnap("peek");
+  };
+
+  const handlePlace = (point: LatLng) => {
+    setDraftLocation(point);
+    setPlacing(false);
+  };
+
+  const toggleScout = () => {
+    setScoutOn(!scoutOn);
+    if (scoutOn && selection?.kind === "lead") setSelection(null);
+  };
+
+  // ── Keyboard ───────────────────────────────────────────────────────────────
+
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      setPaletteOpen((open) => !open);
+      return;
+    }
+    if (event.key === "/" && !isTyping(event.target) && !sheet) {
+      event.preventDefault();
+      setPaletteOpen(true);
+      return;
+    }
+    if (event.key === "Escape") {
+      if (paletteOpen) setPaletteOpen(false);
+      else if (placing) setPlacing(false);
+      else if (sheet) closeSheet();
+      else if (selection) setSelection(null);
+    }
+  });
+
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onKeyDown(event);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
+
+  const paletteActions: PaletteAction[] = [
+    {
+      id: "drop",
+      title: "Drop a pin",
+      hint: "Report what you see in a store",
+      keywords: "add new sighting report",
+      icon: <Plus size={16} />,
+      run: openNewSheet,
+    },
+    {
+      id: "scout",
+      title: scoutOn ? "Hide Scout Radar" : "Show Scout Radar",
+      hint: "Unverified leads: real stores nobody has checked",
+      keywords: "toggle unverified leads layer",
+      icon: <Radar size={16} />,
+      run: toggleScout,
+    },
+    {
+      id: "cheapest",
+      title: "Sort by cheapest",
+      keywords: "price low",
+      icon: <DollarSign size={16} />,
+      run: () => void changeSort("cheapest"),
+    },
+    {
+      id: "freshest",
+      title: "Sort by freshest",
+      keywords: "recent new latest",
+      icon: <Clock size={16} />,
+      run: () => void changeSort("freshest"),
+    },
+    {
+      id: "nearest",
+      title: "Sort by nearest",
+      keywords: "distance close walk",
+      icon: <Navigation size={16} />,
+      run: () => void changeSort("nearest"),
+    },
+    {
+      id: "instock",
+      title: inStockOnly ? "Show all stock levels" : "Only show in stock",
+      keywords: "available filter",
+      icon: <CircleCheck size={16} />,
+      run: () => setInStockOnly(!inStockOnly),
+    },
+    ...(hasFilters
+      ? [
+          {
+            id: "clear",
+            title: "Clear all filters",
+            keywords: "reset flavor neighborhood",
+            icon: <FilterX size={16} />,
+            run: clearFilters,
+          },
+        ]
+      : []),
+    {
+      id: "locate",
+      title: "Go to my location",
+      keywords: "gps near me",
+      icon: <LocateFixed size={16} />,
+      run: () => void locate(),
+    },
+    {
+      id: "reset",
+      title: "Reset map to all of San Francisco",
+      keywords: "home zoom out",
+      icon: <RotateCcw size={16} />,
+      run: () => mapRef.current?.resetView(),
+    },
+  ];
+
+  // ── Pieces ─────────────────────────────────────────────────────────────────
+
+  const MapComponent = googleMaps ? GoogleMapView : RadarMap;
+  const accent = (flavor ?? NEUTRAL_THEME).glow;
+  const leadSummary = leadSourceSummary(candidates.meta, visibleLeadViews.length);
+
+  // `isolate` keeps marker z-indexes from climbing above the HUD panels.
+  const map = (
+    <div className="absolute inset-0 isolate">
+      <MapBoundary onError={onMapError}>
+        <MapComponent
+          pins={visibleViews}
+          leads={mapLeads}
+          selection={selection}
+          onSelectPin={(id) => {
+            const view = allViews.find((entry) => entry.pin.id === id);
+            if (view) selectPin(view, "pan");
+          }}
+          onSelectLead={(id) => {
+            const view = allLeadViews.find((entry) => entry.lead.id === id);
+            if (view) selectLead(view, "pan");
+          }}
+          onClearSelection={clearSelection}
+          userLocation={geo.location}
+          placing={placing}
+          onPlace={handlePlace}
+          draft={sheet ? draftLocation : null}
+          padding={padding}
+          focusHood={hood}
+          accent={accent}
+          handleRef={mapRef}
+        />
+      </MapBoundary>
+      <div className="aura" />
+      <div className="fog" />
+      {!googleMaps && <div className="radar-sweep" />}
+      <div className="vignette" />
+      {pingKey > 0 && (
+        <div key={pingKey} className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="radar-ping" />
+          <div className="radar-ping" />
+        </div>
+      )}
+    </div>
+  );
+
+  const vault = (
+    <FlavorVault
+      active={flavor}
+      onChange={changeFlavor}
+      counts={flavorCounts}
+      matched={visibleViews.length}
+      total={allViews.length}
+      compact={!desktop}
+    />
+  );
+
+  const browse = (
+    <BrowsePanel
+      preview={store.preview}
+      pulse={pulse}
+      pulseOpen={pulseOpen}
+      onTogglePulse={() => setPulseOpen(!pulseOpen)}
+      sort={effectiveSort}
+      onSort={(next) => void changeSort(next)}
+      inStockOnly={inStockOnly}
+      onToggleInStock={() => setInStockOnly(!inStockOnly)}
+      hood={hood}
+      onHood={focusHood}
+      geoStatus={geo.status}
+      tab={tab}
+      onTab={setTab}
+      sightings={visibleViews}
+      totalSightings={allViews.length}
+      leads={visibleLeadViews}
+      scoutOn={scoutOn}
+      onEnableScout={() => setScoutOn(true)}
+      leadsMeta={candidates.meta}
+      leadsLoading={candidates.status === "loading"}
+      selectedPinId={selection?.kind === "pin" ? selection.id : null}
+      selectedLeadId={selection?.kind === "lead" ? selection.id : null}
+      onSelectPin={(view) => selectPin(view, "fly")}
+      onSelectLead={(view) => selectLead(view, "fly")}
+      onPulsePin={(pin) => {
+        const view = allViews.find((entry) => entry.pin.id === pin.id);
+        if (view) selectPin(view, "fly");
+      }}
+      onClearFilters={clearFilters}
+      hasFilters={hasFilters}
+      pinsLoading={store.status === "loading"}
+      pinsError={store.status === "error" ? store.error : null}
+      onRetry={store.reload}
+      now={now}
+    />
+  );
+
+  const detail = selectedView ? (
+    <StoreDetail
+      key={selectedView.pin.id}
+      view={selectedView}
+      now={now}
+      cityAvg={pulse.avg}
+      localCheckins={store.localCheckins[selectedView.pin.id]}
+      historyVersion={store.historyVersion[selectedView.pin.id] ?? 0}
+      onClose={clearSelection}
+      onCheckIn={(report) => void checkIn(selectedView, report)}
+      onEdit={() => editPin(selectedView.pin)}
+      onDelete={() => void removePin(selectedView)}
+    />
+  ) : selectedLead ? (
+    <LeadDetail
+      key={selectedLead.lead.id}
+      view={selectedLead}
+      onClose={clearSelection}
+      onVerify={(preset) => verifyLead(selectedLead, preset)}
+    />
+  ) : null;
+
+  const controls = (
+    <MapControls
+      showZoom={desktop}
+      onZoomIn={() => mapRef.current?.zoomBy(1)}
+      onZoomOut={() => mapRef.current?.zoomBy(-1)}
+      onLocate={() => void locate()}
+      onReset={() => mapRef.current?.resetView()}
+      geoStatus={geo.status}
+      scoutOn={scoutOn}
+      onToggleScout={toggleScout}
+      leadCount={visibleLeadViews.length}
+      legendOpen={legendOpen}
+      onToggleLegend={() => setLegendOpen(!legendOpen)}
+    />
+  );
+
+  const brand = (
+    <div className="flex items-center gap-2.5">
+      <span className={cx("neon-text leading-none", desktop ? "text-[34px]" : "text-[26px]")}>ZAP</span>
+      <span className="min-w-0">
+        <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-dim">
+          SF Zyn Radar
+        </span>
+        <span className="flex items-center gap-1.5 text-[10.5px] text-ink-faint">
+          <span
+            className={cx(
+              "h-1.5 w-1.5 rounded-full",
+              store.preview ? "bg-amber" : store.status === "ready" ? "bg-stock-in" : "bg-ink-ghost"
+            )}
+          />
+          {store.preview
+            ? "Preview · sample sightings"
+            : store.status === "ready"
+              ? "Live community sightings"
+              : store.status === "error"
+                ? "Offline"
+                : "Connecting…"}
+        </span>
+      </span>
+    </div>
+  );
+
+  const overlays = (
+    <>
+      <AnimatePresence>
+        {placing && (
+          <motion.div
+            className="fixed inset-x-0 z-40 flex justify-center px-4"
+            style={{ top: desktop ? GUTTER + VAULT_HEIGHT + 16 : MOBILE_HEADER + 8 }}
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+          >
+            <div className="glass-solid accent-glow flex items-center gap-3 rounded-full py-2 pl-4 pr-2 text-sm font-medium text-ink">
+              <Crosshair size={16} className="text-accent" />
+              Tap the map where the store is
+              <button
+                type="button"
+                onClick={() => setPlacing(false)}
+                className="btn-ghost rounded-full px-3 py-1.5 text-xs font-semibold"
+              >
+                Cancel
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {sheet && (
+          <AddPinSheet
+            key={sheet.key}
+            mode={sheet.mode}
+            initial={sheet.initial}
+            location={draftLocation}
+            onLocationChange={setDraftLocation}
+            collapsed={placing}
+            onRequestPlace={startPlacing}
+            onLocate={geo.request}
+            leads={allLeadViews}
+            preview={store.preview}
+            googlePlaces={googleMaps}
+            fullscreen={!desktop}
+            allowNoStatus={sheet.allowNoStatus}
+            onClose={closeSheet}
+            onSubmit={submitSheet}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {paletteOpen && (
+          <CommandPalette
+            onClose={() => setPaletteOpen(false)}
+            actions={paletteActions}
+            pins={allViews}
+            leads={allLeadViews}
+            hoodCounts={hoodCounts}
+            activeFlavor={flavor}
+            onFlavor={changeFlavor}
+            onHood={focusHood}
+            onPin={(view) => {
+              setTab("sightings");
+              selectPin(view, "fly");
+            }}
+            onLead={(view) => {
+              setScoutOn(true);
+              setTab("leads");
+              selectLead(view, "fly");
+            }}
+            fullscreen={!desktop}
+          />
+        )}
+      </AnimatePresence>
+
+      {burst > 0 && <Celebration key={burst} />}
+      <Toasts toasts={toasts} onDismiss={dismiss} position={desktop ? "bottom" : "top"} />
+    </>
+  );
+
+  const sampleBanner = store.preview && !placing && (
+    <p
+      className="badge-sample glass-solid pointer-events-auto flex max-w-full items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-semibold"
+      title="Sightings tagged SAMPLE are invented for the demo. Dashed leads are real stores that nobody has verified yet."
+    >
+      <FlaskConical size={13} className="flex-none" />
+      <span className="truncate">{SAMPLE_DATA_LABEL}</span>
+    </p>
+  );
+
+  const attribution = (
+    <p className="text-[10px] leading-tight text-ink-faint">
+      {!googleMaps && "Basemap: DataSF open data. "}
+      Leads © OpenStreetMap contributors. For adults 21+.
+    </p>
+  );
+
+  if (desktop) {
+    return (
+      <main className="relative h-dvh w-full overflow-hidden bg-bg">
+        {map}
+
+        <aside
+          className="glass absolute z-20 flex flex-col overflow-hidden rounded-[28px]"
+          style={{ left: GUTTER, top: GUTTER, bottom: GUTTER, width: RAIL_WIDTH }}
+        >
+          <div className="space-y-3 px-4 pb-3 pt-4">
+            {brand}
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="input flex items-center gap-2.5 text-left text-ink-faint hover:border-line-strong"
+            >
+              <Search size={16} className="text-accent" />
+              <span className="flex-1 truncate text-sm">Search stores, flavors, neighborhoods</span>
+              <Kbd>⌘K</Kbd>
+            </button>
+          </div>
+          <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto px-4 pb-4">{browse}</div>
+          <div className="border-t border-line px-4 pb-4 pt-3">
+            <button
+              type="button"
+              onClick={openNewSheet}
+              className="btn-accent flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold"
+            >
+              <Plus size={17} strokeWidth={2.6} />
+              Drop a pin
+            </button>
+          </div>
+        </aside>
+
+        <div
+          className="absolute z-20"
+          style={{ left: RAIL_WIDTH + GUTTER * 2, right: GUTTER, top: GUTTER }}
+        >
+          {vault}
+        </div>
+
+        {sampleBanner && (
+          <motion.div
+            className="pointer-events-none absolute z-10 flex justify-center px-3"
+            style={{ left: padding.left, top: GUTTER + VAULT_HEIGHT + 10 }}
+            animate={{ right: padding.right }}
+            transition={{ type: "spring", stiffness: 420, damping: 36 }}
+            initial={false}
+          >
+            {sampleBanner}
+          </motion.div>
+        )}
+
+        <AnimatePresence>
+          {detail && (
+            <motion.aside
+              key="detail"
+              className="glass absolute z-20 overflow-hidden rounded-[28px]"
+              style={{
+                right: GUTTER,
+                top: GUTTER + VAULT_HEIGHT + 12,
+                bottom: GUTTER,
+                width: DETAIL_WIDTH,
+              }}
+              initial={{ opacity: 0, x: 28 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 28 }}
+              transition={{ type: "spring", stiffness: 420, damping: 36 }}
+            >
+              {detail}
+            </motion.aside>
+          )}
+        </AnimatePresence>
+
+        <div
+          className="absolute z-10 flex flex-col items-start gap-2"
+          style={{ left: RAIL_WIDTH + GUTTER * 2, bottom: GUTTER }}
+        >
+          <ScoutToggle
+            on={scoutOn}
+            onToggle={toggleScout}
+            summary={leadSummary}
+            refreshing={candidates.meta?.refreshing ?? false}
+          />
+          <div className="pl-3">{attribution}</div>
+        </div>
+
+        <motion.div
+          className="absolute z-10 flex items-end gap-2"
+          style={{ bottom: GUTTER }}
+          animate={{ right: detailOpen ? DETAIL_WIDTH + GUTTER * 2 : GUTTER }}
+          transition={{ type: "spring", stiffness: 420, damping: 36 }}
+          initial={false}
+        >
+          {legendOpen && <Legend preview={store.preview} />}
+          {controls}
+        </motion.div>
+
+        {overlays}
+      </main>
+    );
+  }
+
+  const hideFloating = snap === "full" || placing;
+
+  return (
+    <main className="relative h-dvh w-full overflow-hidden bg-bg">
+      {map}
+
+      <header className="safe-top absolute inset-x-0 top-0 z-20 px-2.5 pt-2.5">
+        <div className="glass rounded-[24px] px-2 pb-1 pt-2.5">
+          <div className="flex items-center gap-2 px-2">
+            <div className="min-w-0 flex-1">{brand}</div>
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Search stores, flavors and neighborhoods"
+              className="btn-ghost grid h-10 w-10 flex-none place-items-center rounded-full"
+            >
+              <Search size={17} className="text-accent" />
+            </button>
+          </div>
+          <div className="mt-1">{vault}</div>
+        </div>
+        {sampleBanner && (
+          <div className="pointer-events-none mt-2 flex justify-center">{sampleBanner}</div>
+        )}
+      </header>
+
+      <AnimatePresence>
+        {!hideFloating && (
+          <motion.div
+            key="floating"
+            className="pointer-events-none fixed inset-x-0 z-20 flex items-end justify-between px-3"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, bottom: drawerVisible + 12 }}
+            exit={{ opacity: 0 }}
+            transition={{ type: "spring", stiffness: 380, damping: 38 }}
+          >
+            <button
+              type="button"
+              onClick={openNewSheet}
+              className="btn-accent pointer-events-auto flex items-center gap-2 rounded-full py-3 pl-4 pr-5 text-sm font-bold"
+            >
+              <Plus size={17} strokeWidth={2.6} />
+              Drop a pin
+            </button>
+            <div className="pointer-events-auto flex flex-col items-end gap-2">
+              {legendOpen && <Legend preview={store.preview} />}
+              {controls}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <MobileDrawer
+        snap={snap}
+        onSnap={setSnap}
+        viewportHeight={viewport.height}
+        header={
+          <div className="flex items-center gap-2">
+            {detailOpen ? (
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  clearSelection();
+                }}
+                onPointerDown={(event) => event.stopPropagation()}
+                className="btn-ghost flex flex-none items-center gap-1 rounded-full py-1 pl-2 pr-3 text-xs font-semibold text-ink-dim"
+              >
+                <ChevronLeft size={14} /> All stores
+              </button>
+            ) : (
+              <p className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
+                <span className="tnum text-accent">{visibleViews.length}</span> verified
+                <span className="font-normal text-ink-faint">
+                  {scoutOn && ` · ${visibleLeadViews.length} unverified leads`}
+                </span>
+              </p>
+            )}
+          </div>
+        }
+      >
+        {detail ? (
+          <div className="-mx-3 h-full">{detail}</div>
+        ) : (
+          <div className="pb-4">
+            {browse}
+            <div className="mt-4 px-1">{attribution}</div>
+          </div>
+        )}
+      </MobileDrawer>
+
+      {overlays}
+    </main>
+  );
+}
