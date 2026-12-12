@@ -15,10 +15,10 @@ const MODES: Array<{ mode: SolarMode; label: string; hint: string; icon: React.R
     mode: "auto",
     label: "Auto (SF Sun)",
     hint: "Follow the real sun over San Francisco, minute by minute",
-    icon: <SunMoon size={13} />,
+    icon: <SunMoon size={13} className="flex-none" />,
   },
-  { mode: "sunlit", label: "Sunlit", hint: "Hold full daylight", icon: <Sun size={13} /> },
-  { mode: "neon", label: "Neon Fog", hint: "Hold late-night radar", icon: <Moon size={13} /> },
+  { mode: "sunlit", label: "Sunlit", hint: "Hold full daylight", icon: <Sun size={13} className="flex-none" /> },
+  { mode: "neon", label: "Neon Fog", hint: "Hold late-night radar", icon: <Moon size={13} className="flex-none" /> },
 ];
 
 const MODE_NAME: Record<SolarMode, string> = { auto: "live", sunlit: "Sunlit", neon: "Neon Fog" };
@@ -48,9 +48,14 @@ function elevationText(elevation: number): string {
   return `Sun ${degrees}° ${elevation >= 0 ? "above" : "below"} the horizon`;
 }
 
-function ModePills({ view }: { view: SolarView }) {
+function ModePills({ view, roomy = false }: { view: SolarView; roomy?: boolean }) {
   return (
-    <div className="grid grid-cols-3 gap-1" role="radiogroup" aria-label="Solar theme mode">
+    // Equal thirds where they fit; on the narrowest phones each pill keeps the width of its label.
+    <div
+      className="grid grid-cols-[repeat(3,minmax(max-content,1fr))] gap-1"
+      role="radiogroup"
+      aria-label="Solar theme mode"
+    >
       {MODES.map(({ mode, label, hint, icon }) => (
         <button
           key={mode}
@@ -59,7 +64,10 @@ function ModePills({ view }: { view: SolarView }) {
           aria-checked={view.mode === mode && view.scrub === null}
           title={hint}
           onClick={() => solar.setMode(mode)}
-          className="pill flex items-center justify-center gap-1 whitespace-nowrap rounded-full px-1.5 py-1.5 text-[11px] font-semibold transition-transform active:scale-95"
+          className={cx(
+            "pill flex items-center justify-center gap-1 whitespace-nowrap rounded-full px-1.5 font-semibold transition-transform active:scale-95",
+            roomy ? "h-[34px] text-xs" : "py-1.5 text-[11px]"
+          )}
         >
           {icon}
           {label}
@@ -67,6 +75,15 @@ function ModePills({ view }: { view: SolarView }) {
       ))}
     </div>
   );
+}
+
+/**
+ * The three one-tap modes on their own, for the phone header, where they sit
+ * under the dial and stay in reach while its scrubber is closed.
+ */
+export function SolarModePills() {
+  const view = useSolar();
+  return <ModePills view={view} roomy />;
 }
 
 /** A 0:00–24:00 San Francisco day you can drag through. */
@@ -219,7 +236,7 @@ export default function SolarDial({
   compact,
   popoverTop = 0,
 }: {
-  /** Phone header: a small jewel that opens a floating panel. */
+  /** Phone header: a small jewel that opens a floating scrubber. The modes are `SolarModePills`. */
   compact: boolean;
   /** Where the floating panel starts, in pixels from the top of the screen. */
   popoverTop?: number;
@@ -278,9 +295,11 @@ export default function SolarDial({
           <AnimatePresence>
             {open && (
               <>
+                {/* Starts below the header, so the mode pills there still take a tap. */}
                 <motion.div
                   key="solar-dismiss"
-                  className="fixed inset-0 z-40"
+                  className="fixed inset-x-0 bottom-0 z-40"
+                  style={{ top: popoverTop }}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -291,7 +310,7 @@ export default function SolarDial({
                   id={panelId}
                   role="group"
                   aria-label="Solar theme"
-                  className="glass-solid fixed inset-x-2.5 z-40 space-y-3 rounded-[22px] p-3.5"
+                  className="glass-solid fixed inset-x-2.5 z-40 rounded-[22px] p-3.5"
                   style={{ top: popoverTop }}
                   initial={{ opacity: 0, y: -8, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -301,7 +320,6 @@ export default function SolarDial({
                     if (event.key === "Escape") setOpen(false);
                   }}
                 >
-                  <ModePills view={view} />
                   <Scrubber view={view} />
                 </motion.div>
               </>

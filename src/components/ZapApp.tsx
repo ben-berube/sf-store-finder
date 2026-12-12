@@ -50,7 +50,7 @@ import FlavorVault from "./FlavorVault";
 import LeadDetail from "./LeadDetail";
 import { Legend, MapControls, ScoutToggle } from "./MapControls";
 import MobileDrawer, { drawerHeights, type DrawerSnap } from "./MobileDrawer";
-import SolarDial from "./SolarDial";
+import SolarDial, { SolarModePills } from "./SolarDial";
 import StoreDetail from "./StoreDetail";
 import GoogleMapView from "./map/GoogleMapView";
 import MapBoundary from "./map/MapBoundary";
@@ -64,7 +64,7 @@ const RAIL_WIDTH = 392;
 const DETAIL_WIDTH = 400;
 const GUTTER = 16;
 const VAULT_HEIGHT = 92;
-const MOBILE_HEADER = 150;
+const MOBILE_HEADER = 192;
 
 declare global {
   interface Window {
@@ -804,7 +804,7 @@ function RadarShell({
       </AnimatePresence>
 
       {burst > 0 && <Celebration key={burst} />}
-      <Toasts toasts={toasts} onDismiss={dismiss} position={desktop ? "bottom" : "top"} />
+      <Toasts toasts={toasts} onDismiss={dismiss} top={desktop ? null : MOBILE_HEADER + 14} />
     </>
   );
 
@@ -950,6 +950,9 @@ function RadarShell({
             >
               <Search size={17} className="text-accent-ink" />
             </button>
+          </div>
+          <div className="mt-2 px-2">
+            <SolarModePills />
           </div>
           <div className="mt-1">{vault}</div>
         </div>

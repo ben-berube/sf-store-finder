@@ -42,6 +42,8 @@ The dial sits in the HUD and reads, for example, `SF · 1:47 PM · Sunlit`.
 
 - **Auto (SF Sun)** is the default. It follows the real sun, live.
 - **Sunlit** holds midday. **Neon Fog** holds midnight.
+- All three are one tap away on every screen: under the dial in the desktop rail, and in the
+  header on phones.
 - Opening the dial shows a scrubber for 0:00 to 24:00 San Francisco time, drawn as today's
   sky with sunrise and sunset marked. Dragging it previews any time of today. It also works
   from the keyboard: arrow keys, Page Up, Page Down, Home and End.

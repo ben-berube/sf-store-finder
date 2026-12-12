@@ -15,18 +15,20 @@ const TOAST_ICON: Record<ToastKind, React.ReactNode> = {
 export function Toasts({
   toasts,
   onDismiss,
-  position,
+  top,
 }: {
   toasts: Toast[];
   onDismiss: (id: number) => void;
-  position: "top" | "bottom";
+  /** Pixels from the top of the screen, or null to sit near the bottom. */
+  top: number | null;
 }) {
   return (
     <div
       className={cx(
         "pointer-events-none fixed inset-x-0 z-[70] flex flex-col items-center gap-2 px-4",
-        position === "top" ? "top-[164px]" : "bottom-28"
+        top === null && "bottom-28"
       )}
+      style={top === null ? undefined : { top }}
       role="status"
       aria-live="polite"
     >
@@ -37,7 +39,7 @@ export function Toasts({
             type="button"
             layout
             onClick={() => onDismiss(toast.id)}
-            initial={{ opacity: 0, y: position === "top" ? -12 : 12, scale: 0.96 }}
+            initial={{ opacity: 0, y: top === null ? 12 : -12, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ type: "spring", stiffness: 460, damping: 34 }}
