@@ -77,6 +77,14 @@ export const PRICE_RANGES = [
 
 export type PriceRange = (typeof PRICE_RANGES)[number];
 
+/** An address match from `GET /api/geocode`. */
+export interface GeocodeResult {
+  label: string;
+  lat: number;
+  lng: number;
+  neighborhood: string | null;
+}
+
 export interface LatLng {
   lat: number;
   lng: number;
