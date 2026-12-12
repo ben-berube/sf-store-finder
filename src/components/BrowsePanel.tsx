@@ -2,7 +2,7 @@
 
 import { Radar } from "lucide-react";
 import type { GeoStatus } from "@/hooks/useGeolocation";
-import type { CandidatesMeta } from "@/lib/candidates";
+import { leadSourceSummary, type CandidatesMeta } from "@/lib/candidates";
 import { neighborhoodAt } from "@/lib/neighborhoods";
 import type { LeadView, PinView, SortMode } from "@/lib/pin-view";
 import type { PricePulse as PricePulseData } from "@/lib/pricing";
@@ -13,30 +13,6 @@ import PricePulse from "./PricePulse";
 import { LeadList, SightingList } from "./StoreList";
 
 export type BrowseTab = "sightings" | "leads";
-
-export function leadSourceSummary(meta: CandidatesMeta | null, count: number): string {
-  if (!meta) return "Loading real SF stores…";
-  const stores = `${count} real ${count === 1 ? "store" : "stores"}`;
-  switch (meta.status) {
-    case "live":
-    case "cached":
-      return `${stores} · OpenStreetMap`;
-    case "stale":
-      return `${stores} · cached OpenStreetMap data`;
-    case "seed": {
-      const partial = meta.sources.some(
-        (report) => report.source === "osm" && report.coverage === "partial"
-      );
-      return `${stores} · bundled OSM snapshot${partial ? " (partial)" : ""}`;
-    }
-    case "unavailable":
-      return "Lead sources are unavailable right now";
-    default: {
-      const unreachable: never = meta.status;
-      return unreachable;
-    }
-  }
-}
 
 export default function BrowsePanel({
   preview,

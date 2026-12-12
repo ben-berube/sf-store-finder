@@ -237,8 +237,9 @@ pretending to save.
 - `meta.status` is one of `live`, `cached`, `stale`, `seed` or `unavailable`, and the UI
   repeats it next to the Scout Radar switch.
 - The bundled snapshot, `src/data/osm-seed.json`, is the last resort. The one in the repo is
-  partial (156 stores) and is labeled "bundled OSM snapshot (partial)" whenever it is shown.
-  Run `npm run seed:osm` from a network that can reach Overpass to replace it with a full one.
+  a full copy of that same query from 12 December 2026: 545 stores. Whenever it is shown, the
+  UI names it and dates it ("545 real stores · OSM snapshot, Dec 2026") instead of passing it
+  off as live. Run `npm run seed:osm` to refresh it; an incomplete one is labeled "partial".
 - A lead is hidden once a sighting exists for it: the same source record, the same name
   within 120 m, or, for sightings placed by hand, the same spot.
 
@@ -265,7 +266,7 @@ the `@/` alias and swaps two modules for stand-ins:
 | `tests/solar-engine.test.ts` | Elevation to `t`, phases and their names, modes and scrubbing, the color math, and the pre-paint script, executed in a sandbox |
 | `tests/solar-theme.test.ts` | Contrast for every text role along the whole curve and for every flavor, continuity of every token, a single ink flip, and that the stylesheet and components use only solar tokens |
 | `tests/api-pins.test.ts` | Preview mode and its 503s, the legacy table (read-only and migrated), create, update, check-in, delete, validation |
-| `tests/api-candidates.test.ts` | Live, cached and fallback leads, mirror failover and backoff, exclusion of verified stores, that leads carry only factual fields |
+| `tests/api-candidates.test.ts` | Live, cached and fallback leads, mirror failover and backoff, exclusion of verified stores, that leads carry only factual fields, that the snapshot is labeled and dated |
 | `tests/api-geocode.test.ts` | Validation, SF-only results, caching, rate limiting |
 | `tests/candidates.test.ts`, `sightings.test.ts`, `search.test.ts`, `osm-seed-script.test.ts` | Lead merging and dedupe, Google Places discovery, flavor, price and stock rules, input validation, sample data, search ranking, the snapshot script |
 

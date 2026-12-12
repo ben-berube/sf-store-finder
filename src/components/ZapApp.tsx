@@ -25,6 +25,7 @@ import { useNow } from "@/hooks/useNow";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { usePins } from "@/hooks/usePins";
 import { useToasts } from "@/hooks/useToasts";
+import { leadSourceSummary } from "@/lib/candidates";
 import { FLAVORS, flavorAccent, hasFlavor, parseFlavors, type FlavorTheme } from "@/lib/flavors";
 import { neighborhoodAt, neighborhoodByName } from "@/lib/neighborhoods";
 import {
@@ -42,7 +43,7 @@ import { STOCK_META, isNotCarried, stockKey } from "@/lib/status";
 import type { CheckInReport, LatLng, NewPin, Pin } from "@/lib/types";
 import { cx } from "@/lib/utils";
 import AddPinSheet, { EMPTY_DRAFT, type SightingDraft } from "./AddPinSheet";
-import BrowsePanel, { leadSourceSummary, type BrowseTab } from "./BrowsePanel";
+import BrowsePanel, { type BrowseTab } from "./BrowsePanel";
 import CommandPalette, { type PaletteAction } from "./CommandPalette";
 import { Celebration, Toasts } from "./Feedback";
 import FlavorVault from "./FlavorVault";
@@ -1005,7 +1006,10 @@ function RadarShell({
               <p className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
                 <span className="tnum text-accent-ink">{visibleViews.length}</span> verified
                 <span className="font-normal text-ink-faint">
-                  {scoutOn && ` · ${visibleLeadViews.length} unverified leads`}
+                  {scoutOn &&
+                    (candidates.status === "loading"
+                      ? " · finding unverified leads…"
+                      : ` · ${visibleLeadViews.length} unverified ${visibleLeadViews.length === 1 ? "lead" : "leads"}`)}
                 </span>
               </p>
             )}

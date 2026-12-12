@@ -5,7 +5,7 @@ import { GET as getCandidates } from "@/app/api/candidates/route";
 import { POST as postPin } from "@/app/api/pins/route";
 import { GET as getSetup } from "@/app/api/setup/route";
 import seed from "@/data/osm-seed.json";
-import { UNVERIFIED_LABEL, type Candidate, type CandidatesResponse } from "@/lib/candidates";
+import { UNVERIFIED_LABEL, leadSourceSummary, type Candidate, type CandidatesResponse } from "@/lib/candidates";
 import { isInSFBounds } from "@/lib/geo";
 import { closeDatabase, resetDatabase } from "./support/postgres";
 
@@ -85,7 +85,7 @@ describe("GET /api/candidates: unverified leads", () => {
     assert.equal(UNVERIFIED_LABEL, "Unverified — Needs Scout Check");
   });
 
-  it("falls back to the bundled snapshot when Overpass is unreachable, and says it is partial", async () => {
+  it("falls back to the bundled snapshot when Overpass is unreachable, and says so", async () => {
     const { status, cache, body } = await ask();
     assert.equal(status, 200);
     assert.equal(cache, "no-store");
@@ -99,9 +99,15 @@ describe("GET /api/candidates: unverified leads", () => {
     const [osm, google] = body.meta.sources;
     assert.equal(osm.source, "osm");
     assert.equal(osm.status, "seed");
-    assert.equal(osm.coverage, "partial");
+    assert.equal(osm.coverage, seed.coverage);
+    assert.equal(osm.fetchedAt, seed.generatedAt);
     assert.match(String(osm.detail), /Overpass unavailable/);
-    assert.match(String(osm.detail), /showing the bundled partial snapshot/);
+    assert.ok(String(osm.detail).endsWith(`showing the bundled ${seed.coverage} snapshot`), String(osm.detail));
+    assert.match(
+      leadSourceSummary(body.meta, body.candidates.length),
+      /^\d+ real stores · (partial )?OSM snapshot, [A-Z][a-z]{2} \d{4}$/,
+      "the interface names the fallback as a dated snapshot, not as live data"
+    );
     assert.equal(google.source, "google");
     assert.equal(google.status, "disabled");
 
@@ -201,11 +207,18 @@ describe("GET /api/candidates: unverified leads", () => {
 });
 
 describe("bundled OpenStreetMap snapshot", () => {
-  it("is labeled as a partial fallback and credits its source", () => {
-    assert.equal(seed.coverage, "partial");
+  it("is labeled as a dated fallback and credits its source", () => {
+    assert.ok(seed.coverage === "full" || seed.coverage === "partial");
     assert.equal(seed.attribution, "© OpenStreetMap contributors (ODbL)");
     assert.match(seed.note, /fallback/i);
     assert.match(seed.generatedAt, /^\d{4}-\d{2}-\d{2}/);
+  });
+
+  it("is not called full unless it plausibly holds the whole city", () => {
+    if (seed.coverage !== "full") return;
+    assert.ok(seed.candidates.length >= 400, `only ${seed.candidates.length} stores`);
+    const categories = new Set(seed.candidates.map((candidate) => candidate.category));
+    assert.deepEqual([...categories].sort(), ["alcohol", "convenience", "fuel", "tobacco"]);
   });
 
   it("holds real San Francisco stores and not one claim about the product", () => {
