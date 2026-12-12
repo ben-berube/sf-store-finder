@@ -5,7 +5,8 @@ import type { PinInput } from "@/lib/validation";
 /**
  * Runs a query that needs the additive schema. If the database predates it,
  * applies the idempotent migration once and retries; if migrating is not
- * possible (e.g. a read-only role), falls back to the legacy query.
+ * possible (e.g. a role that may not alter tables), falls back to the legacy
+ * query, which touches only the original columns.
  */
 async function withAdditiveSchema<T>(run: () => Promise<T>, legacy: () => Promise<T>): Promise<T> {
   try {
@@ -15,6 +16,10 @@ async function withAdditiveSchema<T>(run: () => Promise<T>, legacy: () => Promis
   }
   try {
     await ensureSchema();
+  } catch {
+    return legacy();
+  }
+  try {
     return await run();
   } catch (error) {
     if (!isSchemaMissing(error)) throw error;
