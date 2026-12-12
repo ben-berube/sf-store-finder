@@ -51,11 +51,13 @@ class CachedSource {
   private inflight: Promise<Snapshot> | null = null;
   private lastGood: Snapshot | null = null;
   private lastFailure: { at: number; message: string } | null = null;
+  private readonly load: () => Promise<Snapshot>;
+  private readonly ttlMs: number;
 
-  constructor(
-    private readonly load: () => Promise<Snapshot>,
-    private readonly ttlMs: number
-  ) {}
+  constructor(load: () => Promise<Snapshot>, ttlMs: number) {
+    this.load = load;
+    this.ttlMs = ttlMs;
+  }
 
   private refresh(): Promise<Snapshot> {
     if (!this.inflight) {
