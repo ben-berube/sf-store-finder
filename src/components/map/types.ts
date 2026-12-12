@@ -40,7 +40,5 @@ export interface MapLayerProps {
   padding: MapPadding;
   /** Neighborhood to outline. */
   focusHood: string | null;
-  /** Current flavor accent color, for map-drawn highlights. */
-  accent: string;
   handleRef: React.Ref<MapHandle>;
 }

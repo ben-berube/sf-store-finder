@@ -1,7 +1,7 @@
 import type { PinView } from "@/lib/pin-view";
 import { STOCK_META } from "@/lib/status";
 
-/** Verified sighting: a lit beacon. Ring color = stock, number color = price tier. */
+/** Verified sighting: a solid beacon. Ring color = stock, number color = price tier. */
 export function Beacon({
   view,
   selected,
@@ -29,7 +29,7 @@ export function Beacon({
       data-stock={stock}
       data-match={matchesFlavor}
       data-selected={selected}
-      style={tier && stock !== "not_carried" ? { ["--price" as string]: tier.color } : undefined}
+      style={tier && stock !== "not_carried" ? { ["--price" as string]: tier.ink } : undefined}
       aria-label={title}
       title={title}
       onClick={onClick}

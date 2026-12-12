@@ -26,7 +26,7 @@ export default function FlavorVault({
     <div className="flex-none" aria-live="polite">
       <div className="eyebrow">{compact ? "Matched" : "Flavor vault"}</div>
       <div className="tnum whitespace-nowrap font-mono text-sm leading-tight">
-        <span className="font-bold text-accent">{matched}</span>
+        <span className="font-bold text-accent-ink">{matched}</span>
         <span className="text-ink-faint"> / {total}</span>
         {!compact && <span className="ml-1.5 font-sans text-[11px] text-ink-faint">sightings</span>}
       </div>
@@ -115,7 +115,7 @@ function VaultButton({
       <span
         className={cx(
           "max-w-full truncate text-[10px] font-medium leading-none transition-colors",
-          active ? "text-accent" : dim ? "text-ink-ghost" : "text-ink-dim group-hover:text-ink"
+          active ? "text-accent-ink" : dim ? "text-ink-faint" : "text-ink-dim group-hover:text-ink"
         )}
       >
         {label}

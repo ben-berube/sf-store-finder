@@ -21,16 +21,30 @@ export function isNotCarried(record: { availability: Availability | null; carrie
 export interface StockMeta {
   label: string;
   short: string;
-  /** CSS color (a custom property reference). */
+  /** Graphic color, for dots and rings (a custom property set by the solar theme). */
   color: string;
+  /** Text color with guaranteed contrast on any surface and on `wash`. */
+  ink: string;
+  /** Translucent fill behind the text. */
+  wash: string;
+}
+
+function stockMeta(label: string, short: string, token: string): StockMeta {
+  return {
+    label,
+    short,
+    color: `var(--stock-${token})`,
+    ink: `var(--stock-${token}-ink)`,
+    wash: `var(--stock-${token}-wash)`,
+  };
 }
 
 export const STOCK_META: Record<StockKey, StockMeta> = {
-  in_stock: { label: "In stock", short: "In", color: "var(--stock-in)" },
-  limited: { label: "Running low", short: "Low", color: "var(--stock-low)" },
-  out_of_stock: { label: "Out of stock", short: "Out", color: "var(--stock-out)" },
-  not_carried: { label: "Doesn't carry", short: "N/A", color: "var(--stock-none)" },
-  unknown: { label: "Stock not reported", short: "?", color: "var(--stock-none)" },
+  in_stock: stockMeta("In stock", "In", "in"),
+  limited: stockMeta("Running low", "Low", "low"),
+  out_of_stock: stockMeta("Out of stock", "Out", "out"),
+  not_carried: stockMeta("Doesn't carry", "N/A", "none"),
+  unknown: stockMeta("Stock not reported", "?", "none"),
 };
 
 /**

@@ -7,9 +7,9 @@ import { PRICE_TIERS } from "@/lib/pricing";
 import { cx } from "@/lib/utils";
 
 const TOAST_ICON: Record<ToastKind, React.ReactNode> = {
-  success: <CircleCheck size={16} className="text-stock-in" />,
-  error: <CircleAlert size={16} className="text-stock-out" />,
-  info: <Info size={16} className="text-accent" />,
+  success: <CircleCheck size={16} className="text-stock-in-ink" />,
+  error: <CircleAlert size={16} className="text-stock-out-ink" />,
+  info: <Info size={16} className="text-accent-ink" />,
 };
 
 export function Toasts({
@@ -25,7 +25,7 @@ export function Toasts({
     <div
       className={cx(
         "pointer-events-none fixed inset-x-0 z-[70] flex flex-col items-center gap-2 px-4",
-        position === "top" ? "top-[164px]" : "bottom-6"
+        position === "top" ? "top-[164px]" : "bottom-28"
       )}
       role="status"
       aria-live="polite"
@@ -54,7 +54,7 @@ export function Toasts({
 
 const PARTICLES = 22;
 const GOLDEN_ANGLE = 2.399963;
-const SPARK_COLORS = ["var(--accent)", PRICE_TIERS[0].color, "#ffffff", "var(--amber)"];
+const SPARK_COLORS = ["var(--accent)", PRICE_TIERS[0].color, "var(--ink)", "var(--amber)"];
 
 /** A short burst of sparks and a shockwave ring. Render with a changing `key` to replay. */
 export function Celebration() {
@@ -62,7 +62,7 @@ export function Celebration() {
     <div className="pointer-events-none fixed inset-0 z-[65] grid place-items-center overflow-hidden" aria-hidden>
       <motion.span
         className="absolute h-40 w-40 rounded-full border-2 border-accent"
-        style={{ boxShadow: "0 0 40px 4px color-mix(in srgb, var(--accent) 55%, transparent)" }}
+        style={{ boxShadow: "0 0 40px 4px var(--accent-glow)" }}
         initial={{ scale: 0.1, opacity: 0.9 }}
         animate={{ scale: 3.4, opacity: 0 }}
         transition={{ duration: 0.9, ease: [0.16, 0.7, 0.3, 1] }}

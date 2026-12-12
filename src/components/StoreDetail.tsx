@@ -19,7 +19,7 @@ import { FLAVORS, hasFlavor, otherFlavors } from "@/lib/flavors";
 import type { PinView } from "@/lib/pin-view";
 import { formatDollars } from "@/lib/pricing";
 import { SAMPLE_DATA_LABEL } from "@/lib/sample-pins";
-import { STOCK_META, checkinStockKey } from "@/lib/status";
+import { STOCK_META, checkinStockKey, type StockKey } from "@/lib/status";
 import { getDirectionsUrl, type CheckIn, type CheckInReport } from "@/lib/types";
 import { cx, formatDistance, formatWalk, timeAgo } from "@/lib/utils";
 import { FlavorPuck, IconButton, StockBadge } from "./ui";
@@ -82,10 +82,10 @@ export default function StoreDetail({
       <header className="flex items-start gap-2 px-5 pt-4">
         <div className="min-w-0 flex-1">
           <p className="eyebrow flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-stock-in shadow-[0_0_8px_var(--stock-in)]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-stock-in shadow-[0_0_calc(8px*var(--halo))_var(--stock-in)]" />
             Verified sighting{category && <> · {category}</>}
           </p>
-          <h2 className="mt-1 text-xl font-semibold leading-tight text-ink">{pin.name}</h2>
+          <h2 className="display mt-1 text-[26px] leading-[1.05] text-ink">{pin.name}</h2>
           <p className="mt-0.5 text-[13px] text-ink-dim">
             {[hood, pin.address].filter(Boolean).join(" · ") || "San Francisco"}
           </p>
@@ -129,7 +129,7 @@ export default function StoreDetail({
               <p className="mt-1.5 text-sm text-ink-faint">Not sold here</p>
             ) : tier ? (
               <>
-                <p className="tnum mt-1 font-mono text-xl font-bold" style={{ color: tier.color }}>
+                <p className="tnum mt-1 font-mono text-xl font-bold" style={{ color: tier.ink }}>
                   {tier.range}
                 </p>
                 {delta !== null && (
@@ -171,7 +171,7 @@ export default function StoreDetail({
           <div className="grid grid-cols-3 gap-2">
             <CheckInButton
               label="Just saw it"
-              color="var(--stock-in)"
+              stock="in_stock"
               active={stock === "in_stock"}
               onClick={() => onCheckIn("in_stock")}
             >
@@ -179,7 +179,7 @@ export default function StoreDetail({
             </CheckInButton>
             <CheckInButton
               label="Low"
-              color="var(--stock-low)"
+              stock="limited"
               active={stock === "limited"}
               onClick={() => onCheckIn("limited")}
             >
@@ -187,7 +187,7 @@ export default function StoreDetail({
             </CheckInButton>
             <CheckInButton
               label="Out"
-              color="var(--stock-out)"
+              stock="out_of_stock"
               active={stock === "out_of_stock"}
               onClick={() => onCheckIn("out_of_stock")}
             >
@@ -198,7 +198,7 @@ export default function StoreDetail({
             type="button"
             onClick={() => onCheckIn("not_carried")}
             disabled={notCarried}
-            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-medium text-ink-faint transition-colors hover:bg-white/5 hover:text-ink-dim disabled:opacity-50"
+            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-medium text-ink-faint transition-colors hover:bg-hover hover:text-ink-dim"
           >
             <Ban size={12} />
             {notCarried ? "Marked: this store doesn't carry Zyn" : "This store doesn't carry Zyn at all"}
@@ -226,7 +226,7 @@ export default function StoreDetail({
                     <span
                       className={cx(
                         "max-w-full truncate text-[10px] leading-none",
-                        reported ? "font-medium text-ink" : "text-ink-ghost"
+                        reported ? "font-medium text-ink" : "text-ink-faint"
                       )}
                     >
                       {flavor.name}
@@ -266,13 +266,13 @@ export default function StoreDetail({
                 return (
                   <li key={entry.id} className="relative">
                     <span
-                      className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full border-2 border-bg"
+                      className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full border-2 border-surface"
                       style={{
                         background: entryMeta.color,
-                        boxShadow: index === 0 ? `0 0 10px ${entryMeta.color}` : undefined,
+                        boxShadow: index === 0 ? `0 0 calc(10px * var(--halo)) ${entryMeta.color}` : undefined,
                       }}
                     />
-                    <p className="text-[13px] font-medium" style={{ color: entryMeta.color }}>
+                    <p className="text-[13px] font-medium" style={{ color: entryMeta.ink }}>
                       {entryMeta.label}
                     </p>
                     <p className="text-[11px] text-ink-faint">
@@ -310,7 +310,7 @@ export default function StoreDetail({
               <button
                 type="button"
                 onClick={onDelete}
-                className="rounded-xl bg-stock-out/15 px-3 py-2 text-xs font-semibold text-stock-out ring-1 ring-inset ring-stock-out/40"
+                className="rounded-xl bg-stock-out-wash px-3 py-2 text-xs font-semibold text-stock-out-ink ring-1 ring-inset ring-stock-out"
               >
                 Delete
               </button>
@@ -341,26 +341,28 @@ export default function StoreDetail({
 
 function CheckInButton({
   label,
-  color,
+  stock,
   active,
   onClick,
   children,
 }: {
   label: string;
-  color: string;
+  stock: StockKey;
   active: boolean;
   onClick: () => void;
   children: React.ReactNode;
 }) {
+  const meta = STOCK_META[stock];
   return (
     <button
       type="button"
       onClick={onClick}
       className="flex flex-col items-center gap-1 rounded-2xl py-2.5 text-xs font-semibold transition-transform active:scale-95"
+      aria-pressed={active}
       style={{
-        color,
-        background: `color-mix(in srgb, ${color} ${active ? 20 : 9}%, transparent)`,
-        boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${color} ${active ? 65 : 28}%, transparent)`,
+        color: meta.ink,
+        background: active ? meta.wash : "var(--hover)",
+        boxShadow: `inset 0 0 0 ${active ? 1.5 : 1}px color-mix(in srgb, ${meta.color} ${active ? 100 : 45}%, transparent)`,
       }}
     >
       {children}

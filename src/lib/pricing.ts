@@ -10,18 +10,11 @@ export interface PriceTier {
   high: number | null;
   /** Value used for averages: the middle of the range, or the floor of "$14+". */
   mid: number;
+  /** Graphic color, for fills and rings (a custom property set by the solar theme). */
   color: string;
+  /** Text color with guaranteed contrast on any surface. */
+  ink: string;
 }
-
-const TIER_COLORS = [
-  "#3CF5A6",
-  "#8EF06A",
-  "#D6EA4B",
-  "#FFC738",
-  "#FF9C33",
-  "#FF6E40",
-  "#FF4073",
-];
 
 export const PRICE_TIERS: PriceTier[] = PRICE_RANGES.map((range, index) => {
   const [low, high] = range.match(/[\d.]+/g)!.map(Number);
@@ -31,7 +24,8 @@ export const PRICE_TIERS: PriceTier[] = PRICE_RANGES.map((range, index) => {
     low,
     high: high ?? null,
     mid: high === undefined ? low : (low + high) / 2,
-    color: TIER_COLORS[index],
+    color: `var(--tier-${index + 1})`,
+    ink: `var(--tier-${index + 1}-ink)`,
   };
 });
 

@@ -48,6 +48,7 @@ export default function BrowsePanel({
   inStockOnly,
   onToggleInStock,
   hood,
+  hoods,
   onHood,
   geoStatus,
   tab,
@@ -80,6 +81,7 @@ export default function BrowsePanel({
   inStockOnly: boolean;
   onToggleInStock: () => void;
   hood: string | null;
+  hoods: Array<{ name: string; count: number }>;
   onHood: (name: string | null) => void;
   geoStatus: GeoStatus;
   tab: BrowseTab;
@@ -123,15 +125,16 @@ export default function BrowsePanel({
         inStockOnly={inStockOnly}
         onToggleInStock={onToggleInStock}
         hood={hood}
-        onClearHood={() => onHood(null)}
+        hoods={hoods}
+        onHood={onHood}
         geoStatus={geoStatus}
       />
 
-      <div className="flex gap-1 rounded-2xl bg-white/[0.04] p-1" role="tablist">
+      <div className="flex gap-1 rounded-2xl bg-sunk p-1" role="tablist">
         <TabButton active={tab === "sightings"} onClick={() => onTab("sightings")}>
-          <span className="h-2 w-2 rounded-full bg-stock-in shadow-[0_0_8px_var(--stock-in)]" />
+          <span className="h-2 w-2 rounded-full bg-stock-in shadow-[0_0_calc(8px*var(--halo))_var(--stock-in)]" />
           Verified
-          <span className="tnum font-mono text-[11px] opacity-70">
+          <span className="tnum font-mono text-[11px] font-normal">
             {sightings.length}
             {sightings.length !== totalSightings && `/${totalSightings}`}
           </span>
@@ -139,14 +142,14 @@ export default function BrowsePanel({
         <TabButton active={tab === "leads"} onClick={() => onTab("leads")}>
           <span className="h-2 w-2 rounded-full border border-dashed border-current" />
           Scout leads
-          <span className="tnum font-mono text-[11px] opacity-70">{scoutOn ? leads.length : "off"}</span>
+          <span className="tnum font-mono text-[11px] font-normal">{scoutOn ? leads.length : "off"}</span>
         </TabButton>
       </div>
 
       {tab === "sightings" ? (
         pinsError ? (
           <div className="px-2 py-8 text-center">
-            <p className="text-sm text-stock-out">Couldn&apos;t load sightings.</p>
+            <p className="text-sm text-stock-out-ink">Couldn&apos;t load sightings.</p>
             <p className="mt-1 text-xs text-ink-faint">{pinsError}</p>
             <button
               type="button"
@@ -170,7 +173,7 @@ export default function BrowsePanel({
                   <button
                     type="button"
                     onClick={onClearFilters}
-                    className="mt-2 block w-full font-semibold text-accent"
+                    className="mt-2 block w-full font-semibold text-accent-ink"
                   >
                     Clear filters
                   </button>
@@ -213,7 +216,7 @@ export default function BrowsePanel({
           <button
             type="button"
             onClick={onEnableScout}
-            className="mt-2 block w-full font-semibold text-accent"
+            className="mt-2 block w-full font-semibold text-accent-ink"
           >
             Show unverified leads
           </button>
@@ -240,7 +243,9 @@ function TabButton({
       onClick={onClick}
       className={cx(
         "flex flex-1 items-center justify-center gap-2 rounded-xl py-2 text-xs font-semibold transition-colors",
-        active ? "bg-white/10 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]" : "text-ink-faint hover:text-ink-dim"
+        active
+          ? "bg-raised text-ink shadow-[inset_0_1px_0_var(--edge),var(--shadow-sm)]"
+          : "text-ink-faint hover:text-ink-dim"
       )}
     >
       {children}

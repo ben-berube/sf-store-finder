@@ -171,7 +171,7 @@ export default function CommandPalette({
           icon: (
             <span
               className="h-2.5 w-2.5 rounded-full"
-              style={{ background: meta.color, boxShadow: `0 0 10px ${meta.color}` }}
+              style={{ background: meta.color, boxShadow: `0 0 calc(10px * var(--halo)) ${meta.color}` }}
             />
           ),
           trailing: view.pin.sample ? <SampleBadge compact /> : undefined,
@@ -241,7 +241,7 @@ export default function CommandPalette({
 
   return (
     <motion.div
-      className="fixed inset-0 z-[60] flex justify-center bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex justify-center scrim"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -267,7 +267,7 @@ export default function CommandPalette({
         onKeyDown={onKeyDown}
       >
         <div className="flex items-center gap-3 border-b border-line px-4">
-          <Search size={18} className="flex-none text-accent" />
+          <Search size={18} className="flex-none text-accent-ink" />
           <input
             autoFocus
             value={query}
@@ -326,7 +326,7 @@ export default function CommandPalette({
                     onClick={() => run(item)}
                     className={cx(
                       "flex items-center gap-3 rounded-xl px-3 py-2.5",
-                      isActive ? "bg-white/9" : ""
+                      isActive ? "bg-press" : ""
                     )}
                   >
                     <span className="grid h-7 w-7 flex-none place-items-center text-ink-dim">

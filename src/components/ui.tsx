@@ -1,5 +1,5 @@
 import { UNVERIFIED_LABEL } from "@/lib/candidates";
-import { flavorMark, type FlavorTheme } from "@/lib/flavors";
+import { flavorMark, flavorMarkInk, type FlavorTheme } from "@/lib/flavors";
 import { SAMPLE_DATA_LABEL } from "@/lib/sample-pins";
 import { STOCK_META, type StockKey } from "@/lib/status";
 import { cx } from "@/lib/utils";
@@ -28,6 +28,7 @@ export function FlavorPuck({
       style={{
         ["--puck" as string]: flavor.color,
         ["--puck-glow" as string]: flavor.glow,
+        ["--puck-ink" as string]: flavorMarkInk(flavor),
         ["--size" as string]: `${size}px`,
       }}
     >
@@ -51,14 +52,14 @@ export function StockBadge({ stock, size = "md" }: { stock: StockKey; size?: "sm
         size === "sm" ? "px-2 py-0.5 text-[10px]" : "px-2.5 py-1 text-xs"
       )}
       style={{
-        color: meta.color,
-        background: `color-mix(in srgb, ${meta.color} 13%, transparent)`,
-        boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${meta.color} 32%, transparent)`,
+        color: meta.ink,
+        background: meta.wash,
+        boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${meta.color} 45%, transparent)`,
       }}
     >
       <span
         className="h-1.5 w-1.5 rounded-full"
-        style={{ background: meta.color, boxShadow: `0 0 8px ${meta.color}` }}
+        style={{ background: meta.color, boxShadow: `0 0 calc(8px * var(--halo)) ${meta.color}` }}
       />
       {meta.label}
     </span>
@@ -108,7 +109,7 @@ export function IconButton({
       aria-pressed={props["aria-pressed"] ?? undefined}
       className={cx(
         "grid h-10 w-10 flex-none place-items-center rounded-full transition-colors",
-        active ? "bg-white/12 text-accent" : "text-ink-dim hover:bg-white/8 hover:text-ink",
+        active ? "bg-press text-accent-ink" : "text-ink-dim hover:bg-hover hover:text-ink",
         className
       )}
       {...props}

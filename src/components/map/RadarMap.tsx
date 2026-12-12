@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { solar } from "@/lib/solar/store";
 import type { LatLng } from "@/lib/types";
 import { Beacon, Blip } from "./markers";
 import { MarkerRegistry, RadarEngine, type BasemapData } from "./radar-engine";
@@ -65,11 +66,11 @@ export default function RadarMap({
   draft,
   padding,
   focusHood,
-  accent,
   handleRef,
 }: MapLayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const labelCanvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<RadarEngine | null>(null);
   const [registry] = useState(() => new MarkerRegistry());
   const [dragging, setDragging] = useState(false);
@@ -92,14 +93,24 @@ export default function RadarMap({
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
-    if (!container || !canvas) return;
+    const labelCanvas = labelCanvasRef.current;
+    if (!container || !canvas || !labelCanvas) return;
 
-    const engine = new RadarEngine(container, canvas, registry, {
-      onMapClick: (point) => handleMapClick(point),
-      onLeadClick: (id) => handleLeadClick(id),
-      onDraggingChange: setDragging,
-    });
+    const engine = new RadarEngine(
+      container,
+      canvas,
+      labelCanvas,
+      registry,
+      {
+        onMapClick: (point) => handleMapClick(point),
+        onLeadClick: (id) => handleLeadClick(id),
+        onDraggingChange: setDragging,
+      },
+      solar.currentTheme().map
+    );
     engineRef.current = engine;
+    // The map repaints with every frame of a solar transition, in step with the CSS.
+    const stopFrames = solar.onFrame((theme) => engine.setPalette(theme.map));
 
     const controller = new AbortController();
     fetch("/data/sf-basemap.json", { signal: controller.signal })
@@ -116,6 +127,7 @@ export default function RadarMap({
       });
 
     return () => {
+      stopFrames();
       controller.abort();
       engine.destroy();
       engineRef.current = null;
@@ -132,10 +144,6 @@ export default function RadarMap({
   useEffect(() => {
     engineRef.current?.setFocusHood(focusHood);
   }, [focusHood]);
-
-  useEffect(() => {
-    engineRef.current?.setAccent(accent);
-  }, [accent]);
 
   const { top, right, bottom, left } = padding;
   useEffect(() => {
@@ -166,6 +174,15 @@ export default function RadarMap({
       aria-label="Map of San Francisco. Drag to pan, scroll or pinch to zoom, arrow keys to move."
     >
       <canvas ref={canvasRef} />
+
+      {/* Light and weather sit on the ground, under every label and marker, so they never dim text. */}
+      <div className="sunwash" />
+      <div className="aura" />
+      <div className="fog" />
+      <div className="radar-sweep" />
+      <div className="vignette" />
+
+      <canvas ref={labelCanvasRef} className="map-labels" />
 
       {pins.map((view) => {
         const selected = view.pin.id === selectedPinId;
@@ -226,7 +243,7 @@ export default function RadarMap({
       )}
 
       {basemapFailed && (
-        <p className="absolute bottom-24 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1.5 text-xs text-ink-dim">
+        <p className="glass-solid absolute bottom-24 left-1/2 -translate-x-1/2 rounded-full px-3 py-1.5 text-xs text-ink-dim">
           Street layer failed to load — pins still work.
         </p>
       )}

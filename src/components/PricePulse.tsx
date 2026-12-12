@@ -46,7 +46,7 @@ export default function PricePulse({
         aria-expanded={open}
         className="flex w-full items-center gap-3 px-3.5 py-3 text-left"
       >
-        <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-white/6 text-accent">
+        <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-hover text-accent-ink">
           <Activity size={15} />
         </span>
         <span className="min-w-0 flex-1">
@@ -101,7 +101,7 @@ export default function PricePulse({
                         <>
                           <span
                             className="tnum mt-1 block font-mono text-sm font-bold"
-                            style={{ color: cheapestTier.color }}
+                            style={{ color: cheapestTier.ink }}
                           >
                             {cheapestTier.range}
                           </span>
@@ -127,7 +127,7 @@ export default function PricePulse({
                       </span>
                       {pulse.cheapestNeighborhood?.avg != null ? (
                         <>
-                          <span className="tnum mt-1 block font-mono text-sm font-bold text-stock-in">
+                          <span className="tnum mt-1 block font-mono text-sm font-bold text-stock-in-ink">
                             ~{formatDollars(pulse.cheapestNeighborhood.avg)}
                           </span>
                           <span className="block truncate text-xs text-ink">
@@ -157,18 +157,18 @@ export default function PricePulse({
                             aria-pressed={isActive}
                             className={cx(
                               "group flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors",
-                              isActive ? "bg-white/8" : "hover:bg-white/5"
+                              isActive ? "bg-press" : "hover:bg-hover"
                             )}
                           >
                             <span
                               className={cx(
                                 "w-[104px] flex-none truncate text-xs",
-                                isActive ? "font-semibold text-accent" : "text-ink-dim group-hover:text-ink"
+                                isActive ? "font-semibold text-accent-ink" : "text-ink-dim group-hover:text-ink"
                               )}
                             >
                               {hood.name}
                             </span>
-                            <span className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-white/6">
+                            <span className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-hover">
                               <span
                                 className="absolute inset-y-0 left-0 rounded-full"
                                 style={{

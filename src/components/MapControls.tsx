@@ -43,7 +43,7 @@ export function MapControls({
         >
           <Radar size={18} />
           {scoutOn && leadCount > 0 && (
-            <span className="tnum absolute -left-1 -top-1 rounded-full border border-dashed border-white/40 bg-bg px-1 font-mono text-[9px] leading-[14px] text-ink-dim">
+            <span className="tnum absolute -left-1 -top-1 rounded-full border border-dashed border-ink-faint bg-surface px-1 font-mono text-[9px] leading-[14px] text-ink-dim">
               {leadCount > 999 ? "999+" : leadCount}
             </span>
           )}
@@ -96,7 +96,7 @@ export function ScoutToggle({
       <span
         className={cx(
           "grid h-8 w-8 flex-none place-items-center rounded-full border border-dashed",
-          on ? "border-white/45 text-ink" : "border-white/15 text-ink-ghost"
+          on ? "border-ink-dim text-ink" : "border-ink-ghost text-ink-faint"
         )}
       >
         {refreshing ? <LoaderCircle size={14} className="spin" /> : <Radar size={14} />}
@@ -107,12 +107,12 @@ export function ScoutToggle({
           <span
             className={cx(
               "relative h-4 w-7 rounded-full transition-colors",
-              on ? "bg-accent" : "bg-white/15"
+              on ? "bg-accent-fill" : "bg-press shadow-[inset_0_0_0_1px_var(--line-strong)]"
             )}
           >
             <span
               className={cx(
-                "absolute top-0.5 h-3 w-3 rounded-full bg-white transition-all",
+                "absolute top-0.5 h-3 w-3 rounded-full bg-raised shadow-[0_0_0_1px_var(--line-strong),var(--shadow-sm)] transition-all",
                 on ? "left-3.5" : "left-0.5"
               )}
             />
@@ -154,7 +154,7 @@ export function Legend({ preview }: { preview: boolean }) {
       </p>
       {preview && (
         <p className="mt-1.5 flex items-center gap-2">
-          <span className="grid h-4 w-4 flex-none place-items-center rounded-full bg-[#c9cfdd] text-[8px] font-extrabold text-black">
+          <span className="grid h-4 w-4 flex-none place-items-center rounded-full bg-ink text-[8px] font-extrabold text-raised">
             S
           </span>
           Sample preview data, not real
@@ -163,8 +163,8 @@ export function Legend({ preview }: { preview: boolean }) {
       <div className="hairline my-3" />
       <p className="eyebrow mb-2">Scout radar</p>
       <p className="flex items-start gap-2">
-        <span className="mt-0.5 grid h-4 w-4 flex-none place-items-center rounded-full border border-dashed border-white/60">
-          <span className="h-1 w-1 rounded-full bg-white/70" />
+        <span className="mt-0.5 grid h-4 w-4 flex-none place-items-center rounded-full border border-dashed border-ink-dim">
+          <span className="h-1 w-1 rounded-full bg-ink-dim" />
         </span>
         Unverified lead: a real store nobody has checked. No stock, flavor or price is known.
       </p>
@@ -176,8 +176,11 @@ function LegendRow({ color, label }: { color: string; label: string }) {
   return (
     <li className="flex items-center gap-2">
       <span
-        className="h-3.5 w-3.5 flex-none rounded-full border-2 bg-[#0c0e16]"
-        style={{ borderColor: color, boxShadow: `0 0 8px color-mix(in srgb, ${color} 60%, transparent)` }}
+        className="h-3.5 w-3.5 flex-none rounded-full border-2 bg-raised"
+        style={{
+          borderColor: color,
+          boxShadow: `0 0 calc(8px * var(--halo)) color-mix(in srgb, ${color} 60%, transparent)`,
+        }}
       />
       {label}
     </li>

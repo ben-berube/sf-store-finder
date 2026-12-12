@@ -25,14 +25,7 @@ import { useNow } from "@/hooks/useNow";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { usePins } from "@/hooks/usePins";
 import { useToasts } from "@/hooks/useToasts";
-import {
-  FLAVORS,
-  NEUTRAL_THEME,
-  applyFlavorTheme,
-  hasFlavor,
-  parseFlavors,
-  type FlavorTheme,
-} from "@/lib/flavors";
+import { FLAVORS, flavorAccent, hasFlavor, parseFlavors, type FlavorTheme } from "@/lib/flavors";
 import { neighborhoodAt, neighborhoodByName } from "@/lib/neighborhoods";
 import {
   sortPinViews,
@@ -44,6 +37,7 @@ import {
 } from "@/lib/pin-view";
 import { computePricePulse } from "@/lib/pricing";
 import { SAMPLE_DATA_LABEL } from "@/lib/sample-pins";
+import { solar } from "@/lib/solar/store";
 import { STOCK_META, isNotCarried, stockKey } from "@/lib/status";
 import type { CheckInReport, LatLng, NewPin, Pin } from "@/lib/types";
 import { cx } from "@/lib/utils";
@@ -55,6 +49,7 @@ import FlavorVault from "./FlavorVault";
 import LeadDetail from "./LeadDetail";
 import { Legend, MapControls, ScoutToggle } from "./MapControls";
 import MobileDrawer, { drawerHeights, type DrawerSnap } from "./MobileDrawer";
+import SolarDial from "./SolarDial";
 import StoreDetail from "./StoreDetail";
 import GoogleMapView from "./map/GoogleMapView";
 import MapBoundary from "./map/MapBoundary";
@@ -133,7 +128,7 @@ function RadarShell({
   const [hood, setHood] = useState<string | null>(null);
   const [scoutOn, setScoutOn] = usePersistentState("zap.scout-radar", true);
   // The drawer is short on a phone, so the pulse starts folded there to keep the list in view.
-  const [pulseOpen, setPulseOpen] = usePersistentState("zap.price-pulse", desktop);
+  const [pulseOpen, setPulseOpen] = usePersistentState("zap.price-pulse", desktop && viewport.height >= 980);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [tab, setTab] = useState<BrowseTab>("sightings");
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -146,8 +141,12 @@ function RadarShell({
   const mapRef = useRef<MapHandle>(null);
   const sheetKey = useRef(0);
 
+  // The solar clock runs for as long as the app is on screen.
+  useEffect(() => solar.start(), []);
+
+  // The flavor accent is blended by the solar theme, so it is in tune with the hour.
   useEffect(() => {
-    applyFlavorTheme(flavor ?? NEUTRAL_THEME);
+    solar.setAccent(flavorAccent(flavor));
   }, [flavor]);
 
   // ── Derived data ───────────────────────────────────────────────────────────
@@ -190,6 +189,14 @@ function RadarShell({
     }
     return counts;
   }, [allViews]);
+
+  const hoodPills = useMemo(
+    () =>
+      [...hoodCounts]
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+    [hoodCounts]
+  );
 
   const pulse = useMemo(
     () => computePricePulse(store.pins, (pin) => neighborhoodAt(pin.lat, pin.lng)),
@@ -428,6 +435,35 @@ function RadarShell({
     if (scoutOn && selection?.kind === "lead") setSelection(null);
   };
 
+  // ── Shareable link: ?store=<id> opens that sighting ────────────────────────
+
+  const linkedStore = useRef<string | null | undefined>(undefined);
+  const openLinkedStore = useEffectEvent(() => {
+    if (linkedStore.current === undefined) {
+      linkedStore.current = new URLSearchParams(window.location.search).get("store");
+    }
+    const id = linkedStore.current;
+    if (!id || store.status !== "ready") return;
+    linkedStore.current = null;
+    const view = allViews.find((entry) => entry.pin.id === id);
+    if (view) selectPin(view, "fly");
+  });
+
+  useEffect(() => {
+    openLinkedStore();
+  }, [store.status]);
+
+  const sharedPinId =
+    selectedView && !selectedView.pin.local && !selectedView.pin.sample ? selectedView.pin.id : null;
+  useEffect(() => {
+    // Until the linked store has been opened, the address bar is left as it arrived.
+    if (linkedStore.current !== null) return;
+    const url = new URL(window.location.href);
+    if (sharedPinId) url.searchParams.set("store", sharedPinId);
+    else url.searchParams.delete("store");
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+  }, [sharedPinId]);
+
   // ── Keyboard ───────────────────────────────────────────────────────────────
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -530,7 +566,6 @@ function RadarShell({
   // ── Pieces ─────────────────────────────────────────────────────────────────
 
   const MapComponent = googleMaps ? GoogleMapView : RadarMap;
-  const accent = (flavor ?? NEUTRAL_THEME).glow;
   const leadSummary = leadSourceSummary(candidates.meta, visibleLeadViews.length);
 
   // `isolate` keeps marker z-indexes from climbing above the HUD panels.
@@ -556,14 +591,9 @@ function RadarShell({
           draft={sheet ? draftLocation : null}
           padding={padding}
           focusHood={hood}
-          accent={accent}
           handleRef={mapRef}
         />
       </MapBoundary>
-      <div className="aura" />
-      <div className="fog" />
-      {!googleMaps && <div className="radar-sweep" />}
-      <div className="vignette" />
       {pingKey > 0 && (
         <div key={pingKey} className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="radar-ping" />
@@ -595,6 +625,7 @@ function RadarShell({
       inStockOnly={inStockOnly}
       onToggleInStock={() => setInStockOnly(!inStockOnly)}
       hood={hood}
+      hoods={hoodPills}
       onHood={focusHood}
       geoStatus={geo.status}
       tab={tab}
@@ -661,29 +692,40 @@ function RadarShell({
     />
   );
 
-  const brand = (
+  const dataStatus = store.preview
+    ? "Preview · sample sightings"
+    : store.status === "ready"
+      ? "Live community sightings"
+      : store.status === "error"
+        ? "Offline"
+        : "Connecting…";
+  const statusDot = (
+    <span
+      className={cx(
+        "h-1.5 w-1.5 flex-none rounded-full",
+        store.preview ? "bg-amber" : store.status === "ready" ? "bg-stock-in" : "bg-ink-faint"
+      )}
+    />
+  );
+
+  const brand = desktop ? (
     <div className="flex items-center gap-2.5">
-      <span className={cx("neon-text leading-none", desktop ? "text-[34px]" : "text-[26px]")}>ZAP</span>
+      <span className="sign text-[34px] leading-none">ZAP</span>
       <span className="min-w-0">
         <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-dim">
           SF Zyn Radar
         </span>
         <span className="flex items-center gap-1.5 text-[10.5px] text-ink-faint">
-          <span
-            className={cx(
-              "h-1.5 w-1.5 rounded-full",
-              store.preview ? "bg-amber" : store.status === "ready" ? "bg-stock-in" : "bg-ink-ghost"
-            )}
-          />
-          {store.preview
-            ? "Preview · sample sightings"
-            : store.status === "ready"
-              ? "Live community sightings"
-              : store.status === "error"
-                ? "Offline"
-                : "Connecting…"}
+          {statusDot}
+          {dataStatus}
         </span>
       </span>
+    </div>
+  ) : (
+    <div className="flex items-center gap-1.5" title={dataStatus}>
+      <span className="sign text-[26px] leading-none">ZAP</span>
+      {statusDot}
+      <span className="sr-only">SF Zyn Radar. {dataStatus}</span>
     </div>
   );
 
@@ -699,7 +741,7 @@ function RadarShell({
             exit={{ opacity: 0, y: -10 }}
           >
             <div className="glass-solid accent-glow flex items-center gap-3 rounded-full py-2 pl-4 pr-2 text-sm font-medium text-ink">
-              <Crosshair size={16} className="text-accent" />
+              <Crosshair size={16} className="text-accent-ink" />
               Tap the map where the store is
               <button
                 type="button"
@@ -766,13 +808,15 @@ function RadarShell({
   );
 
   const sampleBanner = store.preview && !placing && (
-    <p
-      className="badge-sample glass-solid pointer-events-auto flex max-w-full items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-semibold"
-      title="Sightings tagged SAMPLE are invented for the demo. Dashed leads are real stores that nobody has verified yet."
-    >
-      <FlaskConical size={13} className="flex-none" />
-      <span className="truncate">{SAMPLE_DATA_LABEL}</span>
-    </p>
+    <div className="plate pointer-events-auto max-w-full rounded-full p-[3px]">
+      <p
+        className="badge-sample flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold"
+        title="Sightings tagged S are invented for the demo. Dashed leads are real stores that nobody has verified yet."
+      >
+        <FlaskConical size={13} className="flex-none" />
+        <span className="truncate">{SAMPLE_DATA_LABEL}</span>
+      </p>
+    </div>
   );
 
   const attribution = (
@@ -793,12 +837,13 @@ function RadarShell({
         >
           <div className="space-y-3 px-4 pb-3 pt-4">
             {brand}
+            <SolarDial compact={false} />
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
               className="input flex items-center gap-2.5 text-left text-ink-faint hover:border-line-strong"
             >
-              <Search size={16} className="text-accent" />
+              <Search size={16} className="text-accent-ink" />
               <span className="flex-1 truncate text-sm">Search stores, flavors, neighborhoods</span>
               <Kbd>⌘K</Kbd>
             </button>
@@ -866,7 +911,7 @@ function RadarShell({
             summary={leadSummary}
             refreshing={candidates.meta?.refreshing ?? false}
           />
-          <div className="pl-3">{attribution}</div>
+          <div className="plate rounded-full px-3 py-1">{attribution}</div>
         </div>
 
         <motion.div
@@ -895,13 +940,14 @@ function RadarShell({
         <div className="glass rounded-[24px] px-2 pb-1 pt-2.5">
           <div className="flex items-center gap-2 px-2">
             <div className="min-w-0 flex-1">{brand}</div>
+            <SolarDial compact popoverTop={MOBILE_HEADER + 8} />
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label="Search stores, flavors and neighborhoods"
               className="btn-ghost grid h-10 w-10 flex-none place-items-center rounded-full"
             >
-              <Search size={17} className="text-accent" />
+              <Search size={17} className="text-accent-ink" />
             </button>
           </div>
           <div className="mt-1">{vault}</div>
@@ -957,7 +1003,7 @@ function RadarShell({
               </button>
             ) : (
               <p className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
-                <span className="tnum text-accent">{visibleViews.length}</span> verified
+                <span className="tnum text-accent-ink">{visibleViews.length}</span> verified
                 <span className="font-normal text-ink-faint">
                   {scoutOn && ` · ${visibleLeadViews.length} unverified leads`}
                 </span>
