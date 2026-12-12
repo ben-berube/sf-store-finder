@@ -3,11 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/build-solar-boot.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/build-solar-boot.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
     "test": "node --import ./scripts/test-hooks.mjs --test --test-reporter=spec \"tests/**/*.test.ts\"",
+    "build:solar": "node scripts/build-solar-boot.mjs",
     "seed:osm": "node scripts/refresh-osm-seed.mjs"
   },
   "dependencies": {
@@ -20,10 +24,12 @@
     "react-dom": "19.2.3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.25.12",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
     "tailwindcss": "^4",
