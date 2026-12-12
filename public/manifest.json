@@ -1,11 +1,11 @@
 {
-  "name": "Zap — Find Zyns Near You",
+  "name": "Zap — SF Zyn Radar",
   "short_name": "Zap",
   "description": "Community-powered Zyn finder for San Francisco",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#4AADD2",
+  "background_color": "#f5f2ec",
+  "theme_color": "#f5f2ec",
   "icons": [
     {
       "src": "/icon-192.png",

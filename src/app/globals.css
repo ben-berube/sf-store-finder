@@ -1,16 +1,59 @@
 @import "tailwindcss";
 
-:root {
-  --accent: #4aadd2;
-  --accent-light: #e8f4f8;
-  --accent-dark: #2c8aaf;
+/*
+ * Every color here is a custom property written by the solar theme engine
+ * (src/lib/solar). The server renders the Sunlit values inline in <head>; a
+ * pre-paint script replaces them with the values for the San Francisco sun
+ * right now. Nothing in this file names a light or a dark color of its own, so
+ * there is no class to flip: the page is one continuous function of t.
+ */
+
+@property --sheen {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 210deg;
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-neon: var(--font-tilt-neon), var(--font-geist-sans), sans-serif;
+  --font-serif: var(--font-instrument-serif), "Iowan Old Style", Georgia, serif;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sunk: var(--sunk);
+  --color-hover: var(--hover);
+  --color-press: var(--press);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-ink: var(--ink);
+  --color-ink-dim: var(--ink-dim);
+  --color-ink-faint: var(--ink-faint);
+  --color-ink-ghost: var(--ink-ghost);
+
   --color-accent: var(--accent);
-  --color-accent-light: var(--accent-light);
-  --color-accent-dark: var(--accent-dark);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-wash: var(--accent-wash);
+  --color-accent-line: var(--accent-line);
+  --color-on-accent: var(--on-accent);
+
+  --color-amber: var(--amber);
+  --color-amber-ink: var(--amber-ink);
+  --color-gate: var(--gate);
+
+  --color-stock-in: var(--stock-in);
+  --color-stock-low: var(--stock-low);
+  --color-stock-out: var(--stock-out);
+  --color-stock-none: var(--stock-none);
+  --color-stock-in-ink: var(--stock-in-ink);
+  --color-stock-low-ink: var(--stock-low-ink);
+  --color-stock-out-ink: var(--stock-out-ink);
+  --color-stock-none-ink: var(--stock-none-ink);
+  --color-stock-out-wash: var(--stock-out-wash);
 }
 
 /* ── Base ────────────────────────────────────── */
@@ -20,51 +63,38 @@ body {
   height: 100%;
   height: 100dvh;
   overscroll-behavior: none;
-  -webkit-overflow-scrolling: touch;
-  background: #f8f8f8;
+  background: var(--bg);
+  color: var(--ink);
 }
 
-/* ── Glassmorphism ───────────────────────────── */
-
-.glass {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.45);
+body {
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
 }
-
-.glass-strong {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-}
-
-/* ── Theme transition on interactive elements ── */
 
 button,
-a,
-input,
-select,
-textarea,
-.glass,
-.card,
-.fab,
-.badge {
-  transition:
-    background-color 0.35s ease,
-    border-color 0.35s ease,
-    box-shadow 0.35s ease,
-    color 0.35s ease,
-    transform 0.15s ease;
+[role="button"],
+a {
+  touch-action: manipulation;
 }
 
-/* Keep map internals snappy — no transition lag */
-.gm-style,
-.gm-style * {
-  transition: none !important;
+button:not(:disabled),
+[role="button"],
+[role="option"] {
+  cursor: pointer;
 }
 
-/* ── Hide scrollbar but keep scrollable ──────── */
+/* In the base layer so utilities such as `focus:outline-none` can opt out. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+}
+
+::selection {
+  background: var(--selection);
+}
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -74,122 +104,956 @@ textarea,
   scrollbar-width: none;
 }
 
-/* ── Marker pulse ring for in-stock pins ─────── */
-
-@keyframes pulse-ring {
-  0% {
-    transform: scale(1);
-    opacity: 0.45;
-  }
-  100% {
-    transform: scale(2);
-    opacity: 0;
-  }
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
-
-/* ── Flavor puck ping (selected state) ────────── */
-
-@keyframes ping {
-  75%,
-  100% {
-    transform: scale(1.6);
-    opacity: 0;
-  }
+.thin-scrollbar::-webkit-scrollbar {
+  width: 6px;
 }
-
-.animate-ping {
-  animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
 }
-
-.marker-pulse::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: var(--accent);
-  animation: pulse-ring 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  z-index: -1;
-}
-
-/* ── Subtle float animation for FAB ──────────── */
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-.fab-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-/* ── Safe area padding ───────────────────────── */
 
 .safe-top {
   padding-top: env(safe-area-inset-top, 0px);
 }
-
 .safe-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* ── Google Maps info-window font fix ────────── */
-
-.gm-style .gm-style-iw-c {
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-  border-radius: 16px !important;
-  padding: 4px !important;
+.tnum {
+  font-variant-numeric: tabular-nums;
 }
 
-.gm-style .gm-style-iw-d {
-  overflow: auto !important;
+.display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
-/* ── Accent-aware focus ring ─────────────────── */
+/* ── Panels: porcelain by day, obsidian glass at night ── */
 
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--accent) !important;
-  box-shadow: 0 0 0 3px var(--accent-light) !important;
+.glass {
+  background:
+    radial-gradient(120% 70% at 50% 0%, var(--panel-glow), transparent 62%),
+    var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 1px 0 var(--edge),
+    0 0 0 1px var(--rim),
+    var(--shadow-lg);
+}
+
+.glass-solid {
+  background:
+    radial-gradient(120% 60% at 50% 0%, var(--panel-glow), transparent 60%),
+    var(--surface);
+  border: 1px solid var(--line);
+  box-shadow:
+    inset 0 1px 0 var(--edge),
+    0 0 0 1px var(--rim),
+    var(--shadow-lg);
+}
+
+/* A small opaque plate for text that would otherwise sit directly on the map. */
+.plate {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.well {
+  background: var(--sunk);
+  border: 1px solid var(--line);
+}
+
+.scrim {
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ── The sign: unlit tube lettering by day, neon after sunset ── */
+
+.sign {
+  font-family: var(--font-neon);
+  color: var(--sign);
+  text-shadow: var(--sign-glow);
+  animation: sign-flicker 9s linear infinite;
+}
+
+@keyframes sign-flicker {
+  0%,
+  91%,
+  93.5%,
+  96%,
+  100% {
+    opacity: 1;
+  }
+  92%,
+  95% {
+    opacity: calc(1 - 0.22 * var(--halo));
+  }
+}
+
+.accent-glow {
+  box-shadow:
+    0 0 0 1px var(--accent-line),
+    0 0 22px -2px var(--accent-glow),
+    var(--shadow-md);
+}
+
+.btn-accent {
+  color: var(--on-accent);
+  background: linear-gradient(180deg, var(--accent-fill-hi), var(--accent-fill) 55%, var(--accent-fill-lo));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 0 0 1px color-mix(in srgb, var(--accent-fill) 62%, black),
+    0 10px 30px -8px var(--accent-glow),
+    var(--shadow-sm);
+  transition:
+    transform 140ms ease,
+    filter 140ms ease;
+}
+.btn-accent:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.btn-accent:active:not(:disabled) {
+  transform: scale(0.97);
+}
+/* Disabled keeps full-contrast lettering: it loses its light, not its legibility. */
+.btn-accent:disabled {
+  color: var(--ink-dim);
+  background: var(--sunk);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.btn-ghost {
+  background: var(--hover);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  transition: transform 140ms ease;
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--press);
+  border-color: var(--line-strong);
+}
+.btn-ghost:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn-ghost:disabled {
+  color: var(--ink-dim);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+/* A pill that is either off (quiet) or on (accent-filled). */
+.pill {
+  color: var(--ink-dim);
+  background: var(--hover);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pill:hover {
+  color: var(--ink);
+  background: var(--press);
+}
+.pill[aria-pressed="true"],
+.pill[aria-checked="true"],
+.pill[aria-selected="true"],
+.pill[data-on="true"] {
+  color: var(--on-accent);
+  background: var(--accent-fill);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 0 16px -4px var(--accent-glow);
+}
+
+/* ── Atmosphere: sunlight, flavor aura, drifting fog ──
+   These live inside the map, between the ground and its labels. */
+
+.sunwash,
+.aura,
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Light arrives from where the sun actually is over the city. */
+.sunwash {
+  background: radial-gradient(
+    95% 80% at var(--sun-x) var(--sun-y),
+    var(--sun-glow) 0%,
+    var(--sun-haze) 42%,
+    transparent 78%
+  );
+}
+
+.aura {
+  opacity: var(--aura-opacity);
+  background:
+    radial-gradient(
+      85% 55% at 50% -5%,
+      color-mix(in srgb, var(--accent) 26%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      60% 45% at 105% 105%,
+      color-mix(in srgb, var(--accent) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 45% at -5% 100%,
+      color-mix(in srgb, var(--gate) 10%, transparent),
+      transparent 70%
+    );
+  mix-blend-mode: screen;
+}
+
+.fog {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  opacity: var(--fog-opacity);
+  background:
+    radial-gradient(38% 24% at 22% 30%, color-mix(in srgb, var(--fog-color) 7.5%, transparent), transparent 70%),
+    radial-gradient(44% 26% at 74% 62%, color-mix(in srgb, var(--fog-color) 6%, transparent), transparent 70%),
+    radial-gradient(30% 20% at 55% 12%, color-mix(in srgb, var(--fog-color) 5%, transparent), transparent 70%);
+  animation: fog-drift 46s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes fog-drift {
+  from {
+    transform: translate3d(-4%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(5%, 3%, 0) scale(1.08);
+  }
+}
+
+.vignette {
+  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, var(--vignette) 100%);
+}
+
+/* ── Radar FX: only after dark ───────────────── */
+
+.radar-sweep {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 190vmax;
+  height: 190vmax;
+  margin: -95vmax 0 0 -95vmax;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: var(--radar-opacity);
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 326deg,
+    color-mix(in srgb, var(--accent) 4%, transparent) 344deg,
+    color-mix(in srgb, var(--accent) 14%, transparent) 359.5deg,
+    transparent 360deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 0%, #000 22%, transparent 52%);
+  mask-image: radial-gradient(circle, #000 0%, #000 22%, transparent 52%);
+  mix-blend-mode: screen;
+  animation: radar-spin 9s linear infinite;
+  will-change: transform;
+}
+
+@keyframes radar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.radar-ping {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax 0 0 -75vmax;
+  pointer-events: none;
+  border-radius: 50%;
+  border: 2px solid var(--accent-line);
+  box-shadow:
+    0 0 60px 6px var(--accent-glow-soft),
+    inset 0 0 60px 6px var(--accent-glow-soft);
+  opacity: 0;
+  transform: scale(0.02);
+  animation: radar-ping 1500ms cubic-bezier(0.16, 0.7, 0.3, 1) forwards;
+}
+.radar-ping + .radar-ping {
+  animation-delay: 220ms;
+}
+
+@keyframes radar-ping {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.02);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/* ── Flavor tins: brushed aluminum with an enamel lid ── */
+
+.puck {
+  --puck: #dd4a1f;
+  --puck-glow: #ffb24a;
+  --puck-ink: #05060a;
+  --puck-ring: color-mix(in oklab, var(--puck-glow) var(--night-pct), var(--puck));
+  --size: 44px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  flex: none;
+  border-radius: 50%;
+  background: conic-gradient(
+    from var(--sheen),
+    #f7f9fc,
+    #7d8598 11%,
+    #eef1f6 24%,
+    #666e80 39%,
+    #e3e7ee 54%,
+    #747c8f 69%,
+    #fafbfd 84%,
+    #8f97a9 94%,
+    #f7f9fc
+  );
+  box-shadow:
+    var(--shadow-sm),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  transition:
+    transform 320ms cubic-bezier(0.2, 0.9, 0.3, 1.4),
+    filter 320ms ease,
+    --sheen 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.puck::before {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  /* The face is the flat tin color where the lettering sits; the light stays in the top-left rim. */
+  background: radial-gradient(
+    circle at 26% 16%,
+    color-mix(in srgb, var(--puck-glow) 85%, white) 0%,
+    var(--puck-glow) 12%,
+    var(--puck) 32%,
+    var(--puck) 74%,
+    color-mix(in srgb, var(--puck) 62%, black) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+.puck::after {
+  content: "";
+  position: absolute;
+  inset: 12% 26% 66% 26%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), transparent);
+  filter: blur(0.6px);
+}
+
+.puck-mark {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: calc(var(--size) * 0.25);
+  letter-spacing: 0.04em;
+  color: var(--puck-ink);
+}
+
+.puck[data-dim="true"] {
+  filter: saturate(0.2) contrast(0.8);
+  opacity: 0.55;
+}
+
+.puck[data-active="true"] {
+  --sheen: 570deg;
+  transform: scale(1.12);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3.5px var(--puck-ring),
+    0 0 calc(26px * var(--halo)) calc(3px * var(--halo)) color-mix(in srgb, var(--puck-glow) 70%, transparent),
+    var(--shadow-md);
+}
+
+button:hover > .puck:not([data-active="true"]),
+button:focus-visible > .puck:not([data-active="true"]) {
+  --sheen: 330deg;
+  transform: translateY(-2px);
+  filter: none;
+  opacity: 1;
+}
+button:active > .puck {
+  transform: scale(0.94);
+}
+
+.puck-ping {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--puck-ring);
+  pointer-events: none;
+  animation: puck-ping 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.puck-ping:nth-child(2) {
+  animation-delay: 0.6s;
+}
+
+@keyframes puck-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  80%,
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+/* ── Map markers ─────────────────────────────── */
+
+.marker-anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+/*
+ * A verified sighting. By day it is an enamel pin casting a shadow away from
+ * the sun; as the light goes, the shadow shortens and the ring starts to glow.
+ */
+.beacon {
+  --stock: var(--stock-none);
+  --price: var(--ink);
+  --d: 30px;
+  --ring-glow: 0 0 calc(14px * var(--halo)) calc(1px * var(--halo))
+    color-mix(in srgb, var(--stock) 65%, transparent);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--price);
+  background: var(--raised);
+  border: 2.5px solid var(--stock);
+  box-shadow:
+    0 0 0 1px var(--rim),
+    var(--ring-glow),
+    var(--marker-shadow);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: -0.02em;
+  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.5);
+}
+.beacon[data-stock="in_stock"] {
+  --stock: var(--stock-in);
+}
+.beacon[data-stock="limited"] {
+  --stock: var(--stock-low);
+}
+.beacon[data-stock="out_of_stock"] {
+  --stock: var(--stock-out);
+  --ring-glow: 0 0 0 0 transparent;
+  background: var(--sunk);
+  border-width: 2px;
+}
+.beacon[data-stock="not_carried"] {
+  --stock: var(--stock-none);
+  --ring-glow: 0 0 0 0 transparent;
+  color: var(--stock-none-ink);
+  background: var(--sunk);
+  border-width: 1.5px;
+}
+/* Carries the selected flavor: a second ring in the flavor's color. */
+.beacon[data-match="true"] {
+  box-shadow:
+    0 0 0 1px var(--rim),
+    0 0 0 3px var(--surface),
+    0 0 0 5px var(--accent),
+    0 0 calc(18px * var(--halo)) 5px var(--accent-glow),
+    var(--marker-shadow);
+}
+.beacon:hover {
+  transform: scale(1.14);
+  z-index: 2;
+}
+.beacon[data-selected="true"] {
+  transform: scale(1.4);
+  box-shadow:
+    0 0 0 1px var(--rim),
+    0 0 0 4px color-mix(in srgb, var(--stock) 30%, transparent),
+    0 0 calc(26px * var(--halo)) calc(4px * var(--halo)) color-mix(in srgb, var(--stock) 80%, transparent),
+    var(--marker-shadow);
+}
+
+.beacon-pulse {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--stock);
+  pointer-events: none;
+  animation: beacon-pulse 2.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.beacon-pulse + .beacon-pulse {
+  animation-delay: 1.3s;
+}
+
+@keyframes beacon-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(2.7);
+    opacity: 0;
+  }
+}
+
+/* "S" for sample data: an inverted chip, so it reads on any beacon. */
+.beacon-tag {
+  position: absolute;
+  right: -7px;
+  top: -7px;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 3px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--raised);
+  background: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--raised);
+}
+
+.marker-label {
+  position: absolute;
+  left: 0;
+  bottom: 30px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-md);
+}
+
+/* Unverified leads: hollow, dashed, deliberately quiet. Never filled, never colored. */
+.blip {
+  --d: 16px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  border-radius: 50%;
+  border: 1.5px dashed var(--lead-line);
+  background: var(--lead-fill);
+  transition: transform 200ms ease;
+}
+.blip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--lead-dot);
+}
+.blip:hover {
+  transform: scale(1.25);
+  border-color: var(--lead-strong);
+}
+.blip[data-selected="true"] {
+  --d: 30px;
+  border-color: var(--lead-strong);
+  border-width: 2px;
+  box-shadow: var(--marker-shadow);
+  animation: blip-rotate 9s linear infinite;
+}
+
+@keyframes blip-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.user-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--user);
+  border: 2px solid #fff;
+  box-shadow:
+    0 0 0 1px var(--rim),
+    var(--marker-shadow);
+}
+.user-dot::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid var(--user);
+  animation: beacon-pulse 2.2s ease-out infinite;
+}
+
+.draft-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  border: 2px dashed var(--accent-ink);
+  background: var(--accent-wash);
+  box-shadow: 0 0 22px var(--accent-glow);
+  animation: blip-rotate 6s linear infinite;
+}
+.draft-pin::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-ink);
+}
+
+/* ── Built-in SF map ─────────────────────────── */
+
+.radar-map {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--map-water);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
   outline: none;
 }
+.radar-map[data-dragging="true"] {
+  cursor: grabbing;
+}
+.radar-map[data-placing="true"] {
+  cursor: crosshair;
+}
+.radar-map[data-density="compact"] .beacon:not([data-selected="true"]) {
+  --d: 22px;
+  font-size: 8px;
+  border-width: 2px;
+}
+.radar-map[data-density="compact"] .beacon-tag {
+  right: -6px;
+  top: -6px;
+  min-width: 11px;
+  height: 11px;
+  font-size: 7px;
+}
+.radar-map canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.radar-map .map-labels {
+  pointer-events: none;
+}
 
-/* ── Google Places autocomplete dropdown ─────── */
+/* ── Solar dial ──────────────────────────────── */
+
+/* A porthole onto the San Francisco sky: the sun rides down it and sets behind the hills. */
+.sky-orb {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    inset 0 2px 4px rgba(0, 0, 0, 0.25),
+    0 0 calc(12px * var(--halo)) var(--accent-glow-soft);
+}
+.sky-orb::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: var(--orb-y);
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: var(--orb);
+  box-shadow: 0 0 8px 2px color-mix(in srgb, var(--orb) 70%, transparent);
+}
+/* Twin Peaks, roughly. */
+.sky-orb::after {
+  content: "";
+  position: absolute;
+  inset: 68% -10% -10% -10%;
+  background: var(--bg);
+  clip-path: polygon(0 55%, 22% 28%, 38% 46%, 56% 12%, 74% 42%, 100% 30%, 100% 100%, 0 100%);
+}
+.sky-orb-moon {
+  position: absolute;
+  left: 56%;
+  top: 22%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: -3px 2px 0 0 #f4f1e6;
+  opacity: var(--night);
+}
+
+.dial-track {
+  position: relative;
+  height: 34px;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    inset 0 2px 5px rgba(0, 0, 0, 0.22);
+  touch-action: none;
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dial-thumb {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 14px;
+  margin-left: -7px;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.dial-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 8px 5px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.55);
+}
+.dial-now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+/* ── Chips, badges, misc ─────────────────────── */
+
+/*
+ * A list row that skips style and paint while scrolled out of view, so a frame
+ * of the solar theme costs what is on screen and not the whole list. Paint
+ * containment clips at the padding box; the padding leaves room for the
+ * selection ring, and the margin takes it back out of the layout.
+ */
+.row-skip {
+  content-visibility: auto;
+  padding: 4px;
+  margin: -4px;
+}
+
+.badge-unverified {
+  border: 1px dashed var(--ink-faint);
+  color: var(--ink-dim);
+  background: var(--hover);
+}
+
+.badge-sample {
+  border: 1px dashed var(--amber-line);
+  color: var(--amber-ink);
+  background: var(--amber-wash);
+}
+
+.kbd {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+  padding: 3px 5px;
+  border-radius: 5px;
+  color: var(--ink-dim);
+  background: var(--hover);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+
+.input {
+  width: 100%;
+  border-radius: 14px;
+  background: var(--sunk);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 12px 14px;
+  font-size: 14px;
+  transition: box-shadow 160ms ease;
+}
+.input::placeholder {
+  color: var(--ink-faint);
+  opacity: 1;
+}
+.input:focus {
+  outline: none;
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.shimmer {
+  background: linear-gradient(100deg, var(--hover) 30%, var(--press) 50%, var(--hover) 70%);
+  background-size: 220% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+.spin {
+  animation: radar-spin 0.9s linear infinite;
+}
+
+/* ── Google Maps integration ─────────────────── */
+
+/* Keep map internals snappy — no transition lag */
+.gm-style,
+.gm-style * {
+  transition: none !important;
+}
+
+.gm-style .beacon,
+.gm-style .blip {
+  position: relative;
+  display: grid;
+  margin: 0;
+  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.5) !important;
+}
+.gm-style .user-dot,
+.gm-style .draft-pin {
+  position: relative;
+  display: block;
+  margin: 0;
+}
+.gm-style .marker-label {
+  left: 50%;
+  bottom: calc(100% + 10px);
+}
 
 .pac-container {
   z-index: 10000 !important;
-  border-radius: 12px !important;
-  border: none !important;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12) !important;
-  margin-top: 4px !important;
-  font-family: var(--font-geist-sans), system-ui, sans-serif !important;
+  border-radius: 14px !important;
+  border: 1px solid var(--line-strong) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-lg) !important;
+  margin-top: 6px !important;
+  font-family: var(--font-sans) !important;
 }
-
 .pac-item {
-  padding: 8px 14px !important;
-  font-size: 14px !important;
+  padding: 9px 14px !important;
+  font-size: 13px !important;
   cursor: pointer !important;
-  border-top: 1px solid #f0f0f0 !important;
+  color: var(--ink-dim) !important;
+  border-top: 1px solid var(--line) !important;
 }
-
 .pac-item:first-child {
   border-top: none !important;
 }
-
-.pac-item:hover {
-  background: var(--accent-light) !important;
+.pac-item:hover,
+.pac-item-selected {
+  background: var(--hover) !important;
 }
-
 .pac-item-query {
-  font-size: 14px !important;
+  font-size: 13px !important;
   font-weight: 600 !important;
+  color: var(--ink) !important;
 }
-
+.pac-matched {
+  color: var(--accent-ink) !important;
+}
 .pac-icon {
   display: none !important;
+}
+
+/* ── Motion preferences ──────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .radar-sweep,
+  .fog {
+    animation: none !important;
+  }
 }
