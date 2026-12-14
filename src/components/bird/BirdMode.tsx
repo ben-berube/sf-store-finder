@@ -281,7 +281,8 @@ export default function BirdMode() {
                 onClick={() => fileRef.current?.click()}
                 disabled={!ready}
                 aria-label="Pick a photo"
-                className="btn-ghost glass grid h-12 w-12 place-items-center rounded-full"
+                className="glass-solid grid h-12 w-12 place-items-center rounded-full text-ink transition-transform active:scale-95"
+                style={{ opacity: ready ? 1 : 0.5 }}
               >
                 <ImagePlus size={19} />
               </button>
