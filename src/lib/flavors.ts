@@ -1,10 +1,13 @@
+import { contrast, parseHex } from "./solar/color";
+import { NEUTRAL_ACCENT, accentFromHex, type AccentInput } from "./solar/theme";
+
 export interface FlavorTheme {
   id: string;
   name: string;
   color: string;
   light: string;
   dark: string;
-  /** Luminous variant of `color`, tuned to glow on the dark UI. */
+  /** Luminous variant of `color`: the accent after dark. */
   glow: string;
 }
 
@@ -26,21 +29,34 @@ export const FLAVORS: FlavorTheme[] = [
 export const NEUTRAL_THEME: FlavorTheme = {
   id: "all",
   name: "All",
-  color: "#6366F1",
-  light: "#EEF2FF",
-  dark: "#4338CA",
+  color: "#DD4A1F",
+  light: "#FBE9E2",
+  dark: "#B23A16",
   glow: "#FFB24A",
 };
 
 export const DEFAULT_FLAVOR = NEUTRAL_THEME;
 
-export function applyFlavorTheme(flavor: FlavorTheme) {
-  const root = document.documentElement;
-  root.style.setProperty("--accent", flavor.glow);
-  root.style.setProperty("--accent-base", flavor.color);
-  root.style.setProperty("--accent-light", flavor.light);
-  root.style.setProperty("--accent-dark", flavor.dark);
-  root.dataset.flavor = flavor.id;
+const MARK_LIGHT = "#ffffff";
+const MARK_DARK = "#05060a";
+
+/** Lettering color for a flavor's puck: whichever of light or dark reads better on the tin color. */
+export function flavorMarkInk(flavor: FlavorTheme): string {
+  const face = parseHex(flavor.color);
+  return contrast(parseHex(MARK_LIGHT), face) >= contrast(parseHex(MARK_DARK), face) ? MARK_LIGHT : MARK_DARK;
+}
+
+const ACCENTS = new Map<string, AccentInput>();
+
+/** The accent the solar theme blends for a flavor: its tin color by day, its glow by night. */
+export function flavorAccent(flavor: FlavorTheme | null): AccentInput {
+  if (!flavor) return NEUTRAL_ACCENT;
+  let accent = ACCENTS.get(flavor.id);
+  if (!accent) {
+    accent = accentFromHex(flavor.color, flavor.glow);
+    ACCENTS.set(flavor.id, accent);
+  }
+  return accent;
 }
 
 const FLAVOR_BY_NAME = new Map(FLAVORS.map((f) => [f.name.toLowerCase(), f]));

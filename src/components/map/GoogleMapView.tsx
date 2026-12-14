@@ -2,9 +2,11 @@
 
 import { AdvancedMarker, ColorScheme, Map, useMap } from "@vis.gl/react-google-maps";
 import { useEffect, useImperativeHandle, useMemo, useState } from "react";
+import { useSolar } from "@/hooks/useSolar";
 import type { Candidate } from "@/lib/candidates";
 import { SF_BOUNDS, SF_HOME, latFromWorldY, lngFromWorldX, worldX, worldY } from "@/lib/geo";
 import { neighborhoodByName } from "@/lib/neighborhoods";
+import { solar } from "@/lib/solar/store";
 import type { LatLng } from "@/lib/types";
 import { Beacon, Blip } from "./markers";
 import type { MapLayerProps, MapPadding } from "./types";
@@ -73,11 +75,13 @@ export default function GoogleMapView({
   draft,
   padding,
   focusHood,
-  accent,
   handleRef,
 }: MapLayerProps) {
   const map = useMap();
   const [view, setView] = useState<ViewState | null>(null);
+  // Google fixes a map's color scheme when it is created, so the map is
+  // re-created when the ink polarity changes, at the camera it had.
+  const { polarity } = useSolar();
 
   useImperativeHandle(
     handleRef,
@@ -124,14 +128,21 @@ export default function GoogleMapView({
       map,
       paths,
       clickable: false,
-      strokeColor: accent,
       strokeOpacity: 0.9,
       strokeWeight: 1.6,
-      fillColor: accent,
       fillOpacity: 0.12,
     });
-    return () => polygon.setMap(null);
-  }, [map, focusHood, accent]);
+    let color = "";
+    const stopFrames = solar.onFrame((theme) => {
+      if (theme.map.accent === color) return;
+      color = theme.map.accent;
+      polygon.setOptions({ strokeColor: color, fillColor: color });
+    });
+    return () => {
+      stopFrames();
+      polygon.setMap(null);
+    };
+  }, [map, focusHood]);
 
   const selectedPinId = selection?.kind === "pin" ? selection.id : null;
   const selectedLeadId = selection?.kind === "lead" ? selection.id : null;
@@ -147,11 +158,12 @@ export default function GoogleMapView({
 
   return (
     <Map
-      defaultCenter={SF_HOME}
-      defaultZoom={HOME_ZOOM}
+      key={polarity}
+      defaultCenter={view?.center ?? SF_HOME}
+      defaultZoom={view?.zoom ?? HOME_ZOOM}
       mapId={MAP_ID}
-      colorScheme={ColorScheme.DARK}
-      backgroundColor="#05060a"
+      colorScheme={polarity === "day" ? ColorScheme.LIGHT : ColorScheme.DARK}
+      backgroundColor={solar.currentTheme().map.waterOuter}
       gestureHandling="greedy"
       disableDefaultUI
       clickableIcons={false}

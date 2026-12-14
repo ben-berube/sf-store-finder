@@ -39,9 +39,9 @@ export function SightingList({
     return <div className="px-2 py-8 text-center text-sm text-ink-faint">{emptyHint}</div>;
   }
   return (
-    <ul className="space-y-2">
+    <ul className="flex flex-col gap-2">
       {views.map((view) => (
-        <li key={view.pin.id}>
+        <li key={view.pin.id} className="row-skip [contain-intrinsic-size:auto_104px]">
           <SightingCard
             view={view}
             selected={view.pin.id === selectedId}
@@ -78,14 +78,13 @@ function SightingCard({
       className={cx(
         "group relative w-full overflow-hidden rounded-2xl border p-3 pl-4 text-left transition-colors",
         selected
-          ? "border-line-strong bg-white/9"
-          : "border-line bg-white/[0.035] hover:border-line-strong hover:bg-white/6",
-        pin.pending && "opacity-70"
+          ? "border-accent-line bg-raised shadow-[0_0_0_3px_var(--accent-ring)]"
+          : "border-line bg-raised hover:border-line-strong hover:bg-hover"
       )}
     >
       <span
         className="absolute inset-y-2.5 left-0 w-[3px] rounded-r-full"
-        style={{ background: meta.color, boxShadow: `0 0 12px ${meta.color}` }}
+        style={{ background: meta.color, boxShadow: `0 0 calc(12px * var(--halo)) ${meta.color}` }}
       />
       <span className="flex items-start gap-2">
         <span className="min-w-0 flex-1">
@@ -93,7 +92,7 @@ function SightingCard({
             <span className="truncate text-sm font-semibold text-ink">{pin.name}</span>
             {pin.sample && <SampleBadge compact />}
             {pin.local && (
-              <span className="flex-none rounded-full bg-white/8 px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-ink-dim">
+              <span className="flex-none rounded-full bg-press px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-ink-dim">
                 THIS DEVICE
               </span>
             )}
@@ -107,7 +106,7 @@ function SightingCard({
           {notCarried ? (
             <span className="font-mono text-xs text-ink-faint">—</span>
           ) : tier ? (
-            <span className="tnum font-mono text-sm font-bold" style={{ color: tier.color }}>
+            <span className="tnum font-mono text-sm font-bold" style={{ color: tier.ink }}>
               {tier.range}
             </span>
           ) : (
@@ -117,7 +116,7 @@ function SightingCard({
       </span>
 
       <span className="mt-2.5 flex items-center gap-2">
-        <span className="flex items-center gap-1.5 text-[11px] font-semibold" style={{ color: meta.color }}>
+        <span className="flex items-center gap-1.5 text-[11px] font-semibold" style={{ color: meta.ink }}>
           {fresh && (
             <span className="relative flex h-1.5 w-1.5">
               <span
@@ -174,11 +173,11 @@ export function LeadList({
   }
   return (
     <>
-      <ul className="space-y-2">
+      <ul className="flex flex-col gap-2">
         {views.slice(0, limit).map((view) => {
           const selected = view.lead.id === selectedId;
           return (
-            <li key={view.lead.id}>
+            <li key={view.lead.id} className="row-skip [contain-intrinsic-size:auto_74px]">
               <button
                 type="button"
                 onClick={() => onSelect(view)}
@@ -186,11 +185,11 @@ export function LeadList({
                 className={cx(
                   "group flex w-full items-center gap-3 rounded-2xl border border-dashed p-3 text-left transition-colors",
                   selected
-                    ? "border-white/35 bg-white/8"
-                    : "border-white/14 bg-transparent hover:border-white/28 hover:bg-white/4"
+                    ? "border-ink-dim bg-press"
+                    : "border-ink-ghost bg-transparent hover:border-ink-faint hover:bg-hover"
                 )}
               >
-                <span className="grid h-8 w-8 flex-none place-items-center rounded-full border border-dashed border-white/30 text-ink-faint">
+                <span className="grid h-8 w-8 flex-none place-items-center rounded-full border border-dashed border-ink-faint text-ink-faint">
                   <Radar size={14} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -204,7 +203,7 @@ export function LeadList({
                   </span>
                 </span>
                 <UnverifiedBadge compact />
-                <ChevronRight size={14} className="flex-none text-ink-ghost" />
+                <ChevronRight size={14} className="flex-none text-ink-faint" />
               </button>
             </li>
           );

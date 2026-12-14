@@ -102,6 +102,43 @@ export interface CandidatesResponse {
   meta: CandidatesMeta;
 }
 
+const SNAPSHOT_MONTH = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+
+/** "Dec 2026" for the day a snapshot was generated, or null when it is unknown. */
+function snapshotMonth(generatedAt: string | null): string | null {
+  const time = generatedAt ? Date.parse(generatedAt) : NaN;
+  return Number.isNaN(time) ? null : SNAPSHOT_MONTH.format(time);
+}
+
+/**
+ * One line saying how many leads are shown and where they came from. Data that
+ * is not live says so: a bundled snapshot is named as one, with its age, and
+ * an incomplete one is called partial.
+ */
+export function leadSourceSummary(meta: CandidatesMeta | null, count: number): string {
+  if (!meta) return "Loading real SF stores…";
+  const stores = `${count} real ${count === 1 ? "store" : "stores"}`;
+  switch (meta.status) {
+    case "live":
+    case "cached":
+      return `${stores} · OpenStreetMap`;
+    case "stale":
+      return `${stores} · cached OpenStreetMap data`;
+    case "seed": {
+      const osm = meta.sources.find((report) => report.source === "osm");
+      const snapshot = osm?.coverage === "partial" ? "partial OSM snapshot" : "OSM snapshot";
+      const month = snapshotMonth(osm?.fetchedAt ?? meta.fetchedAt);
+      return `${stores} · ${snapshot}${month ? `, ${month}` : ""}`;
+    }
+    case "unavailable":
+      return "Lead sources are unavailable right now";
+    default: {
+      const unreachable: never = meta.status;
+      return unreachable;
+    }
+  }
+}
+
 // ── Matching leads to verified sightings ─────────────────────────────────────
 
 const SAME_SPOT_METERS = 15;

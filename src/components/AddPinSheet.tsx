@@ -22,10 +22,11 @@ import { neighborhoodAt } from "@/lib/neighborhoods";
 import type { LeadView } from "@/lib/pin-view";
 import { PRICE_TIERS } from "@/lib/pricing";
 import { bestScore, normalizeQuery } from "@/lib/search";
-import { reportToFields } from "@/lib/status";
+import { STOCK_META, reportToFields } from "@/lib/status";
 import type { CheckInReport, LatLng, NewPin } from "@/lib/types";
 import { cx } from "@/lib/utils";
 import AddressAutocomplete, { type PlaceResult } from "./AddressAutocomplete";
+import AddressLookup from "./AddressLookup";
 import { FlavorPuck, IconButton, UnverifiedBadge } from "./ui";
 
 export interface SightingDraft {
@@ -52,35 +53,30 @@ const STATUS_OPTIONS: Array<{
   value: CheckInReport;
   label: string;
   hint: string;
-  color: string;
   icon: React.ReactNode;
 }> = [
   {
     value: "in_stock",
     label: "In stock",
     hint: "Plenty on the shelf",
-    color: "var(--stock-in)",
     icon: <CircleCheck size={16} />,
   },
   {
     value: "limited",
     label: "Running low",
     hint: "A few tins left",
-    color: "var(--stock-low)",
     icon: <TriangleAlert size={16} />,
   },
   {
     value: "out_of_stock",
     label: "Out of stock",
     hint: "Sells it, none today",
-    color: "var(--stock-out)",
     icon: <CircleSlash size={16} />,
   },
   {
     value: "not_carried",
     label: "Doesn't carry",
     hint: "Zyn isn't sold here",
-    color: "var(--stock-none)",
     icon: <Ban size={16} />,
   },
 ];
@@ -222,7 +218,7 @@ export default function AddPinSheet({
     mode === "edit"
       ? "Save changes"
       : notCarried
-        ? "Confirm: doesn't carry"
+        ? "Confirmed: Doesn't carry"
         : status === "out_of_stock"
           ? "Confirm: out of stock"
           : "Drop pin";
@@ -230,7 +226,7 @@ export default function AddPinSheet({
   return (
     <motion.div
       className={cx(
-        "fixed inset-0 z-50 flex justify-center bg-black/60 backdrop-blur-sm",
+        "fixed inset-0 z-50 flex justify-center scrim",
         fullscreen ? "items-end" : "items-center p-4",
         collapsed && "hidden"
       )}
@@ -257,11 +253,11 @@ export default function AddPinSheet({
         transition={{ type: "spring", stiffness: 420, damping: 38 }}
       >
         <header className="flex items-center gap-3 px-5 pb-3 pt-4">
-          <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-white/6 text-accent">
+          <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-hover text-accent-ink">
             <MapPin size={17} />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-semibold leading-tight text-ink">{title}</h2>
+            <h2 className="display text-[24px] leading-tight text-ink">{title}</h2>
             <p className="text-xs text-ink-faint">Report only what you saw in person.</p>
           </div>
           <IconButton label="Close" onClick={onClose} className="-mr-2">
@@ -271,7 +267,7 @@ export default function AddPinSheet({
 
         <div className="thin-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto px-5 pb-4">
           {link.sourceRef && (
-            <div className="flex items-center gap-2 rounded-xl border border-dashed border-white/20 px-3 py-2 text-xs text-ink-dim">
+            <div className="flex items-center gap-2 rounded-xl border border-dashed border-ink-faint px-3 py-2 text-xs text-ink-dim">
               <Link2 size={13} className="flex-none" />
               <span className="min-w-0 flex-1 truncate">
                 Prefilled from an unverified lead
@@ -310,7 +306,7 @@ export default function AddPinSheet({
                         type="button"
                         onPointerDown={(event) => event.preventDefault()}
                         onClick={() => pickLead(view)}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left hover:bg-white/8"
+                        className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left hover:bg-hover"
                       >
                         <Radar size={14} className="flex-none text-ink-faint" />
                         <span className="min-w-0 flex-1">
@@ -336,7 +332,7 @@ export default function AddPinSheet({
                 <span
                   className={cx(
                     "grid h-9 w-9 flex-none place-items-center rounded-full",
-                    location && !outsideSF ? "bg-white/8 text-accent" : "bg-white/5 text-ink-faint"
+                    location && !outsideSF ? "bg-press text-accent-ink" : "bg-hover text-ink-faint"
                   )}
                 >
                   <MapPin size={16} />
@@ -381,12 +377,12 @@ export default function AddPinSheet({
                 </button>
               </div>
               {outsideSF && (
-                <p className="mt-2 text-xs text-stock-out">
+                <p className="mt-2 text-xs text-stock-out-ink">
                   Zap only tracks stores inside San Francisco. Move the pin into the city.
                 </p>
               )}
               {locateFailed && (
-                <p className="mt-2 text-xs text-stock-low">
+                <p className="mt-2 text-xs text-stock-low-ink">
                   Couldn&apos;t get your location. Place the pin on the map instead.
                 </p>
               )}
@@ -401,13 +397,14 @@ export default function AddPinSheet({
                   className="input"
                 />
               ) : (
-                <input
-                  className="input"
+                <AddressLookup
                   value={address}
-                  onChange={(event) => setAddress(event.target.value)}
-                  placeholder="Street address (optional)"
-                  maxLength={240}
-                  autoComplete="off"
+                  onChange={setAddress}
+                  onPick={(result) => {
+                    setAddress(result.label);
+                    setLink({});
+                    onLocationChange({ lat: result.lat, lng: result.lng });
+                  }}
                 />
               )}
             </div>
@@ -417,6 +414,7 @@ export default function AddPinSheet({
             <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Stock status">
               {STATUS_OPTIONS.map((option) => {
                 const selected = status === option.value;
+                const meta = STOCK_META[option.value];
                 return (
                   <button
                     key={option.value}
@@ -426,19 +424,21 @@ export default function AddPinSheet({
                     onClick={() => setStatus(selected && allowNoStatus ? null : option.value)}
                     className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left transition-transform active:scale-[0.97]"
                     style={{
-                      background: `color-mix(in srgb, ${option.color} ${selected ? 18 : 5}%, transparent)`,
-                      boxShadow: `inset 0 0 0 ${selected ? 1.5 : 1}px color-mix(in srgb, ${option.color} ${selected ? 75 : 22}%, transparent)`,
+                      background: selected ? meta.wash : "var(--hover)",
+                      boxShadow: selected
+                        ? `inset 0 0 0 1.5px ${meta.color}`
+                        : "inset 0 0 0 1px var(--line)",
                     }}
                   >
-                    <span style={{ color: option.color }}>{option.icon}</span>
+                    <span style={{ color: meta.ink }}>{option.icon}</span>
                     <span className="min-w-0">
                       <span
                         className="block text-[13px] font-semibold"
-                        style={{ color: selected ? option.color : "var(--ink)" }}
+                        style={{ color: selected ? meta.ink : "var(--ink)" }}
                       >
                         {option.label}
                       </span>
-                      <span className="block truncate text-[11px] text-ink-faint">{option.hint}</span>
+                      <span className="block truncate text-[11px] text-ink-dim">{option.hint}</span>
                     </span>
                   </button>
                 );
@@ -467,13 +467,11 @@ export default function AddPinSheet({
                         onClick={() => setPrice(selected ? "" : tier.range)}
                         className="tnum rounded-xl px-1 py-2.5 font-mono text-xs font-bold transition-transform active:scale-95"
                         style={{
-                          color: selected ? "#0a0b10" : tier.color,
-                          background: selected
-                            ? tier.color
-                            : `color-mix(in srgb, ${tier.color} 8%, transparent)`,
+                          color: tier.ink,
+                          background: selected ? "var(--raised)" : "var(--hover)",
                           boxShadow: selected
-                            ? `0 0 18px -4px ${tier.color}, inset 0 1px 0 rgba(255,255,255,0.5)`
-                            : `inset 0 0 0 1px color-mix(in srgb, ${tier.color} 26%, transparent)`,
+                            ? `inset 0 0 0 2px ${tier.color}, 0 0 calc(18px * var(--halo)) -4px ${tier.color}, var(--shadow-sm)`
+                            : "inset 0 0 0 1px var(--line)",
                         }}
                       >
                         {tier.range.replace(/\s/g, "")}
@@ -584,8 +582,8 @@ function Field({
         <label htmlFor={htmlFor} className="eyebrow">
           {label}
         </label>
-        {optional && <span className="text-[10px] text-ink-ghost">optional</span>}
-        {aside && <span className="ml-auto text-[11px] font-medium text-accent">{aside}</span>}
+        {optional && <span className="text-[10px] text-ink-faint">optional</span>}
+        {aside && <span className="ml-auto text-[11px] font-medium text-accent-ink">{aside}</span>}
       </div>
       {children}
     </div>

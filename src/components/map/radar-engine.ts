@@ -1,6 +1,7 @@
 import type { Candidate } from "@/lib/candidates";
 import { SF_BOUNDS, SF_HOME, latFromWorldY, lngFromWorldX, worldX, worldY } from "@/lib/geo";
 import { NEIGHBORHOODS, type Neighborhood } from "@/lib/neighborhoods";
+import type { MapPalette } from "@/lib/solar/theme";
 import type { LatLng } from "@/lib/types";
 import { clamp } from "@/lib/utils";
 import type { MapPadding } from "./types";
@@ -250,8 +251,12 @@ interface FlyAnimation {
   fromScreenY: number;
 }
 
+const STREET_ORDER: StreetClass[] = ["local", "collector", "major", "highway", "freeway"];
+
 export class RadarEngine {
   private ctx: CanvasRenderingContext2D;
+  /** Labels and leads draw on their own canvas, above the atmosphere layers, so no veil dims them. */
+  private labelCtx: CanvasRenderingContext2D;
   private width = 1;
   private height = 1;
   private dpr = 1;
@@ -269,7 +274,6 @@ export class RadarEngine {
   private selectedLeadId: string | null = null;
   private hoveredLeadId: string | null = null;
   private focusHood: string | null = null;
-  private accent = "#ffb24a";
   private fontSans = "system-ui, sans-serif";
 
   private frame = 0;
@@ -301,12 +305,16 @@ export class RadarEngine {
   constructor(
     private container: HTMLElement,
     private canvas: HTMLCanvasElement,
+    private labelCanvas: HTMLCanvasElement,
     private markers: MarkerRegistry,
-    private callbacks: RadarCallbacks
+    private callbacks: RadarCallbacks,
+    private palette: MapPalette
   ) {
     const ctx = canvas.getContext("2d", { alpha: false });
-    if (!ctx) throw new Error("Canvas 2D is not available");
+    const labelCtx = labelCanvas.getContext("2d");
+    if (!ctx || !labelCtx) throw new Error("Canvas 2D is not available");
     this.ctx = ctx;
+    this.labelCtx = labelCtx;
 
     const family = getComputedStyle(document.body).getPropertyValue("--font-geist-sans").trim();
     if (family) this.fontSans = `${family}, system-ui, sans-serif`;
@@ -362,8 +370,9 @@ export class RadarEngine {
     this.invalidate();
   }
 
-  setAccent(color: string) {
-    this.accent = color;
+  /** Called on every frame of a solar transition; the next draw uses the new colors. */
+  setPalette(palette: MapPalette) {
+    this.palette = palette;
     this.invalidate();
   }
 
@@ -717,8 +726,10 @@ export class RadarEngine {
     this.width = width;
     this.height = height;
     this.dpr = dpr;
-    this.canvas.width = Math.round(width * dpr);
-    this.canvas.height = Math.round(height * dpr);
+    for (const canvas of [this.canvas, this.labelCanvas]) {
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+    }
     if (!this.userMoved) this.fitHome(false);
     this.invalidate();
   }
@@ -801,7 +812,7 @@ export class RadarEngine {
   // ── Drawing ────────────────────────────────────────────────────────────────
 
   private draw() {
-    const { ctx, width, height, dpr } = this;
+    const { ctx, width, height, dpr, palette } = this;
     const scale = this.scale;
     const zoom = this.zoom;
     const tx = width / 2 - this.cx * scale;
@@ -816,8 +827,8 @@ export class RadarEngine {
       height * 0.45,
       Math.max(width, height) * 0.75
     );
-    water.addColorStop(0, "#081019");
-    water.addColorStop(1, "#03050a");
+    water.addColorStop(0, palette.waterInner);
+    water.addColorStop(1, palette.waterOuter);
     ctx.fillStyle = water;
     ctx.fillRect(0, 0, width, height);
 
@@ -829,52 +840,53 @@ export class RadarEngine {
     const px = 1 / scale;
     const { land, parkLand, shapes } = this.hoods;
 
-    // Coast glow: wide soft strokes that the land fill then covers on the inside.
-    ctx.strokeStyle = "rgba(94, 230, 255, 0.05)";
+    // Coast band: wide soft strokes that the land fill then covers on the inside.
+    // Glowing water at night, pale shallows by day.
+    ctx.strokeStyle = palette.coastWide;
     ctx.lineWidth = 16 * px;
     ctx.stroke(land);
     ctx.stroke(parkLand);
-    ctx.strokeStyle = "rgba(94, 230, 255, 0.09)";
+    ctx.strokeStyle = palette.coastTight;
     ctx.lineWidth = 7 * px;
     ctx.stroke(land);
     ctx.stroke(parkLand);
 
-    ctx.fillStyle = "#0b0e17";
-    ctx.strokeStyle = "#0b0e17";
+    ctx.fillStyle = palette.land;
+    ctx.strokeStyle = palette.land;
     ctx.lineWidth = 1.2 * px;
     ctx.fill(land, "evenodd");
     ctx.stroke(land);
-    ctx.fillStyle = "#0a1513";
-    ctx.strokeStyle = "#0a1513";
+    ctx.fillStyle = palette.parkLand;
+    ctx.strokeStyle = palette.parkLand;
     ctx.fill(parkLand, "evenodd");
     ctx.stroke(parkLand);
 
     const base = this.basemap;
     if (base) {
-      ctx.fillStyle = "rgba(52, 190, 130, 0.09)";
+      ctx.fillStyle = palette.parks;
       ctx.fill(base.parks);
 
-      const contourAlpha = smoothstep(11.2, 12.4, zoom);
-      if (contourAlpha > 0) {
+      const contourAlpha = smoothstep(11.2, 12.4, zoom) * palette.contourAlpha;
+      if (contourAlpha > 0.002) {
         ctx.lineWidth = 0.7 * px;
-        ctx.strokeStyle = `rgba(160, 180, 220, ${0.055 * contourAlpha})`;
+        ctx.strokeStyle = `rgba(${palette.contourRgb}, ${contourAlpha})`;
         ctx.stroke(base.contourMinor);
         ctx.lineWidth = 0.9 * px;
-        ctx.strokeStyle = `rgba(160, 180, 220, ${0.105 * contourAlpha})`;
+        ctx.strokeStyle = `rgba(${palette.contourRgb}, ${contourAlpha * 1.9})`;
         ctx.stroke(base.contourIndex);
       }
 
       ctx.lineWidth = 1 * px;
-      ctx.strokeStyle = "rgba(120, 220, 255, 0.28)";
+      ctx.strokeStyle = palette.shoreline;
       ctx.stroke(base.shoreline);
     }
 
     // Neighborhood seams
-    const seamAlpha = smoothstep(11.6, 13, zoom) * 0.075;
-    if (seamAlpha > 0) {
+    const seamAlpha = smoothstep(11.6, 13, zoom) * palette.seamAlpha;
+    if (seamAlpha > 0.002) {
       ctx.lineWidth = 1 * px;
       ctx.setLineDash([4 * px, 4 * px]);
-      ctx.strokeStyle = `rgba(255, 255, 255, ${seamAlpha})`;
+      ctx.strokeStyle = `rgba(${palette.seamRgb}, ${seamAlpha})`;
       for (const shape of shapes) ctx.stroke(shape.path);
       ctx.setLineDash([]);
     }
@@ -882,11 +894,10 @@ export class RadarEngine {
     if (this.focusHood) {
       const focus = shapes.find((shape) => shape.hood.name === this.focusHood);
       if (focus) {
-        ctx.globalAlpha = 0.13;
-        ctx.fillStyle = this.accent;
+        ctx.fillStyle = palette.focusFill;
         ctx.fill(focus.path, "evenodd");
         ctx.globalAlpha = 0.85;
-        ctx.strokeStyle = this.accent;
+        ctx.strokeStyle = palette.accent;
         ctx.lineWidth = 1.6 * px;
         ctx.stroke(focus.path);
         ctx.globalAlpha = 1;
@@ -895,7 +906,10 @@ export class RadarEngine {
 
     if (base) this.drawStreets(base, px);
 
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const labels = this.labelCtx;
+    labels.setTransform(dpr, 0, 0, dpr, 0, 0);
+    labels.clearRect(0, 0, width, height);
+    labels.lineJoin = "round";
     const placed: Array<[number, number, number, number]> = [];
     this.drawHoodLabels(placed);
     if (base) this.drawStreetLabels(base, placed);
@@ -924,45 +938,49 @@ export class RadarEngine {
       ctx.lineTo(width, y);
     }
     ctx.lineWidth = 1;
-    ctx.strokeStyle = "rgba(120, 160, 220, 0.045)";
+    ctx.strokeStyle = this.palette.graticule;
     ctx.stroke();
   }
 
+  /**
+   * Streets are a casing under a core. By day that reads as paper cartography:
+   * white roads with a tan edge. At night the casing of the big roads widens
+   * into a glow, like long-exposure traffic, and the small roads lose theirs.
+   */
   private drawStreets(base: Prepared, px: number) {
-    const { ctx, zoom } = this;
+    const { ctx, zoom, palette } = this;
     const grow = Math.pow(2, zoom - 14);
+    const widths: Record<StreetClass, number> = {
+      local: clamp(0.75 * grow, 0.5, 7),
+      collector: clamp(1.05 * grow, 0.7, 9),
+      major: clamp(1.5 * grow, 1, 11),
+      highway: clamp(1.9 * grow, 1.3, 13),
+      freeway: clamp(2.1 * grow, 1.5, 14),
+    };
+    const presence: Record<StreetClass, number> = {
+      local: smoothstep(12.5, 14.3, zoom),
+      collector: 0.5 + 0.5 * smoothstep(12, 14, zoom),
+      major: 0.75 + 0.25 * smoothstep(12, 14.5, zoom),
+      highway: 1,
+      freeway: 1,
+    };
 
-    const localAlpha = smoothstep(12.5, 14.3, zoom) * 0.17;
-    if (localAlpha > 0.004) {
-      ctx.lineWidth = clamp(0.75 * grow, 0.5, 7) * px;
-      ctx.strokeStyle = `rgba(176, 192, 226, ${localAlpha})`;
-      ctx.stroke(base.streets.local);
+    for (const cls of STREET_ORDER) {
+      const street = palette.streets[cls];
+      const alpha = street.casingAlpha * presence[cls];
+      if (alpha < 0.004) continue;
+      ctx.lineWidth = (widths[cls] + street.casingExtra) * px;
+      ctx.strokeStyle = `rgba(${street.casingRgb}, ${alpha})`;
+      ctx.stroke(base.streets[cls]);
     }
-
-    ctx.lineWidth = clamp(1.05 * grow, 0.7, 9) * px;
-    ctx.strokeStyle = `rgba(182, 198, 232, ${0.13 + smoothstep(12, 14, zoom) * 0.13})`;
-    ctx.stroke(base.streets.collector);
-
-    ctx.lineWidth = clamp(1.5 * grow, 1, 11) * px;
-    ctx.strokeStyle = `rgba(196, 210, 240, ${0.3 + smoothstep(12, 14.5, zoom) * 0.1})`;
-    ctx.stroke(base.streets.major);
-
-    // Arterials and freeways glow like long-exposure traffic.
-    const highway = clamp(1.9 * grow, 1.3, 13);
-    ctx.lineWidth = (highway + 5) * px;
-    ctx.strokeStyle = "rgba(255, 178, 74, 0.10)";
-    ctx.stroke(base.streets.highway);
-    ctx.lineWidth = highway * px;
-    ctx.strokeStyle = "rgba(255, 190, 104, 0.62)";
-    ctx.stroke(base.streets.highway);
-
-    const freeway = clamp(2.1 * grow, 1.5, 14);
-    ctx.lineWidth = (freeway + 7) * px;
-    ctx.strokeStyle = "rgba(255, 90, 42, 0.13)";
-    ctx.stroke(base.streets.freeway);
-    ctx.lineWidth = freeway * px;
-    ctx.strokeStyle = "rgba(255, 122, 64, 0.82)";
-    ctx.stroke(base.streets.freeway);
+    for (const cls of STREET_ORDER) {
+      const street = palette.streets[cls];
+      const alpha = street.alpha * presence[cls];
+      if (alpha < 0.004) continue;
+      ctx.lineWidth = widths[cls] * px;
+      ctx.strokeStyle = `rgba(${street.rgb}, ${alpha})`;
+      ctx.stroke(base.streets[cls]);
+    }
   }
 
   private collides(placed: Array<[number, number, number, number]>, box: [number, number, number, number]) {
@@ -975,9 +993,10 @@ export class RadarEngine {
   }
 
   private drawHoodLabels(placed: Array<[number, number, number, number]>) {
-    const { ctx, zoom, width, height } = this;
+    const { zoom, width, height, palette } = this;
+    const ctx = this.labelCtx;
     const size = zoom < 12.4 ? 9.5 : zoom < 14 ? 10.5 : 11.5;
-    const fade = 1 - smoothstep(15.2, 16.6, zoom) * 0.55;
+    ctx.lineWidth = 3;
     ctx.font = `600 ${size}px ${this.fontSans}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -1000,21 +1019,21 @@ export class RadarEngine {
       ];
       if (!focused && this.collides(placed, box)) continue;
       placed.push(box);
-      if (focused) {
-        ctx.fillStyle = this.accent;
-        ctx.globalAlpha = 1;
-      } else {
-        ctx.fillStyle = shape.hood.park ? "rgb(126, 214, 170)" : "rgb(205, 216, 240)";
-        ctx.globalAlpha = (shape.hood.park ? 0.42 : 0.5) * fade;
-      }
+      ctx.strokeStyle = shape.hood.park ? palette.parkHalo : palette.landHalo;
+      ctx.strokeText(shape.text, sx, sy);
+      ctx.fillStyle = focused
+        ? palette.focusLabel
+        : shape.hood.park
+          ? palette.parkLabel
+          : palette.hoodLabel;
       ctx.fillText(shape.text, sx, sy);
     }
-    ctx.globalAlpha = 1;
     ctx.letterSpacing = "0px";
   }
 
   private drawStreetLabels(base: Prepared, placed: Array<[number, number, number, number]>) {
-    const { ctx, zoom, width, height } = this;
+    const { zoom, width, height, palette } = this;
+    const ctx = this.labelCtx;
     if (zoom < 14.4) return;
     const view = [this.localAt(0, 0), this.localAt(width, height)];
     const minZoom: Record<StreetClass, number> = {
@@ -1026,8 +1045,7 @@ export class RadarEngine {
     };
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.lineJoin = "round";
-    ctx.strokeStyle = "rgba(6, 8, 14, 0.9)";
+    ctx.strokeStyle = palette.landHalo;
     ctx.lineWidth = 3;
 
     for (const line of base.labelLines) {
@@ -1066,7 +1084,7 @@ export class RadarEngine {
           ctx.translate(mx, my);
           ctx.rotate(angle);
           ctx.strokeText(line.name, 0, 0);
-          ctx.fillStyle = prominent ? "rgba(226, 232, 246, 0.82)" : "rgba(190, 200, 222, 0.66)";
+          ctx.fillStyle = prominent ? palette.streetLabel : palette.streetLabelMinor;
           ctx.fillText(line.name, 0, 0);
           ctx.restore();
         }
@@ -1075,26 +1093,30 @@ export class RadarEngine {
   }
 
   private drawWaterLabels() {
-    const { ctx, zoom } = this;
+    const { zoom, palette } = this;
+    const ctx = this.labelCtx;
     if (zoom > 14.5) return;
     ctx.font = `italic 500 11px ${this.fontSans}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.letterSpacing = "2px";
-    ctx.fillStyle = "rgba(130, 190, 235, 0.3)";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = palette.waterHalo;
+    ctx.fillStyle = palette.waterLabel;
     for (const label of WATER_LABELS) {
-      ctx.fillText(
-        label.text.toUpperCase(),
-        this.screenX(toLocalX(label.lng)),
-        this.screenY(toLocalY(label.lat))
-      );
+      const text = label.text.toUpperCase();
+      const sx = this.screenX(toLocalX(label.lng));
+      const sy = this.screenY(toLocalY(label.lat));
+      ctx.strokeText(text, sx, sy);
+      ctx.fillText(text, sx, sy);
     }
     ctx.letterSpacing = "0px";
   }
 
   /** Unverified leads: hollow, dashed and dim — visibly a different class from verified beacons. */
   private drawLeads() {
-    const { ctx, zoom, width, height } = this;
+    const { zoom, width, height, palette } = this;
+    const ctx = this.labelCtx;
     if (this.leads.length === 0) return;
     const dots = new Path2D();
     const rings = new Path2D();
@@ -1123,16 +1145,17 @@ export class RadarEngine {
       if (zoom >= 16.2) labels.push({ sx, sy, name: point.lead.name });
     }
 
-    ctx.fillStyle = "rgba(176, 190, 220, 0.62)";
+    const mark = `rgba(${palette.leadRgb}, 0.9)`;
+    ctx.fillStyle = mark;
     ctx.fill(dots);
-    ctx.fillStyle = "rgba(6, 8, 14, 0.45)";
+    ctx.fillStyle = palette.leadFill;
     ctx.fill(rings);
     ctx.lineWidth = zoom < 14.4 ? 1 : 1.4;
-    ctx.strokeStyle = "rgba(170, 184, 214, 0.62)";
+    ctx.strokeStyle = mark;
     if (zoom >= 14.4) ctx.setLineDash([3.2, 2.6]);
     ctx.stroke(rings);
     ctx.setLineDash([]);
-    ctx.fillStyle = "rgba(170, 184, 214, 0.75)";
+    ctx.fillStyle = mark;
     ctx.fill(centers);
 
     if (labels.length > 0) {
@@ -1140,8 +1163,8 @@ export class RadarEngine {
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
       ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(6, 8, 14, 0.9)";
-      ctx.fillStyle = "rgba(176, 188, 214, 0.78)";
+      ctx.strokeStyle = palette.landHalo;
+      ctx.fillStyle = palette.leadLabel;
       for (const label of labels) {
         ctx.strokeText(label.name, label.sx + radius + 5, label.sy);
         ctx.fillText(label.name, label.sx + radius + 5, label.sy);
@@ -1152,7 +1175,7 @@ export class RadarEngine {
       ctx.beginPath();
       ctx.arc(hovered.sx, hovered.sy, Math.max(radius + 3, 7), 0, Math.PI * 2);
       ctx.lineWidth = 1.5;
-      ctx.strokeStyle = "rgba(230, 236, 250, 0.95)";
+      ctx.strokeStyle = palette.leadHover;
       ctx.setLineDash([3.2, 2.6]);
       ctx.stroke();
       ctx.setLineDash([]);

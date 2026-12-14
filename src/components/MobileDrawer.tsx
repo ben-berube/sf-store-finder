@@ -89,7 +89,7 @@ export default function MobileDrawer({
           aria-label={`Resize the store drawer (now ${snap})`}
           className="mx-auto flex h-[18px] w-24 items-center justify-center rounded-full"
         >
-          <span className="h-1 w-10 rounded-full bg-white/25" />
+          <span className="h-1 w-10 rounded-full bg-ink-ghost" />
         </button>
         {header}
       </div>

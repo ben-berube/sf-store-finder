@@ -1,17 +1,8 @@
 "use client";
 
-import {
-  CircleCheck,
-  Clock,
-  DollarSign,
-  LoaderCircle,
-  MapPin,
-  Navigation,
-  X,
-} from "lucide-react";
+import { CircleCheck, Clock, DollarSign, LoaderCircle, Navigation } from "lucide-react";
 import type { GeoStatus } from "@/hooks/useGeolocation";
 import type { SortMode } from "@/lib/pin-view";
-import { cx } from "@/lib/utils";
 
 export default function FilterPills({
   sort,
@@ -19,7 +10,8 @@ export default function FilterPills({
   inStockOnly,
   onToggleInStock,
   hood,
-  onClearHood,
+  hoods,
+  onHood,
   geoStatus,
 }: {
   sort: SortMode;
@@ -27,11 +19,31 @@ export default function FilterPills({
   inStockOnly: boolean;
   onToggleInStock: () => void;
   hood: string | null;
-  onClearHood: () => void;
+  /** Neighborhoods with verified sightings, busiest first. */
+  hoods: Array<{ name: string; count: number }>;
+  onHood: (name: string | null) => void;
   geoStatus: GeoStatus;
 }) {
+  const listed = hood && !hoods.some((entry) => entry.name === hood) ? [{ name: hood, count: 0 }, ...hoods] : hoods;
+
   return (
-    <div className="space-y-1.5 py-1">
+    <div className="space-y-2 py-1">
+      <div
+        className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1"
+        role="group"
+        aria-label="Neighborhood"
+      >
+        <HoodPill label="All SF" active={hood === null} onClick={() => onHood(null)} />
+        {listed.map((entry) => (
+          <HoodPill
+            key={entry.name}
+            label={entry.name}
+            count={entry.count}
+            active={hood === entry.name}
+            onClick={() => onHood(hood === entry.name ? null : entry.name)}
+          />
+        ))}
+      </div>
       <div className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1">
         <Pill active={sort === "cheapest"} onClick={() => onSort("cheapest")} label="Cheapest">
           <DollarSign size={13} />
@@ -50,23 +62,36 @@ export default function FilterPills({
           )}
         </Pill>
       </div>
-      {hood && (
-        <button
-          type="button"
-          onClick={onClearHood}
-          className="flex max-w-full items-center gap-1.5 rounded-full py-1.5 pl-2.5 pr-2 text-xs font-semibold text-accent"
-          style={{
-            background: "color-mix(in srgb, var(--accent) 14%, transparent)",
-            boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent)",
-          }}
-          aria-label={`Clear neighborhood filter: ${hood}`}
-        >
-          <MapPin size={13} className="flex-none" />
-          <span className="truncate">{hood}</span>
-          <X size={13} className="flex-none" />
-        </button>
-      )}
     </div>
+  );
+}
+
+function HoodPill({
+  label,
+  count,
+  active,
+  onClick,
+}: {
+  label: string;
+  count?: number;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      title={
+        count === undefined
+          ? "Show every neighborhood"
+          : `${label}: ${count} verified ${count === 1 ? "sighting" : "sightings"}`
+      }
+      className="pill flex flex-none items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11.5px] font-semibold transition-transform active:scale-95"
+    >
+      {label}
+      {count !== undefined && <span className="tnum font-mono text-[10px] font-normal">{count}</span>}
+    </button>
   );
 }
 
@@ -89,18 +114,7 @@ function Pill({
       onClick={onClick}
       aria-pressed={active}
       title={toggle ? `Only show stores with stock` : `Sort by ${label.toLowerCase()}`}
-      className={cx(
-        "flex min-w-fit flex-1 items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-[11.5px] font-semibold transition-all active:scale-95",
-        active ? "text-[#0a0b10]" : "btn-ghost text-ink-dim"
-      )}
-      style={
-        active
-          ? {
-              background: "var(--accent)",
-              boxShadow: "0 0 18px -4px var(--accent), inset 0 1px 0 rgba(255,255,255,0.45)",
-            }
-          : undefined
-      }
+      className="pill flex min-w-fit flex-1 items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-[11.5px] font-semibold transition-transform active:scale-95"
     >
       {children}
       {label}

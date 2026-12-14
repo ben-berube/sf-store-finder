@@ -1,7 +1,7 @@
 {
- "generatedAt": "2026-12-11",
- "coverage": "partial",
- "note": "Partial seed of real OpenStreetMap points of interest in San Francisco (one result page per category). Used only as a fallback when the live Overpass query is unavailable. Regenerate a complete snapshot with `npm run seed:osm`.",
+ "generatedAt": "2026-12-12",
+ "coverage": "full",
+ "note": "Snapshot of real OpenStreetMap points of interest in San Francisco (convenience stores, tobacco shops, liquor stores, gas stations). Used only as a fallback when the live Overpass query is unavailable. Regenerate with `npm run seed:osm`.",
  "attribution": "© OpenStreetMap contributors (ODbL)",
  "candidates": [
   {
@@ -9,8 +9,8 @@
    "source": "osm",
    "name": "Chateau Montelena Tasting Room",
    "category": "alcohol",
-   "lat": 37.787902,
-   "lng": -122.408924,
+   "lat": 37.7879017,
+   "lng": -122.4089236,
    "address": null
   },
   {
@@ -18,45 +18,91 @@
    "source": "osm",
    "name": "Cigarette Depot & Market",
    "category": "convenience",
-   "lat": 37.782189,
+   "lat": 37.7821887,
    "lng": -122.483683,
-   "address": "2254 Clement Street, San Francisco, CA",
+   "address": "2254 Clement Street, San Francisco, CA 94121",
    "openingHours": "Mo-Su 09:00-23:00"
+  },
+  {
+   "id": "osm:node/10017342940",
+   "source": "osm",
+   "name": "A-Z Market",
+   "category": "convenience",
+   "lat": 37.7828286,
+   "lng": -122.4030064,
+   "address": null,
+   "openingHours": "Mo-Su 09:00-24:00"
   },
   {
    "id": "osm:node/1002186184",
    "source": "osm",
    "name": "BevMo!",
    "category": "alcohol",
-   "lat": 37.787679,
-   "lng": -122.422049,
+   "lat": 37.7876786,
+   "lng": -122.4220492,
    "address": "1301 Van Ness Avenue, San Francisco, CA",
    "openingHours": "Mo-We 09:00-21:00; Th-Sa 09:00-22:00; Su 10:00-19:00"
+  },
+  {
+   "id": "osm:node/10023428672",
+   "source": "osm",
+   "name": "Starlight Market",
+   "category": "convenience",
+   "lat": 37.7849643,
+   "lng": -122.4129526,
+   "address": "402 Ellis Street, San Francisco, CA"
   },
   {
    "id": "osm:node/10032680695",
    "source": "osm",
    "name": "Evolution Smoke Shop",
    "category": "tobacco",
-   "lat": 37.764939,
-   "lng": -122.423726,
+   "lat": 37.7649393,
+   "lng": -122.4237259,
    "address": "3186 16th Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/10077749892",
+   "source": "osm",
+   "name": "California Produce",
+   "category": "convenience",
+   "lat": 37.7856223,
+   "lng": -122.4195347,
+   "address": null
   },
   {
    "id": "osm:node/10117726003",
    "source": "osm",
    "name": "Cigarettes for Less",
    "category": "tobacco",
-   "lat": 37.781222,
-   "lng": -122.411269,
+   "lat": 37.7812217,
+   "lng": -122.4112692,
    "address": "1053 Market Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/10132982058",
+   "source": "osm",
+   "name": "Sutter Market",
+   "category": "convenience",
+   "lat": 37.7879798,
+   "lng": -122.419281,
+   "address": "1144 Sutter Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/10135647931",
+   "source": "osm",
+   "name": "Presidio Food Market",
+   "category": "convenience",
+   "lat": 37.797812,
+   "lng": -122.4459569,
+   "address": "2901 Baker Street, San Francisco, CA 94123"
   },
   {
    "id": "osm:node/10276095321",
    "source": "osm",
    "name": "Jeet Big Times",
    "category": "tobacco",
-   "lat": 37.790194,
+   "lat": 37.7901935,
    "lng": -122.420474,
    "address": "1444 Polk Street, San Francisco, CA",
    "openingHours": "Mo-Th 09:00-23:00; Fr-Sa 09:00-01:00; Su 10:00-22:00"
@@ -66,8 +112,8 @@
    "source": "osm",
    "name": "Tim Silver Platter Liquor Store & Grocery",
    "category": "alcohol",
-   "lat": 37.798634,
-   "lng": -122.424273,
+   "lat": 37.7986344,
+   "lng": -122.4242729,
    "address": null
   },
   {
@@ -75,17 +121,26 @@
    "source": "osm",
    "name": "Grove St Market",
    "category": "convenience",
-   "lat": 37.777713,
-   "lng": -122.425004,
+   "lat": 37.7777128,
+   "lng": -122.4250043,
    "address": "500 Grove Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/1040878092",
+   "source": "osm",
+   "name": "Double AA",
+   "category": "fuel",
+   "lat": 37.7162019,
+   "lng": -122.4720372,
+   "address": null
   },
   {
    "id": "osm:node/10538343243",
    "source": "osm",
    "name": "Discount Cigarettes Smoke Shop",
    "category": "tobacco",
-   "lat": 37.793971,
-   "lng": -122.404568,
+   "lat": 37.7939714,
+   "lng": -122.4045678,
    "address": "626 Kearny Street, San Francisco, CA"
   },
   {
@@ -93,26 +148,120 @@
    "source": "osm",
    "name": "The Jug Shop",
    "category": "alcohol",
-   "lat": 37.795047,
-   "lng": -122.422371,
+   "lat": 37.7950474,
+   "lng": -122.4223709,
    "address": "1648 Pacific Avenue, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/10553806542",
+   "source": "osm",
+   "name": "Cali Gifts & More",
+   "category": "tobacco",
+   "lat": 37.7909111,
+   "lng": -122.4170828,
+   "address": null
+  },
+  {
+   "id": "osm:node/10555418966",
+   "source": "osm",
+   "name": "Food Mart",
+   "category": "convenience",
+   "lat": 37.7647759,
+   "lng": -122.4078816,
+   "address": "388 Potrero Avenue, San Francisco, CA",
+   "openingHours": "24/7"
   },
   {
    "id": "osm:node/10555756044",
    "source": "osm",
    "name": "G&H Liquor and Grocery",
    "category": "convenience",
-   "lat": 37.783108,
-   "lng": -122.412596,
+   "lat": 37.7831082,
+   "lng": -122.4125961,
    "address": null
+  },
+  {
+   "id": "osm:node/10555829848",
+   "source": "osm",
+   "name": "K&H Liquors",
+   "category": "alcohol",
+   "lat": 37.7648116,
+   "lng": -122.4217316,
+   "address": "501 Valencia Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/10560594653",
+   "source": "osm",
+   "name": "Wally's Community Market",
+   "category": "convenience",
+   "lat": 37.7857881,
+   "lng": -122.4122648,
+   "address": "451 O'Farrell Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/10573779784",
+   "source": "osm",
+   "name": "Fast Fill Market",
+   "category": "convenience",
+   "lat": 37.7737367,
+   "lng": -122.4379824,
+   "address": "443 Divisadero Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/10593163026",
+   "source": "osm",
+   "name": "Brothers Market",
+   "category": "convenience",
+   "lat": 37.7125697,
+   "lng": -122.4445857,
+   "address": "5501 Mission Street, San Francisco, CA 94112",
+   "openingHours": "Mo-Su 09:00-19:30"
+  },
+  {
+   "id": "osm:node/10609307759",
+   "source": "osm",
+   "name": "Pay and Save Grocery",
+   "category": "convenience",
+   "lat": 37.7616733,
+   "lng": -122.4236575,
+   "address": "599 Guerrero Street, San Francisco, CA",
+   "openingHours": "Su-Th,PH 08:00-23:00, Fr,Sa 08:00-24:00"
+  },
+  {
+   "id": "osm:node/10609321450",
+   "source": "osm",
+   "name": "Guerrero Market & Deli",
+   "category": "convenience",
+   "lat": 37.7598896,
+   "lng": -122.4235127,
+   "address": "701 Guerrero Street, San Francisco, CA",
+   "openingHours": "Mo-Su,PH 11:00-20:00"
+  },
+  {
+   "id": "osm:node/1060956195",
+   "source": "osm",
+   "name": "1001 Castro Street",
+   "category": "convenience",
+   "lat": 37.7535913,
+   "lng": -122.4341333,
+   "address": "1001 Castro Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/10650519570",
+   "source": "osm",
+   "name": "GGP Market",
+   "category": "convenience",
+   "lat": 37.7527862,
+   "lng": -122.4108916,
+   "address": "2948 24th Street, San Francisco, CA"
   },
   {
    "id": "osm:node/10650773833",
    "source": "osm",
    "name": "W-K Market Super Discount",
    "category": "convenience",
-   "lat": 37.752663,
-   "lng": -122.413919,
+   "lat": 37.7526634,
+   "lng": -122.4139194,
    "address": "3098 24th Street, San Francisco, CA"
   },
   {
@@ -121,35 +270,156 @@
    "name": "Mission Groceteria",
    "category": "convenience",
    "lat": 37.754389,
-   "lng": -122.411256,
+   "lng": -122.4112562,
    "address": "2950 23rd Street, San Francisco, CA",
    "openingHours": "Mo-Su 08:00-22:00"
+  },
+  {
+   "id": "osm:node/10652821576",
+   "source": "osm",
+   "name": "Samy’s Liquors",
+   "category": "convenience",
+   "lat": 37.7527201,
+   "lng": -122.4089789,
+   "address": "2847 24th Street, San Francisco, CA",
+   "openingHours": "08:00-02:00"
+  },
+  {
+   "id": "osm:node/10656538218",
+   "source": "osm",
+   "name": "Liquor Grocery",
+   "category": "convenience",
+   "lat": 37.7591183,
+   "lng": -122.4096004,
+   "address": "2201 Bryant Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/10656542901",
+   "source": "osm",
+   "name": "King’ Market",
+   "category": "convenience",
+   "lat": 37.7560867,
+   "lng": -122.4095998,
+   "address": "2396;2398 Bryant Street, San Francisco, CA"
   },
   {
    "id": "osm:node/10660410520",
    "source": "osm",
    "name": "California Smoke Shop",
    "category": "tobacco",
-   "lat": 37.786155,
-   "lng": -122.416828,
-   "address": "819;821 Geary Street, San Francisco, CA"
+   "lat": 37.7861551,
+   "lng": -122.4168276,
+   "address": null
+  },
+  {
+   "id": "osm:node/10665597197",
+   "source": "osm",
+   "name": "I.C.U.",
+   "category": "convenience",
+   "lat": 37.7836406,
+   "lng": -122.4157598,
+   "address": null
+  },
+  {
+   "id": "osm:node/10674834860",
+   "source": "osm",
+   "name": "California & Lyon Market",
+   "category": "convenience",
+   "lat": 37.7875505,
+   "lng": -122.4455577,
+   "address": null
+  },
+  {
+   "id": "osm:node/10691813137",
+   "source": "osm",
+   "name": "Valencia Exotic Cigars & Liquors",
+   "category": "convenience",
+   "lat": 37.7568069,
+   "lng": -122.4209668,
+   "address": "1001 Valencia Street, San Francisco, CA",
+   "openingHours": "Mo-Su 08:00-24:00"
+  },
+  {
+   "id": "osm:node/10736113404",
+   "source": "osm",
+   "name": "Mulan's Market",
+   "category": "convenience",
+   "lat": 37.7537324,
+   "lng": -122.4911443,
+   "address": null
+  },
+  {
+   "id": "osm:node/1073821273",
+   "source": "osm",
+   "name": "J & W Market",
+   "category": "convenience",
+   "lat": 37.7911541,
+   "lng": -122.407672,
+   "address": null
+  },
+  {
+   "id": "osm:node/10785047734",
+   "source": "osm",
+   "name": "ExtraMile",
+   "category": "convenience",
+   "lat": 37.7807789,
+   "lng": -122.458364,
+   "address": "3675 Geary Boulevard, San Francisco, CA"
   },
   {
    "id": "osm:node/10796040785",
    "source": "osm",
    "name": "Discount Cigarette Smoke Shop",
    "category": "tobacco",
-   "lat": 37.782695,
-   "lng": -122.432193,
+   "lat": 37.7826949,
+   "lng": -122.4321933,
    "address": null
+  },
+  {
+   "id": "osm:node/10858358943",
+   "source": "osm",
+   "name": "Bourbon County",
+   "category": "convenience",
+   "lat": 37.7820065,
+   "lng": -122.4824572,
+   "address": "2147 Clement Street, San Francisco, CA",
+   "openingHours": "Mo 10:00-17:00; Tu-Sa 10:00-21:00; Su 10:00-20:00"
+  },
+  {
+   "id": "osm:node/10859142440",
+   "source": "osm",
+   "name": "Jack’s Market",
+   "category": "convenience",
+   "lat": 37.781776,
+   "lng": -122.3962152,
+   "address": null
+  },
+  {
+   "id": "osm:node/10874867136",
+   "source": "osm",
+   "name": "Niell’s Grocery & Liquor",
+   "category": "convenience",
+   "lat": 37.781124,
+   "lng": -122.395368,
+   "address": "521 3rd Street, San Francisco, CA 94107"
+  },
+  {
+   "id": "osm:node/10969975320",
+   "source": "osm",
+   "name": "Sonic Mart",
+   "category": "convenience",
+   "lat": 37.7805203,
+   "lng": -122.4676606,
+   "address": "4501 Geary Boulevard, San Francisco, CA",
+   "openingHours": "24/7"
   },
   {
    "id": "osm:node/11008485501",
    "source": "osm",
    "name": "Head Rush",
    "category": "tobacco",
-   "lat": 37.770209,
-   "lng": -122.446245,
+   "lat": 37.7702087,
+   "lng": -122.4462453,
    "address": "1448 Haight Street, San Francisco, CA"
   },
   {
@@ -157,43 +427,245 @@
    "source": "osm",
    "name": "GoodFellas Smoke Shop & Glass Gallery",
    "category": "tobacco",
-   "lat": 37.77023,
-   "lng": -122.446084,
-   "address": "1430;1432;1434 Haight Street, San Francisco, CA"
+   "lat": 37.7702299,
+   "lng": -122.4460838,
+   "address": null
+  },
+  {
+   "id": "osm:node/11011243619",
+   "source": "osm",
+   "name": "Shell",
+   "category": "fuel",
+   "lat": 37.7531389,
+   "lng": -122.3881283,
+   "address": null
+  },
+  {
+   "id": "osm:node/11011243622",
+   "source": "osm",
+   "name": "Loop",
+   "category": "convenience",
+   "lat": 37.7531744,
+   "lng": -122.388364,
+   "address": null
+  },
+  {
+   "id": "osm:node/11028508800",
+   "source": "osm",
+   "name": "Your Market",
+   "category": "convenience",
+   "lat": 37.7591827,
+   "lng": -122.5078743,
+   "address": "1460 48th Avenue, San Francisco, CA 94122"
+  },
+  {
+   "id": "osm:node/11142562489",
+   "source": "osm",
+   "name": "Plaza Snacks & Deli",
+   "category": "convenience",
+   "lat": 37.7808783,
+   "lng": -122.4132553,
+   "address": "77 McAllister Street, San Francisco, CA 94102"
+  },
+  {
+   "id": "osm:node/11144316503",
+   "source": "osm",
+   "name": "Bay Food Market",
+   "category": "convenience",
+   "lat": 37.7808371,
+   "lng": -122.4116839,
+   "address": "1073 Market Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/11161352900",
+   "source": "osm",
+   "name": "Total Wine",
+   "category": "alcohol",
+   "lat": 37.7690898,
+   "lng": -122.4140727,
+   "address": "1750 Harrison Street, San Francisco, CA 94103",
+   "openingHours": "Mo-Su 09:00-20:00"
+  },
+  {
+   "id": "osm:node/1126947956",
+   "source": "osm",
+   "name": "Sunrise Market",
+   "category": "convenience",
+   "lat": 37.7718315,
+   "lng": -122.4335053,
+   "address": "684 Haight Street, San Francisco, CA"
   },
   {
    "id": "osm:node/1126948195",
    "source": "osm",
    "name": "S & W market",
    "category": "convenience",
-   "lat": 37.772247,
-   "lng": -122.428669,
+   "lat": 37.7722466,
+   "lng": -122.4286694,
    "address": "399 Haight Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/1126948245",
+   "source": "osm",
+   "name": "Himalaya Playa / O'Looney's",
+   "category": "convenience",
+   "lat": 37.7720318,
+   "lng": -122.4318431,
+   "address": null
+  },
+  {
+   "id": "osm:node/11296107122",
+   "source": "osm",
+   "name": "Food Basket Market",
+   "category": "convenience",
+   "lat": 37.7754314,
+   "lng": -122.4259306,
+   "address": "475 Fell Street, San Francisco, CA"
   },
   {
    "id": "osm:node/11303084098",
    "source": "osm",
    "name": "Hollywood Market",
    "category": "convenience",
-   "lat": 37.78025,
-   "lng": -122.485539,
+   "lat": 37.7802498,
+   "lng": -122.4855391,
    "address": "6146 Geary Boulevard, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/11328248117",
+   "source": "osm",
+   "name": "Cask",
+   "category": "alcohol",
+   "lat": 37.7878659,
+   "lng": -122.4028415,
+   "address": "685 Market Street, San Francisco, CA 94105",
+   "openingHours": "Mo-Sa 12:00-20:00; Su 12:00-17:00"
+  },
+  {
+   "id": "osm:node/11423890637",
+   "source": "osm",
+   "name": "Alcatraz Market",
+   "category": "convenience",
+   "lat": 37.8063854,
+   "lng": -122.4213818,
+   "address": null
+  },
+  {
+   "id": "osm:node/11441596552",
+   "source": "osm",
+   "name": "Cigarettes Cheaper!",
+   "category": "tobacco",
+   "lat": 37.7806578,
+   "lng": -122.4763131,
+   "address": "5300 Geary Boulevard, San Francisco, CA",
+   "openingHours": "Mo-Sa 08:00-19:00; Su 09:30-18:00"
+  },
+  {
+   "id": "osm:node/11556085319",
+   "source": "osm",
+   "name": "M & W Market",
+   "category": "convenience",
+   "lat": 37.7549065,
+   "lng": -122.3979356,
+   "address": "1800 23rd Street, San Francisco, CA 94107",
+   "openingHours": "Mo-Su 10:00-21:00"
+  },
+  {
+   "id": "osm:node/11582939955",
+   "source": "osm",
+   "name": "Parkside Market",
+   "category": "convenience",
+   "lat": 37.7744644,
+   "lng": -122.4429242,
+   "address": null
   },
   {
    "id": "osm:node/11699762307",
    "source": "osm",
    "name": "Tenderloin Liquor",
    "category": "alcohol",
-   "lat": 37.783406,
+   "lat": 37.7834063,
    "lng": -122.410132,
-   "address": "62;64 Turk Street, San Francisco, CA"
+   "address": null
+  },
+  {
+   "id": "osm:node/11699762310",
+   "source": "osm",
+   "name": "Tip Top Market",
+   "category": "convenience",
+   "lat": 37.7833669,
+   "lng": -122.4105073,
+   "address": null
+  },
+  {
+   "id": "osm:node/11699777853",
+   "source": "osm",
+   "name": "Ed's Market",
+   "category": "convenience",
+   "lat": 37.7830042,
+   "lng": -122.4116354,
+   "address": null
+  },
+  {
+   "id": "osm:node/11699784772",
+   "source": "osm",
+   "name": "SF Discount Market",
+   "category": "convenience",
+   "lat": 37.7833078,
+   "lng": -122.4140198,
+   "address": null
+  },
+  {
+   "id": "osm:node/11699784773",
+   "source": "osm",
+   "name": "Empire Market",
+   "category": "convenience",
+   "lat": 37.7836392,
+   "lng": -122.4140931,
+   "address": null
+  },
+  {
+   "id": "osm:node/11702308289",
+   "source": "osm",
+   "name": "Radman's Produce Market",
+   "category": "convenience",
+   "lat": 37.7828339,
+   "lng": -122.4129286,
+   "address": null
+  },
+  {
+   "id": "osm:node/1172744459",
+   "source": "osm",
+   "name": "7-Eleven",
+   "category": "convenience",
+   "lat": 37.7098206,
+   "lng": -122.4578886,
+   "address": "3080 San Jose Avenue, San Francisco, CA 94112-3933"
+  },
+  {
+   "id": "osm:node/11737694237",
+   "source": "osm",
+   "name": "Tahona Mercado",
+   "category": "convenience",
+   "lat": 37.7920843,
+   "lng": -122.4158236,
+   "address": null
+  },
+  {
+   "id": "osm:node/11777394346",
+   "source": "osm",
+   "name": "Welcome Supermarket",
+   "category": "convenience",
+   "lat": 37.7759233,
+   "lng": -122.4086566,
+   "address": "1141 Folsom Street, San Francisco, CA 94103"
   },
   {
    "id": "osm:node/11806415017",
    "source": "osm",
    "name": "Farah Smoke Shop",
    "category": "tobacco",
-   "lat": 37.759545,
+   "lat": 37.7595449,
    "lng": -122.418993,
    "address": "2345 Mission Street, San Francisco, CA"
   },
@@ -202,9 +674,91 @@
    "source": "osm",
    "name": "Frisco Wholesale",
    "category": "tobacco",
-   "lat": 37.759619,
-   "lng": -122.418989,
+   "lat": 37.7596189,
+   "lng": -122.4189895,
    "address": "2337 Mission Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/11806415061",
+   "source": "osm",
+   "name": "Vic’s Grocery Liquor",
+   "category": "convenience",
+   "lat": 37.7492676,
+   "lng": -122.4161464,
+   "address": "3300 26th Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/11817396087",
+   "source": "osm",
+   "name": "I. C. U. Market",
+   "category": "convenience",
+   "lat": 37.780502,
+   "lng": -122.4084054,
+   "address": "514 Minna Street, San Francisco, CA 94103"
+  },
+  {
+   "id": "osm:node/11817396091",
+   "source": "osm",
+   "name": "6th Gift & More",
+   "category": "convenience",
+   "lat": 37.7805908,
+   "lng": -122.4079973,
+   "address": "133 6th Street, San Francisco, CA 94103"
+  },
+  {
+   "id": "osm:node/11974004198",
+   "source": "osm",
+   "name": "Dai Lee Food Inc.",
+   "category": "convenience",
+   "lat": 37.7950712,
+   "lng": -122.4077393,
+   "address": "878 Washington Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/12044046584",
+   "source": "osm",
+   "name": "Civic Center Market",
+   "category": "convenience",
+   "lat": 37.7784827,
+   "lng": -122.4153964,
+   "address": null
+  },
+  {
+   "id": "osm:node/12052328555",
+   "source": "osm",
+   "name": "Hayes Market",
+   "category": "convenience",
+   "lat": 37.7764031,
+   "lng": -122.4277764,
+   "address": null,
+   "openingHours": "Mo-Th 08:00-22:00; Fr 08:00-23:00; Sa 09:00-23:00; Su 09:00-22:00"
+  },
+  {
+   "id": "osm:node/1220797523",
+   "source": "osm",
+   "name": "Aramco",
+   "category": "fuel",
+   "lat": 37.7241659,
+   "lng": -122.4024683,
+   "address": null
+  },
+  {
+   "id": "osm:node/1220797672",
+   "source": "osm",
+   "name": "Texaco",
+   "category": "fuel",
+   "lat": 37.7426761,
+   "lng": -122.38829,
+   "address": null
+  },
+  {
+   "id": "osm:node/1220797696",
+   "source": "osm",
+   "name": "Valero",
+   "category": "fuel",
+   "lat": 37.7242275,
+   "lng": -122.40187,
+   "address": null
   },
   {
    "id": "osm:node/1220797830",
@@ -216,13 +770,40 @@
    "address": null
   },
   {
+   "id": "osm:node/12297513702",
+   "source": "osm",
+   "name": "Nick's Foods",
+   "category": "convenience",
+   "lat": 37.7731747,
+   "lng": -122.4214564,
+   "address": null
+  },
+  {
+   "id": "osm:node/1229779251",
+   "source": "osm",
+   "name": "7-Eleven",
+   "category": "convenience",
+   "lat": 37.7123845,
+   "lng": -122.4032164,
+   "address": "2200 Bayshore Boulevard, San Francisco, CA 94134-2348"
+  },
+  {
    "id": "osm:node/1229920752",
    "source": "osm",
    "name": "Martco",
    "category": "fuel",
-   "lat": 37.71694,
+   "lat": 37.7169401,
    "lng": -122.440998,
-   "address": "5098 Mission Street, San Francisco, CA"
+   "address": "5098 Mission Street, San Francisco, CA 94112"
+  },
+  {
+   "id": "osm:node/1230343414",
+   "source": "osm",
+   "name": "Tierra Santa Market",
+   "category": "convenience",
+   "lat": 37.7253138,
+   "lng": -122.4028091,
+   "address": null
   },
   {
    "id": "osm:node/1230343415",
@@ -230,7 +811,16 @@
    "name": "Silver Gas & Diesel",
    "category": "fuel",
    "lat": 37.732214,
-   "lng": -122.405789,
+   "lng": -122.4057886,
+   "address": null
+  },
+  {
+   "id": "osm:node/1230343494",
+   "source": "osm",
+   "name": "Food Mart",
+   "category": "convenience",
+   "lat": 37.7320804,
+   "lng": -122.4059665,
    "address": null
   },
   {
@@ -238,7 +828,7 @@
    "source": "osm",
    "name": "Shell",
    "category": "fuel",
-   "lat": 37.732538,
+   "lat": 37.7325383,
    "lng": -122.406123,
    "address": null
   },
@@ -247,7 +837,7 @@
    "source": "osm",
    "name": "Central Park Natural",
    "category": "convenience",
-   "lat": 37.773819,
+   "lat": 37.7738194,
    "lng": -122.447838,
    "address": "1900 Hayes Street, San Francisco, CA",
    "openingHours": "Mo-Th 09:00-22:00; Fr-Sa 09:00-23:00; Su 09:00-21:00"
@@ -257,17 +847,127 @@
    "source": "osm",
    "name": "Starr Spirits",
    "category": "alcohol",
-   "lat": 37.731391,
+   "lat": 37.7313909,
    "lng": -122.446443,
-   "address": "499 Monterey Boulevard, San Francisco, CA"
+   "address": "499 Monterey Boulevard, San Francisco, CA 94127"
+  },
+  {
+   "id": "osm:node/1241673415",
+   "source": "osm",
+   "name": "Hillcrest Market",
+   "category": "convenience",
+   "lat": 37.7289174,
+   "lng": -122.4196089,
+   "address": null
+  },
+  {
+   "id": "osm:node/12637859032",
+   "source": "osm",
+   "name": "Mainstay Markets",
+   "category": "convenience",
+   "lat": 37.7578731,
+   "lng": -122.3878755,
+   "address": "655 22nd Street, San Francisco, CA 94107",
+   "openingHours": "Mo-Su 07:00-21:00"
+  },
+  {
+   "id": "osm:node/1277999546",
+   "source": "osm",
+   "name": "25th and Clement Produce and Market",
+   "category": "convenience",
+   "lat": 37.7821273,
+   "lng": -122.4847278,
+   "address": null
+  },
+  {
+   "id": "osm:node/12784621428",
+   "source": "osm",
+   "name": "Rosenberg's Market",
+   "category": "convenience",
+   "lat": 37.764629,
+   "lng": -122.43329,
+   "address": "276 Noe Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/12854606431",
+   "source": "osm",
+   "name": "Circle K",
+   "category": "convenience",
+   "lat": 37.7170763,
+   "lng": -122.4410589,
+   "address": null
+  },
+  {
+   "id": "osm:node/12854606433",
+   "source": "osm",
+   "name": "Adel Market",
+   "category": "convenience",
+   "lat": 37.7164747,
+   "lng": -122.4408246,
+   "address": null
+  },
+  {
+   "id": "osm:node/12863374037",
+   "source": "osm",
+   "name": "Jasmine Market",
+   "category": "convenience",
+   "lat": 37.7587948,
+   "lng": -122.4189408,
+   "address": "2397 Mission Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/12941401423",
+   "source": "osm",
+   "name": "Isaac's Market",
+   "category": "convenience",
+   "lat": 37.7556103,
+   "lng": -122.4142349,
+   "address": null
+  },
+  {
+   "id": "osm:node/12947723693",
+   "source": "osm",
+   "name": "Quarts n Pints",
+   "category": "convenience",
+   "lat": 37.7537866,
+   "lng": -122.489952,
+   "address": "2434 Noriega Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/13030734577",
+   "source": "osm",
+   "name": "That's It",
+   "category": "convenience",
+   "lat": 37.7539648,
+   "lng": -122.4184381,
+   "address": "2699 Mission Street, San Francisco, CA 94110",
+   "openingHours": "Mo-Su 10:00-24:00"
+  },
+  {
+   "id": "osm:node/13089639302",
+   "source": "osm",
+   "name": "Noe Valley Market",
+   "category": "convenience",
+   "lat": 37.7657173,
+   "lng": -122.4334374,
+   "address": "200 Noe Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/13121923502",
+   "source": "osm",
+   "name": "Pacific Food Mart",
+   "category": "convenience",
+   "lat": 37.7855621,
+   "lng": -122.4364045,
+   "address": "2199 Sutter Street, San Francisco, CA"
   },
   {
    "id": "osm:node/1319206689",
    "source": "osm",
    "name": "KD's Grog and Groceries",
    "category": "convenience",
-   "lat": 37.762724,
-   "lng": -122.435647,
+   "lat": 37.7627241,
+   "lng": -122.4356465,
    "address": "2416 Market Street, San Francisco, CA",
    "openingHours": "Mo-Su 07:00-02:00"
   },
@@ -276,9 +976,9 @@
    "source": "osm",
    "name": "Flatiron Wines & Spirits",
    "category": "alcohol",
-   "lat": 37.787927,
-   "lng": -122.4013,
-   "address": "2 New Montgomery Street, San Francisco, CA",
+   "lat": 37.7879266,
+   "lng": -122.4012999,
+   "address": null,
    "openingHours": "Mo-Fr 11:00-20:00; Sa 12:00-17:00"
   },
   {
@@ -287,16 +987,16 @@
    "name": "Gum Hua Lee Liquors",
    "category": "alcohol",
    "lat": 37.794226,
-   "lng": -122.408092,
-   "address": "901;903;905;907 Stockton Street, San Francisco, CA"
+   "lng": -122.4080917,
+   "address": null
   },
   {
    "id": "osm:node/13293816577",
    "source": "osm",
    "name": "M&K Market",
    "category": "convenience",
-   "lat": 37.778892,
-   "lng": -122.466424,
+   "lat": 37.7788922,
+   "lng": -122.4664235,
    "address": "1701 Anza Street, San Francisco, CA"
   },
   {
@@ -304,8 +1004,8 @@
    "source": "osm",
    "name": "Loop",
    "category": "convenience",
-   "lat": 37.788286,
-   "lng": -122.435671,
+   "lat": 37.7882865,
+   "lng": -122.4356708,
    "address": null,
    "openingHours": "06:00-02:00"
   },
@@ -314,17 +1014,45 @@
    "source": "osm",
    "name": "Haight Street Tobacco",
    "category": "tobacco",
-   "lat": 37.769204,
+   "lat": 37.7692041,
    "lng": -122.45234,
    "address": "1827 Haight Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/13461264601",
+   "source": "osm",
+   "name": "K&J Market",
+   "category": "convenience",
+   "lat": 37.7222067,
+   "lng": -122.3931933,
+   "address": null,
+   "openingHours": "Mo-Su 09:00-21:30"
+  },
+  {
+   "id": "osm:node/13631136502",
+   "source": "osm",
+   "name": "George's Market",
+   "category": "convenience",
+   "lat": 37.7523406,
+   "lng": -122.4150326,
+   "address": null
+  },
+  {
+   "id": "osm:node/13645970063",
+   "source": "osm",
+   "name": "Domaine SF",
+   "category": "alcohol",
+   "lat": 37.75992,
+   "lng": -122.3882435,
+   "address": "2331 3rd Street, San Francisco, CA 94107"
   },
   {
    "id": "osm:node/13696517271",
    "source": "osm",
    "name": "Maurice's Corner",
    "category": "alcohol",
-   "lat": 37.752679,
-   "lng": -122.412902,
+   "lat": 37.7526794,
+   "lng": -122.4129015,
    "address": "3046 24th Street, San Francisco, CA"
   },
   {
@@ -332,8 +1060,8 @@
    "source": "osm",
    "name": "Mission Liquor Store",
    "category": "alcohol",
-   "lat": 37.746473,
-   "lng": -122.419499,
+   "lat": 37.7464728,
+   "lng": -122.4194989,
    "address": "3168 Mission Street, San Francisco, CA"
   },
   {
@@ -341,44 +1069,293 @@
    "source": "osm",
    "name": "Smoke Time",
    "category": "tobacco",
-   "lat": 37.753303,
-   "lng": -122.418417,
+   "lat": 37.7533026,
+   "lng": -122.4184169,
    "address": "2733 Mission Street, San Francisco, CA",
    "openingHours": "Mo-Sa 10:00-20:30; Su 10:00-19:00"
+  },
+  {
+   "id": "osm:node/13724354421",
+   "source": "osm",
+   "name": "Golden Eagle Market",
+   "category": "convenience",
+   "lat": 37.7586007,
+   "lng": -122.421469,
+   "address": "896 Valencia Street, San Francisco, CA",
+   "openingHours": "Mo-Su 08:00-02:00"
+  },
+  {
+   "id": "osm:node/13728362677",
+   "source": "osm",
+   "name": "Precita Food Mart",
+   "category": "convenience",
+   "lat": 37.7468052,
+   "lng": -122.4183516,
+   "address": "35 Precita Avenue, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/13737988446",
+   "source": "osm",
+   "name": "Ricci's Market",
+   "category": "convenience",
+   "lat": 37.7529801,
+   "lng": -122.4079916,
+   "address": "2790 24th Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/13738864214",
+   "source": "osm",
+   "name": "La Lomita Market",
+   "category": "convenience",
+   "lat": 37.7573816,
+   "lng": -122.4144149,
+   "address": null
+  },
+  {
+   "id": "osm:node/13903385862",
+   "source": "osm",
+   "name": "D/J Market",
+   "category": "alcohol",
+   "lat": 37.7444257,
+   "lng": -122.4208502,
+   "address": "3278 Mission Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/13905947781",
+   "source": "osm",
+   "name": "World Beers",
+   "category": "alcohol",
+   "lat": 37.7410538,
+   "lng": -122.4226385,
+   "address": "3499 Mission Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/13906059705",
+   "source": "osm",
+   "name": "Bernal Heights Stop & Shop",
+   "category": "convenience",
+   "lat": 37.7423331,
+   "lng": -122.4218171,
+   "address": "3391 Mission Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/13910510342",
+   "source": "osm",
+   "name": "Chenery Market",
+   "category": "convenience",
+   "lat": 37.7397095,
+   "lng": -122.4257316,
+   "address": "100 Chenery Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/13938477143",
+   "source": "osm",
+   "name": "Loop",
+   "category": "convenience",
+   "lat": 37.7404714,
+   "lng": -122.4236309,
+   "address": "3500 Mission Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/13944055367",
+   "source": "osm",
+   "name": "49'ers Liquor and Groceries",
+   "category": "alcohol",
+   "lat": 37.737308,
+   "lng": -122.4239047,
+   "address": "3701 Mission Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/13960254577",
+   "source": "osm",
+   "name": "Aji Kiji",
+   "category": "convenience",
+   "lat": 37.7915696,
+   "lng": -122.4043684,
+   "address": "359 Kearny Street, San Francisco, CA 94115",
+   "openingHours": "Tu-Sa 11:00-16:00"
+  },
+  {
+   "id": "osm:node/13963337801",
+   "source": "osm",
+   "name": "Chiotras Grocery",
+   "category": "convenience",
+   "lat": 37.7589291,
+   "lng": -122.4022652,
+   "address": "858 Rhode Island Street, San Francisco, CA 94107"
+  },
+  {
+   "id": "osm:node/14156350917",
+   "source": "osm",
+   "name": "Yuzu",
+   "category": "convenience",
+   "lat": 37.7860566,
+   "lng": -122.4328657,
+   "address": "1981 Sutter Street, San Francisco, CA 94115",
+   "openingHours": "Tu-Su 11:30-20:30"
   },
   {
    "id": "osm:node/14307926226",
    "source": "osm",
    "name": "Smoke Plus",
    "category": "tobacco",
-   "lat": 37.760847,
-   "lng": -122.434163,
+   "lat": 37.7608475,
+   "lng": -122.4341632,
    "address": "4059 18th Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/14343341401",
+   "source": "osm",
+   "name": "State Market",
+   "category": "alcohol",
+   "lat": 37.7141327,
+   "lng": -122.4355601,
+   "address": "1231 Geneva Avenue, San Francisco, CA 94112"
+  },
+  {
+   "id": "osm:node/14345708429",
+   "source": "osm",
+   "name": "Eddy Market & Deli",
+   "category": "convenience",
+   "lat": 37.7842632,
+   "lng": -122.4111265,
+   "address": "200 Taylor Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/14346007138",
+   "source": "osm",
+   "name": "1010 Market Convenience Store",
+   "category": "convenience",
+   "lat": 37.7820372,
+   "lng": -122.4108776,
+   "address": "1010 Market Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/14401027104",
+   "source": "osm",
+   "name": "Food Mart",
+   "category": "convenience",
+   "lat": 37.7798695,
+   "lng": -122.4034897,
+   "address": null
+  },
+  {
+   "id": "osm:node/1446653714",
+   "source": "osm",
+   "name": "Val de Cole Wines and Spirits",
+   "category": "alcohol",
+   "lat": 37.7655948,
+   "lng": -122.4497632,
+   "address": "906 Cole Street, San Francisco, CA 94117",
+   "openingHours": "Mo-Su 11:00-20:30; PH 11:00-20:30+"
   },
   {
    "id": "osm:node/1485975789",
    "source": "osm",
    "name": "Grant Mini Market",
    "category": "convenience",
-   "lat": 37.790405,
-   "lng": -122.406003,
+   "lat": 37.7904053,
+   "lng": -122.4060032,
    "address": "517 Bush Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/1485988190",
+   "source": "osm",
+   "name": "Food Fair Market Liquors",
+   "category": "convenience",
+   "lat": 37.7902181,
+   "lng": -122.4074048,
+   "address": "611 Bush Street, San Francisco, CA",
+   "openingHours": "Mo-Fr 08:00-22:00; Sa 09:00-22:00; Su 09:00-21:00"
+  },
+  {
+   "id": "osm:node/1486016637",
+   "source": "osm",
+   "name": "Bush Market",
+   "category": "convenience",
+   "lat": 37.7900177,
+   "lng": -122.410859,
+   "address": "820 Bush Street, San Francisco, CA 94108"
+  },
+  {
+   "id": "osm:node/1486017176",
+   "source": "osm",
+   "name": "Cottage Market Liquors",
+   "category": "alcohol",
+   "lat": 37.7900765,
+   "lng": -122.410319,
+   "address": "798 Bush Street, San Francisco, CA 94108"
+  },
+  {
+   "id": "osm:node/1486057725",
+   "source": "osm",
+   "name": "7-Eleven",
+   "category": "convenience",
+   "lat": 37.7890489,
+   "lng": -122.4090986,
+   "address": "527 Sutter Street, San Francisco, CA 94102",
+   "openingHours": "Mo-Su,PH 00:00+"
+  },
+  {
+   "id": "osm:node/1514747746",
+   "source": "osm",
+   "name": "S & A Liquor",
+   "category": "alcohol",
+   "lat": 37.767701,
+   "lng": -122.4313657,
+   "address": "98 1/2 Sanchez Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/1656944970",
+   "source": "osm",
+   "name": "Healthy Spirits",
+   "category": "alcohol",
+   "lat": 37.7394614,
+   "lng": -122.4186904,
+   "address": "249 Cortland Avenue, San Francisco, CA 94110"
+  },
+  {
+   "id": "osm:node/1699076112",
+   "source": "osm",
+   "name": "O'Farrell Liquors",
+   "category": "alcohol",
+   "lat": 37.7858913,
+   "lng": -122.4114666,
+   "address": "405 O'Farrell Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/1713269577",
+   "source": "osm",
+   "name": "St. Clair's Wine & Liquor",
+   "category": "alcohol",
+   "lat": 37.7516395,
+   "lng": -122.4298231,
+   "address": "3900 24th Street, San Francisco, CA"
   },
   {
    "id": "osm:node/1713269600",
    "source": "osm",
    "name": "Shufat Market",
    "category": "convenience",
-   "lat": 37.751596,
-   "lng": -122.427674,
+   "lat": 37.7515955,
+   "lng": -122.4276745,
    "address": "3807 24th Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/1713269631",
+   "source": "osm",
+   "name": "Noe Valley Wine & Spirits",
+   "category": "alcohol",
+   "lat": 37.7515697,
+   "lng": -122.4279801,
+   "address": "3821 24th Street, San Francisco, CA"
   },
   {
    "id": "osm:node/1735978721",
    "source": "osm",
    "name": "Chevron",
    "category": "fuel",
-   "lat": 37.711769,
+   "lat": 37.7117689,
    "lng": -122.455625,
    "address": null
   },
@@ -387,35 +1364,175 @@
    "source": "osm",
    "name": "Arco",
    "category": "fuel",
-   "lat": 37.768468,
+   "lat": 37.7684682,
    "lng": -122.420268,
    "address": null
+  },
+  {
+   "id": "osm:node/1743528308",
+   "source": "osm",
+   "name": "7-Eleven",
+   "category": "convenience",
+   "lat": 37.7606933,
+   "lng": -122.5057598,
+   "address": "1388 46th Avenue, San Francisco, CA 94122-1113"
+  },
+  {
+   "id": "osm:node/1769223516",
+   "source": "osm",
+   "name": "Genki Crepes & Mini Mart",
+   "category": "convenience",
+   "lat": 37.7831431,
+   "lng": -122.4628435,
+   "address": "330 Clement Street, San Francisco, CA 94118",
+   "openingHours": "Su-Th 11:30-23:00, Fr,Sa 11:00-24:00"
   },
   {
    "id": "osm:node/1823917069",
    "source": "osm",
    "name": "Best Food",
    "category": "convenience",
-   "lat": 37.797523,
-   "lng": -122.408439,
+   "lat": 37.7975226,
+   "lng": -122.4084387,
    "address": null
+  },
+  {
+   "id": "osm:node/1825310664",
+   "source": "osm",
+   "name": "Habibi Market",
+   "category": "convenience",
+   "lat": 37.781741,
+   "lng": -122.409897,
+   "address": "28 6th Street, San Francisco, CA 94103"
+  },
+  {
+   "id": "osm:node/1837284133",
+   "source": "osm",
+   "name": "Go Go Market & Deli",
+   "category": "convenience",
+   "lat": 37.7764144,
+   "lng": -122.414717,
+   "address": null
+  },
+  {
+   "id": "osm:node/1854749247",
+   "source": "osm",
+   "name": "Jai Ho Indian Grocery Store",
+   "category": "convenience",
+   "lat": 37.7831231,
+   "lng": -122.4322615,
+   "address": "1462 Fillmore Street, San Francisco, CA 94115"
+  },
+  {
+   "id": "osm:node/1880217801",
+   "source": "osm",
+   "name": "Diana Market #2",
+   "category": "convenience",
+   "lat": 37.7739007,
+   "lng": -122.4120484,
+   "address": "282 9th Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/1901868627",
+   "source": "osm",
+   "name": "Yogi Food Market",
+   "category": "convenience",
+   "lat": 37.7884667,
+   "lng": -122.4154843,
+   "address": "908 Sutter Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/1960941273",
+   "source": "osm",
+   "name": "Church Street Groceteria",
+   "category": "convenience",
+   "lat": 37.7660309,
+   "lng": -122.4289792,
+   "address": "300 Church Street, San Francisco, CA 94114",
+   "openingHours": "08:00-00:30"
+  },
+  {
+   "id": "osm:node/1969279894",
+   "source": "osm",
+   "name": "Transfer Market",
+   "category": "convenience",
+   "lat": 37.7776794,
+   "lng": -122.4385135,
+   "address": "861 Divisadero Street, San Francisco, CA 94117"
+  },
+  {
+   "id": "osm:node/1969282330",
+   "source": "osm",
+   "name": "Fulton Food Shop",
+   "category": "convenience",
+   "lat": 37.7756753,
+   "lng": -122.4467198,
+   "address": "1801 Fulton Street, San Francisco, CA",
+   "openingHours": "Mo-Fr 08:00-23:00, Sa,Su 08:00-01:00"
+  },
+  {
+   "id": "osm:node/1970075773",
+   "source": "osm",
+   "name": "26th & Guerrero Market",
+   "category": "convenience",
+   "lat": 37.7486631,
+   "lng": -122.4227133,
+   "address": "1400 Guerrero Street, San Francisco, CA 94110",
+   "openingHours": "Mo-Fr 08:00-22:00; Sa,Su 09:00-22:00"
   },
   {
    "id": "osm:node/1980330799",
    "source": "osm",
    "name": "Cindy's Market",
    "category": "convenience",
-   "lat": 37.773442,
-   "lng": -122.450857,
+   "lat": 37.7734424,
+   "lng": -122.4508575,
    "address": "2084 Hayes Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/1981994718",
+   "source": "osm",
+   "name": "McBaker Market",
+   "category": "convenience",
+   "lat": 37.7774463,
+   "lng": -122.4419453,
+   "address": "1800 McAllister Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/1990692292",
+   "source": "osm",
+   "name": "Home Service Market",
+   "category": "convenience",
+   "lat": 37.7742525,
+   "lng": -122.4446478,
+   "address": "1700 Hayes Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/2025950349",
+   "source": "osm",
+   "name": "Royal Gas",
+   "category": "fuel",
+   "lat": 37.7523094,
+   "lng": -122.4209216,
+   "address": null,
+   "openingHours": "Mo-Su,PH 07:00-22:00"
+  },
+  {
+   "id": "osm:node/2035871772",
+   "source": "osm",
+   "name": "Cool Guys",
+   "category": "convenience",
+   "lat": 37.7217291,
+   "lng": -122.4621338,
+   "address": null
   },
   {
    "id": "osm:node/2050878746",
    "source": "osm",
    "name": "BART Liquor Store",
    "category": "convenience",
-   "lat": 37.752099,
-   "lng": -122.419421,
+   "lat": 37.7520991,
+   "lng": -122.4194208,
    "address": "3347 24th Street, San Francisco, CA",
    "openingHours": "Mo-Su,PH 06:00-02:00"
   },
@@ -424,8 +1541,26 @@
    "source": "osm",
    "name": "Yicks Liquor",
    "category": "convenience",
-   "lat": 37.722909,
+   "lat": 37.7229089,
    "lng": -122.435887,
+   "address": null
+  },
+  {
+   "id": "osm:node/2054075829",
+   "source": "osm",
+   "name": "Frank's Market Liquor",
+   "category": "convenience",
+   "lat": 37.7216084,
+   "lng": -122.4368714,
+   "address": null
+  },
+  {
+   "id": "osm:node/2054130279",
+   "source": "osm",
+   "name": "Mission Silver Market",
+   "category": "convenience",
+   "lat": 37.7286093,
+   "lng": -122.431617,
    "address": null
   },
   {
@@ -433,17 +1568,45 @@
    "source": "osm",
    "name": "Shell",
    "category": "fuel",
-   "lat": 37.729044,
+   "lat": 37.7290442,
    "lng": -122.431338,
    "address": null
+  },
+  {
+   "id": "osm:node/2054130284",
+   "source": "osm",
+   "name": "New College Hill Market",
+   "category": "convenience",
+   "lat": 37.736053,
+   "lng": -122.4246298,
+   "address": "3798 Mission Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/2054130301",
+   "source": "osm",
+   "name": "76",
+   "category": "fuel",
+   "lat": 37.7301389,
+   "lng": -122.4296241,
+   "address": null,
+   "openingHours": "Mo-Su 07:00-20:30"
   },
   {
    "id": "osm:node/2057396833",
    "source": "osm",
    "name": "Mike's Discount Liquors",
    "category": "alcohol",
-   "lat": 37.717113,
-   "lng": -122.440761,
+   "lat": 37.7171128,
+   "lng": -122.4407612,
+   "address": null
+  },
+  {
+   "id": "osm:node/2057396845",
+   "source": "osm",
+   "name": "United Liquor Market",
+   "category": "convenience",
+   "lat": 37.7147704,
+   "lng": -122.4427139,
    "address": null
   },
   {
@@ -451,8 +1614,8 @@
    "source": "osm",
    "name": "76",
    "category": "fuel",
-   "lat": 37.723846,
-   "lng": -122.437729,
+   "lat": 37.7238458,
+   "lng": -122.4377294,
    "address": null
   },
   {
@@ -460,37 +1623,149 @@
    "source": "osm",
    "name": "Arco",
    "category": "fuel",
-   "lat": 37.709078,
+   "lat": 37.7090784,
    "lng": -122.45272,
    "address": null
+  },
+  {
+   "id": "osm:node/2059587307",
+   "source": "osm",
+   "name": "ampm",
+   "category": "convenience",
+   "lat": 37.7092884,
+   "lng": -122.452827,
+   "address": null
+  },
+  {
+   "id": "osm:node/2060252755",
+   "source": "osm",
+   "name": "Mr Liquor",
+   "category": "convenience",
+   "lat": 37.7535575,
+   "lng": -122.420977,
+   "address": "1200 Valencia Street, San Francisco, CA",
+   "openingHours": "Mo-Fr 09:00-22:00; Sa,Su 09:00-12:00"
+  },
+  {
+   "id": "osm:node/2066866627",
+   "source": "osm",
+   "name": "Valencia Grocery",
+   "category": "convenience",
+   "lat": 37.7519723,
+   "lng": -122.4208323,
+   "address": "1300 Valencia Street, San Francisco, CA",
+   "openingHours": "Mo-Th 07:00-22:00; Fr-Sa 07:00-23:00; Su 07:00-21:00"
   },
   {
    "id": "osm:node/2069103495",
    "source": "osm",
    "name": "Dolores Deluxe",
    "category": "convenience",
-   "lat": 37.755122,
-   "lng": -122.42573,
+   "lat": 37.7551216,
+   "lng": -122.4257298,
    "address": "3500 22nd Street, San Francisco, CA",
    "openingHours": "Mo-Su 07:30-19:00"
+  },
+  {
+   "id": "osm:node/2071294620",
+   "source": "osm",
+   "name": "ABC Supermarket Inc",
+   "category": "convenience",
+   "lat": 37.7976247,
+   "lng": -122.4076211,
+   "address": null
+  },
+  {
+   "id": "osm:node/2071294646",
+   "source": "osm",
+   "name": "Kin Tat Co.",
+   "category": "convenience",
+   "lat": 37.7974117,
+   "lng": -122.4084311,
+   "address": null
+  },
+  {
+   "id": "osm:node/2074158443",
+   "source": "osm",
+   "name": "Food 24 Market",
+   "category": "convenience",
+   "lat": 37.7830743,
+   "lng": -122.4645995,
+   "address": null,
+   "openingHours": "Mo-Su 08:00-01:00"
+  },
+  {
+   "id": "osm:node/2129859148",
+   "source": "osm",
+   "name": "Searchlight Market",
+   "category": "convenience",
+   "lat": 37.7991456,
+   "lng": -122.4189266,
+   "address": null
   },
   {
    "id": "osm:node/2130160676",
    "source": "osm",
    "name": "Harvest Hills Market",
    "category": "convenience",
-   "lat": 37.746744,
-   "lng": -122.413715,
+   "lat": 37.7467436,
+   "lng": -122.4137155,
    "address": "3216 Folsom Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/2133322197",
+   "source": "osm",
+   "name": "Mayflower Market",
+   "category": "convenience",
+   "lat": 37.7923695,
+   "lng": -122.4344121,
+   "address": null
+  },
+  {
+   "id": "osm:node/2133322244",
+   "source": "osm",
+   "name": "Gino's",
+   "category": "convenience",
+   "lat": 37.7925999,
+   "lng": -122.434461,
+   "address": null
+  },
+  {
+   "id": "osm:node/2148537238",
+   "source": "osm",
+   "name": "Dogpatch Biofuels",
+   "category": "convenience",
+   "lat": 37.7564761,
+   "lng": -122.3928021,
+   "address": null
+  },
+  {
+   "id": "osm:node/2220968869",
+   "source": "osm",
+   "name": "A & M",
+   "category": "alcohol",
+   "lat": 37.7870317,
+   "lng": -122.4268824,
+   "address": null
+  },
+  {
+   "id": "osm:node/2248273325",
+   "source": "osm",
+   "name": "First Korean Market",
+   "category": "convenience",
+   "lat": 37.7806174,
+   "lng": -122.4689908,
+   "address": "4625 Geary Boulevard, San Francisco, CA",
+   "openingHours": "Mo-Fr off; Sa-Su 09:00-18:30; PH 09:00-17:00"
   },
   {
    "id": "osm:node/2296063874",
    "source": "osm",
    "name": "Reno's",
    "category": "alcohol",
-   "lat": 37.758022,
-   "lng": -122.388831,
-   "address": "728 22nd Street, San Francisco, CA",
+   "lat": 37.7580217,
+   "lng": -122.3888309,
+   "address": "728 22nd Street, San Francisco, CA 94107",
    "openingHours": "08:00-22:00"
   },
   {
@@ -499,27 +1774,63 @@
    "name": "Magic Dragon",
    "category": "tobacco",
    "lat": 37.718027,
-   "lng": -122.474188,
-   "address": "35 Cambon Drive, San Francisco, CA"
+   "lng": -122.4741882,
+   "address": "35 Cambon Drive, San Francisco, CA 94132"
   },
   {
    "id": "osm:node/2318141912",
    "source": "osm",
    "name": "Castro Smoke House",
    "category": "tobacco",
-   "lat": 37.762276,
+   "lat": 37.7622757,
    "lng": -122.434994,
-   "address": "409 Castro Street, San Francisco, CA",
+   "address": "409 Castro Street, San Francisco, CA 94114",
    "openingHours": "Mo-Th 10:30-21:00; Fr-Su 10:30-22:00"
+  },
+  {
+   "id": "osm:node/2321299175",
+   "source": "osm",
+   "name": "Swirl",
+   "category": "alcohol",
+   "lat": 37.7597429,
+   "lng": -122.4350828,
+   "address": "572 Castro Street, San Francisco, CA 94114"
   },
   {
    "id": "osm:node/2321383089",
    "source": "osm",
    "name": "Full Proof",
    "category": "alcohol",
-   "lat": 37.760942,
+   "lat": 37.7609419,
    "lng": -122.435711,
-   "address": "4126 18th Street, San Francisco, CA"
+   "address": "4126 18th Street, San Francisco, CA 94114"
+  },
+  {
+   "id": "osm:node/2338226229",
+   "source": "osm",
+   "name": "National Petroleum",
+   "category": "fuel",
+   "lat": 37.748693,
+   "lng": -122.406387,
+   "address": "2831 Cesar Chavez Street, San Francisco, CA 94110"
+  },
+  {
+   "id": "osm:node/2338785260",
+   "source": "osm",
+   "name": "Sherman Market",
+   "category": "convenience",
+   "lat": 37.798471,
+   "lng": -122.425542,
+   "address": null
+  },
+  {
+   "id": "osm:node/2338836918",
+   "source": "osm",
+   "name": "Superette Market",
+   "category": "convenience",
+   "lat": 37.771113,
+   "lng": -122.43719,
+   "address": "901 Haight Street, San Francisco, CA"
   },
   {
    "id": "osm:node/2430288254",
@@ -528,16 +1839,130 @@
    "category": "alcohol",
    "lat": 37.772945,
    "lng": -122.430492,
-   "address": "378 Fillmore Street, San Francisco, CA"
+   "address": "378 Fillmore Street, San Francisco, CA 94117"
+  },
+  {
+   "id": "osm:node/2453601864",
+   "source": "osm",
+   "name": "Jim's Smoke Shop & Deli",
+   "category": "convenience",
+   "lat": 37.7606346,
+   "lng": -122.387782,
+   "address": "600 20th Street, San Francisco, CA 94107",
+   "openingHours": "05:00-17:00"
+  },
+  {
+   "id": "osm:node/2525724761",
+   "source": "osm",
+   "name": "Van Ness Vallejo Market",
+   "category": "convenience",
+   "lat": 37.7968023,
+   "lng": -122.4238896,
+   "address": "2301 Van Ness Avenue, San Francisco, CA 94123"
+  },
+  {
+   "id": "osm:node/2625276230",
+   "source": "osm",
+   "name": "Chevron Extra Mile",
+   "category": "convenience",
+   "lat": 37.7627767,
+   "lng": -122.4344896,
+   "address": "2399 Market Street, San Francisco, CA 94114"
+  },
+  {
+   "id": "osm:node/2626609168",
+   "source": "osm",
+   "name": "Golden Market",
+   "category": "convenience",
+   "lat": 37.7507677,
+   "lng": -122.4181695,
+   "address": "2899 Mission Street, San Francisco, CA",
+   "openingHours": "Mo-Sa 09:00-23:00; Su 09:00-22:00"
+  },
+  {
+   "id": "osm:node/2627661184",
+   "source": "osm",
+   "name": "R Image Market",
+   "category": "convenience",
+   "lat": 37.7510149,
+   "lng": -122.4141343,
+   "address": "2898 Folsom Street, San Francisco, CA 94110"
+  },
+  {
+   "id": "osm:node/2655541785",
+   "source": "osm",
+   "name": "17th & Balboa Market",
+   "category": "convenience",
+   "lat": 37.7765595,
+   "lng": -122.4760759,
+   "address": "1601 Balboa Street, San Francisco, CA 94121",
+   "openingHours": "10:00-19:30"
   },
   {
    "id": "osm:node/2655597049",
    "source": "osm",
    "name": "The Wine Club",
    "category": "alcohol",
-   "lat": 37.777861,
-   "lng": -122.402891,
-   "address": "953 Harrison Street, San Francisco, CA"
+   "lat": 37.7778613,
+   "lng": -122.4028906,
+   "address": "953 Harrison Street, San Francisco, CA 94107"
+  },
+  {
+   "id": "osm:node/2704703748",
+   "source": "osm",
+   "name": "Blue Fog Market",
+   "category": "convenience",
+   "lat": 37.7970779,
+   "lng": -122.4272116,
+   "address": "2568 Gough Street, San Francisco, CA 94123",
+   "openingHours": "Su-Th 07:00-21:00; Fr-Sa 08:00-21:00"
+  },
+  {
+   "id": "osm:node/2819256151",
+   "source": "osm",
+   "name": "Oak Fair Market",
+   "category": "convenience",
+   "lat": 37.773267,
+   "lng": -122.435627,
+   "address": "999 Oak Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/2869308732",
+   "source": "osm",
+   "name": "Adel's Wine Cellar",
+   "category": "convenience",
+   "lat": 37.7615674,
+   "lng": -122.4489819,
+   "address": "1400 Cole Street, San Francisco, CA 94117"
+  },
+  {
+   "id": "osm:node/2956812337",
+   "source": "osm",
+   "name": "Pine-Taylor Market",
+   "category": "convenience",
+   "lat": 37.7908059,
+   "lng": -122.4121671,
+   "address": "996 Pine Street, San Francisco, CA 94108"
+  },
+  {
+   "id": "osm:node/3009487838",
+   "source": "osm",
+   "name": "New Star Market",
+   "category": "convenience",
+   "lat": 37.7682232,
+   "lng": -122.4193356,
+   "address": "269 14th Street, San Francisco, CA 94103",
+   "openingHours": "Mo-Sa 07:00-20:30; Su 08:30-17:00"
+  },
+  {
+   "id": "osm:node/3067864533",
+   "source": "osm",
+   "name": "Lombard Heights Market",
+   "category": "convenience",
+   "lat": 37.803113,
+   "lng": -122.4098541,
+   "address": null,
+   "openingHours": "Mo-Sa 07:30-21:30; Su 08:00-21:00"
   },
   {
    "id": "osm:node/3088435531",
@@ -546,26 +1971,71 @@
    "category": "convenience",
    "lat": 37.758486,
    "lng": -122.423328,
-   "address": "3698 20th Street, San Francisco, CA",
+   "address": "3698 20th Street, San Francisco, CA 94110",
    "openingHours": "Mo-Su 09:00-21:00"
+  },
+  {
+   "id": "osm:node/318304424",
+   "source": "osm",
+   "name": "Chevron",
+   "category": "fuel",
+   "lat": 37.7181821,
+   "lng": -122.472938,
+   "address": null
+  },
+  {
+   "id": "osm:node/3183085927",
+   "source": "osm",
+   "name": "Chuck's Sun Valley Grocery",
+   "category": "convenience",
+   "lat": 37.7452193,
+   "lng": -122.4266861,
+   "address": "1601 Church Street, San Francisco, CA"
   },
   {
    "id": "osm:node/318312719",
    "source": "osm",
    "name": "Shell",
    "category": "fuel",
-   "lat": 37.717787,
+   "lat": 37.7177867,
    "lng": -122.442783,
    "address": null
+  },
+  {
+   "id": "osm:node/3189064943",
+   "source": "osm",
+   "name": "Green Street Market",
+   "category": "convenience",
+   "lat": 37.7969094,
+   "lng": -122.4302557,
+   "address": "1898 Green Street, San Francisco, CA 94123"
+  },
+  {
+   "id": "osm:node/3238659965",
+   "source": "osm",
+   "name": "Larkin Corner Market",
+   "category": "convenience",
+   "lat": 37.7916503,
+   "lng": -122.4190711,
+   "address": "1496 Larkin Street, San Francisco, CA 94109"
+  },
+  {
+   "id": "osm:node/3243807462",
+   "source": "osm",
+   "name": "Van Ness Liquor Wine & Spirits",
+   "category": "convenience",
+   "lat": 37.7927384,
+   "lng": -122.4225661,
+   "address": "1840 Van Ness Avenue, San Francisco, CA 94109"
   },
   {
    "id": "osm:node/3284223894",
    "source": "osm",
    "name": "Gazebo Smoke Shop",
    "category": "tobacco",
-   "lat": 37.785721,
+   "lat": 37.7857207,
    "lng": -122.412838,
-   "address": "499 O'Farrell Street, San Francisco, CA",
+   "address": "499 O'Farrell Street, San Francisco, CA 94102",
    "openingHours": "Mo-Su 08:30-23:30"
   },
   {
@@ -573,36 +2043,129 @@
    "source": "osm",
    "name": "New Star-Ell",
    "category": "alcohol",
-   "lat": 37.774173,
-   "lng": -122.437841,
-   "address": "501 Divisadero Street, San Francisco, CA",
+   "lat": 37.7741729,
+   "lng": -122.4378406,
+   "address": "501 Divisadero Street, San Francisco, CA 94117",
    "openingHours": "Su-Th 08:00-23:00, Fr,Sa 08:00-01:00"
+  },
+  {
+   "id": "osm:node/3303358570",
+   "source": "osm",
+   "name": "7-Eleven",
+   "category": "convenience",
+   "lat": 37.808049,
+   "lng": -122.413948,
+   "address": "2650 Mason Street, San Francisco, CA 94133"
+  },
+  {
+   "id": "osm:node/3393356655",
+   "source": "osm",
+   "name": "Liquor and Deli Mini Mart",
+   "category": "alcohol",
+   "lat": 37.7899269,
+   "lng": -122.4072115,
+   "address": null
   },
   {
    "id": "osm:node/3393360121",
    "source": "osm",
    "name": "Vapor Smoke Shop",
    "category": "tobacco",
-   "lat": 37.79005,
-   "lng": -122.407229,
-   "address": "435 Stockton Street, San Francisco, CA"
+   "lat": 37.7900498,
+   "lng": -122.4072286,
+   "address": "435 Stockton Street, San Francisco, CA 94108"
+  },
+  {
+   "id": "osm:node/3393447848",
+   "source": "osm",
+   "name": "Union Square Wine & Spirts",
+   "category": "alcohol",
+   "lat": 37.7892862,
+   "lng": -122.409065,
+   "address": "522 Sutter Street, San Francisco, CA",
+   "openingHours": "Mo,Tu 08:30-19:00; We 08:30-20:00; Th-Sa 08:30-21:00; Su 08:30-20:00"
   },
   {
    "id": "osm:node/3487832245",
    "source": "osm",
    "name": "California Tabacco Center",
    "category": "tobacco",
-   "lat": 37.790708,
-   "lng": -122.420873,
-   "address": "1501 Polk Street, San Francisco, CA"
+   "lat": 37.7907084,
+   "lng": -122.4208726,
+   "address": "1501 Polk Street, San Francisco, CA 94109"
+  },
+  {
+   "id": "osm:node/3489924891",
+   "source": "osm",
+   "name": "Save More Liquor and Grocery",
+   "category": "convenience",
+   "lat": 37.7779289,
+   "lng": -122.4382388,
+   "address": "1598 McAllister Street, San Francisco, CA 94117"
+  },
+  {
+   "id": "osm:node/3540104120",
+   "source": "osm",
+   "name": "West Portal Daily",
+   "category": "convenience",
+   "lat": 37.7404899,
+   "lng": -122.4664515,
+   "address": "36 West Portal Avenue, San Francisco, CA 94127"
+  },
+  {
+   "id": "osm:node/3545344096",
+   "source": "osm",
+   "name": "Miraloma Liquors",
+   "category": "convenience",
+   "lat": 37.7444725,
+   "lng": -122.4529427,
+   "address": "691 Portola Drive, San Francisco, CA 94127"
+  },
+  {
+   "id": "osm:node/3559573562",
+   "source": "osm",
+   "name": "Eezy Freezy",
+   "category": "convenience",
+   "lat": 37.7404952,
+   "lng": -122.4659263,
+   "address": "25 West Portal Avenue, San Francisco, CA 94127",
+   "openingHours": "Mo-Su 08:00-23:00"
+  },
+  {
+   "id": "osm:node/358893271",
+   "source": "osm",
+   "name": "Shell",
+   "category": "fuel",
+   "lat": 37.7402765,
+   "lng": -122.423699,
+   "address": "3550 Mission Street, San Francisco, CA",
+   "openingHours": "24/7"
+  },
+  {
+   "id": "osm:node/360462977",
+   "source": "osm",
+   "name": "Angel's Market",
+   "category": "convenience",
+   "lat": 37.7482276,
+   "lng": -122.4336489,
+   "address": "1649 Castro Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/360463705",
+   "source": "osm",
+   "name": "Modern Market",
+   "category": "convenience",
+   "lat": 37.7484143,
+   "lng": -122.4269955,
+   "address": "1401 Church Street, San Francisco, CA"
   },
   {
    "id": "osm:node/3605423540",
    "source": "osm",
    "name": "Smoke Shop",
    "category": "tobacco",
-   "lat": 37.788089,
-   "lng": -122.420068,
+   "lat": 37.7880894,
+   "lng": -122.4200676,
    "address": "1216 Polk Street, San Francisco, CA"
   },
   {
@@ -610,18 +2173,36 @@
    "source": "osm",
    "name": "Rainbow Market & Deli",
    "category": "convenience",
-   "lat": 37.784161,
-   "lng": -122.417575,
-   "address": "687 Ellis Street, San Francisco, CA"
+   "lat": 37.7841613,
+   "lng": -122.4175749,
+   "address": "687 Ellis Street, San Francisco, CA 94109"
+  },
+  {
+   "id": "osm:node/3657264565",
+   "source": "osm",
+   "name": "Judah Ninth Avenue Liquors",
+   "category": "alcohol",
+   "lat": 37.7620559,
+   "lng": -122.466045,
+   "address": "1400 9th Avenue, San Francisco, CA 94122"
   },
   {
    "id": "osm:node/3658311027",
    "source": "osm",
    "name": "Eddy's Market",
    "category": "convenience",
-   "lat": 37.763827,
-   "lng": -122.468301,
-   "address": "951 Irving Street, San Francisco, CA"
+   "lat": 37.7638269,
+   "lng": -122.4683007,
+   "address": "951 Irving Street, San Francisco, CA 94122"
+  },
+  {
+   "id": "osm:node/3663863507",
+   "source": "osm",
+   "name": "Coit Liquors",
+   "category": "alcohol",
+   "lat": 37.7999812,
+   "lng": -122.4109134,
+   "address": "1657 Powell Street, San Francisco, CA"
   },
   {
    "id": "osm:node/3663976017",
@@ -629,18 +2210,94 @@
    "name": "Guerrero Market",
    "category": "convenience",
    "lat": 37.755278,
-   "lng": -122.423044,
+   "lng": -122.4230438,
    "address": "3398 22nd Street, San Francisco, CA",
    "openingHours": "Mo-Su, PH 10:00-22:00"
+  },
+  {
+   "id": "osm:node/3667881625",
+   "source": "osm",
+   "name": "Five Markets",
+   "category": "convenience",
+   "lat": 37.7621197,
+   "lng": -122.4649701,
+   "address": "1400 8th Avenue, San Francisco, CA 94122",
+   "openingHours": "Mo-Su open"
+  },
+  {
+   "id": "osm:node/3686450976",
+   "source": "osm",
+   "name": "Sakura",
+   "category": "convenience",
+   "lat": 37.7641267,
+   "lng": -122.4681063,
+   "address": "936 Irving Street, San Francisco, CA 94122",
+   "openingHours": "Mo,We-Th,Sa,Fr 11:00-18:00; Tu off; Su 11:00-15:00"
+  },
+  {
+   "id": "osm:node/3790822864",
+   "source": "osm",
+   "name": "Parkview Market",
+   "category": "convenience",
+   "lat": 37.7662623,
+   "lng": -122.453074,
+   "address": "501 Frederick Street, San Francisco, CA 94117",
+   "openingHours": "Mo-Sa 09:00-22:00; Su 09:00-21:00"
+  },
+  {
+   "id": "osm:node/3790823457",
+   "source": "osm",
+   "name": "Sunny Country Foods",
+   "category": "convenience",
+   "lat": 37.7643959,
+   "lng": -122.4526937,
+   "address": "1101 Stanyan Street, San Francisco, CA 94117"
+  },
+  {
+   "id": "osm:node/3801395649",
+   "source": "osm",
+   "name": "Sunshine Wine & Liquor",
+   "category": "alcohol",
+   "lat": 37.7695976,
+   "lng": -122.4511723,
+   "address": "1754 Haight Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/384359194",
+   "source": "osm",
+   "name": "Star Market",
+   "category": "convenience",
+   "lat": 37.7864444,
+   "lng": -122.4146585,
+   "address": "689 Geary Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/387227570",
+   "source": "osm",
+   "name": "North Point Market",
+   "category": "convenience",
+   "lat": 37.8052324,
+   "lng": -122.4235144,
+   "address": "3098 Polk Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/3883822524",
+   "source": "osm",
+   "name": "International Produce Market",
+   "category": "convenience",
+   "lat": 37.7616133,
+   "lng": -122.4197085,
+   "address": "2200 Mission Street, San Francisco, CA",
+   "openingHours": "Mo-Sa 07:00-21:00; Su 08:00-21:00"
   },
   {
    "id": "osm:node/3899202702",
    "source": "osm",
    "name": "UC Market",
    "category": "convenience",
-   "lat": 37.765151,
-   "lng": -122.460108,
-   "address": "1251 3rd Avenue, San Francisco, CA",
+   "lat": 37.7651507,
+   "lng": -122.4601078,
+   "address": "1251 3rd Avenue, San Francisco, CA 94122",
    "openingHours": "Mo-Fr 09:00-23:00; Sa-Su 09:00-24:00"
   },
   {
@@ -648,44 +2305,99 @@
    "source": "osm",
    "name": "SF Liquor & Food Mart",
    "category": "alcohol",
-   "lat": 37.77653,
-   "lng": -122.439962,
-   "address": "667 Broderick Street, San Francisco, CA"
+   "lat": 37.7765295,
+   "lng": -122.4399619,
+   "address": "667 Broderick Street, San Francisco, CA 94117"
+  },
+  {
+   "id": "osm:node/3931507109",
+   "source": "osm",
+   "name": "Anchorage Liquor",
+   "category": "alcohol",
+   "lat": 37.807035,
+   "lng": -122.418692,
+   "address": null,
+   "openingHours": "Mo-Su 10:00-23:00"
   },
   {
    "id": "osm:node/393737824",
    "source": "osm",
    "name": "Shell",
    "category": "fuel",
-   "lat": 37.781543,
+   "lat": 37.7815425,
    "lng": -122.451844,
    "address": null
+  },
+  {
+   "id": "osm:node/3965100744",
+   "source": "osm",
+   "name": "PlumpJack Wine and Spirits",
+   "category": "alcohol",
+   "lat": 37.7513101,
+   "lng": -122.432262,
+   "address": "4011 24th Street, San Francisco, CA 94114"
   },
   {
    "id": "osm:node/3969590468",
    "source": "osm",
    "name": "Powell Grocery",
    "category": "convenience",
-   "lat": 37.796563,
-   "lng": -122.410232,
+   "lat": 37.7965633,
+   "lng": -122.4102322,
    "address": "1301 Powell Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/3969606066",
+   "source": "osm",
+   "name": "Hyde & Pacific Liquors",
+   "category": "convenience",
+   "lat": 37.795563,
+   "lng": -122.4182,
+   "address": null
+  },
+  {
+   "id": "osm:node/3985400821",
+   "source": "osm",
+   "name": "Wayne's Liquors",
+   "category": "alcohol",
+   "lat": 37.7964023,
+   "lng": -122.4053469,
+   "address": "911 Kearny Street, San Francisco, CA 94133"
   },
   {
    "id": "osm:node/3986887651",
    "source": "osm",
    "name": "Ali Baba Smoke Shop",
    "category": "tobacco",
-   "lat": 37.797469,
-   "lng": -122.406333,
+   "lat": 37.7974692,
+   "lng": -122.4063329,
    "address": null
+  },
+  {
+   "id": "osm:node/3996578777",
+   "source": "osm",
+   "name": "Glass & Bottle Liquors",
+   "category": "alcohol",
+   "lat": 37.7383128,
+   "lng": -122.500906,
+   "address": "3150 Vicente Street, San Francisco, CA 94116"
+  },
+  {
+   "id": "osm:node/4002028591",
+   "source": "osm",
+   "name": "Golden Bear Trading Company",
+   "category": "convenience",
+   "lat": 37.7621737,
+   "lng": -122.4631356,
+   "address": "1401 6th Avenue, San Francisco, CA"
   },
   {
    "id": "osm:node/4017234502",
    "source": "osm",
    "name": "A1 Smoke Shop",
    "category": "tobacco",
-   "lat": 37.763624,
-   "lng": -122.478814,
+   "lat": 37.7636242,
+   "lng": -122.4788137,
    "address": null
   },
   {
@@ -693,36 +2405,103 @@
    "source": "osm",
    "name": "S&B Supermarket",
    "category": "convenience",
-   "lat": 37.763246,
-   "lng": -122.48164,
-   "address": "2203 Irving Street, San Francisco, CA",
+   "lat": 37.7632461,
+   "lng": -122.4816397,
+   "address": "2203 Irving Street, San Francisco, CA 94122",
    "openingHours": "08:30-18:30"
+  },
+  {
+   "id": "osm:node/4018792695",
+   "source": "osm",
+   "name": "Heartland Healthy Food",
+   "category": "convenience",
+   "lat": 37.7632213,
+   "lng": -122.4822013,
+   "address": "2245 Irving Street, San Francisco, CA 94122",
+   "openingHours": "Tu-Su 11:00-16:00"
   },
   {
    "id": "osm:node/4018792891",
    "source": "osm",
    "name": "Easy Money",
    "category": "alcohol",
-   "lat": 37.763446,
+   "lat": 37.7634456,
    "lng": -122.482857,
-   "address": "2312 Irving Street, San Francisco, CA"
+   "address": "2312 Irving Street, San Francisco, CA 94122"
+  },
+  {
+   "id": "osm:node/4022663818",
+   "source": "osm",
+   "name": "Polk and Clay Liquor",
+   "category": "alcohol",
+   "lat": 37.7925329,
+   "lng": -122.4209458,
+   "address": null
   },
   {
    "id": "osm:node/4024227022",
    "source": "osm",
    "name": "Sam & Son Market",
    "category": "convenience",
-   "lat": 37.796896,
+   "lat": 37.7968956,
    "lng": -122.410289,
    "address": "1321 A Powell Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4030525941",
+   "source": "osm",
+   "name": "Santa Clara Natural Organic Market",
+   "category": "convenience",
+   "lat": 37.7716152,
+   "lng": -122.4352763,
+   "address": "798 Haight Street, San Francisco, CA",
+   "openingHours": "Su-Th 08:00-22:00; Fr,Sa 08:00-23:00"
+  },
+  {
+   "id": "osm:node/4033949293",
+   "source": "osm",
+   "name": "New York Tobacco",
+   "category": "convenience",
+   "lat": 37.7786289,
+   "lng": -122.4157915,
+   "address": null,
+   "openingHours": "Mo-Su 09:00-21:00"
+  },
+  {
+   "id": "osm:node/4042907835",
+   "source": "osm",
+   "name": "33rd Ave Liquor",
+   "category": "alcohol",
+   "lat": 37.7798825,
+   "lng": -122.4937427,
+   "address": "6928 Geary Boulevard, San Francisco, CA 94121",
+   "openingHours": "11:00-22:00"
   },
   {
    "id": "osm:node/4047373296",
    "source": "osm",
    "name": "The Town Smoke Shop",
    "category": "tobacco",
-   "lat": 37.762253,
-   "lng": -122.419252,
+   "lat": 37.7622526,
+   "lng": -122.4192518,
+   "address": null
+  },
+  {
+   "id": "osm:node/4047373297",
+   "source": "osm",
+   "name": "Mi Ranchito Produce",
+   "category": "convenience",
+   "lat": 37.7623886,
+   "lng": -122.4192416,
+   "address": "2169 Mission Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4060877701",
+   "source": "osm",
+   "name": "Quic Qic Groceries",
+   "category": "convenience",
+   "lat": 37.7626483,
+   "lng": -122.4196213,
    "address": null
   },
   {
@@ -730,17 +2509,44 @@
    "source": "osm",
    "name": "Mission Grocery",
    "category": "convenience",
-   "lat": 37.762861,
+   "lat": 37.7628614,
    "lng": -122.419641,
    "address": "2130 Mission Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4062451566",
+   "source": "osm",
+   "name": "Valmar Supermarket",
+   "category": "convenience",
+   "lat": 37.7717188,
+   "lng": -122.422727,
+   "address": "16 Valencia Street, San Francisco, CA 94103"
+  },
+  {
+   "id": "osm:node/4069432008",
+   "source": "osm",
+   "name": "Stop & Save Liquors",
+   "category": "alcohol",
+   "lat": 37.7429793,
+   "lng": -122.4744723,
+   "address": "755 Taraval Street, San Francisco, CA 94116"
+  },
+  {
+   "id": "osm:node/4077374389",
+   "source": "osm",
+   "name": "Little Paradise",
+   "category": "convenience",
+   "lat": 37.7958949,
+   "lng": -122.4084053,
+   "address": null
   },
   {
    "id": "osm:node/4086989796",
    "source": "osm",
    "name": "Smoke Signals",
    "category": "tobacco",
-   "lat": 37.797258,
-   "lng": -122.422179,
+   "lat": 37.7972583,
+   "lng": -122.4221786,
    "address": "2223 Polk Street, San Francisco, CA"
   },
   {
@@ -748,8 +2554,8 @@
    "source": "osm",
    "name": "76 Gas",
    "category": "fuel",
-   "lat": 37.779286,
-   "lng": -122.498456,
+   "lat": 37.7792862,
+   "lng": -122.4984557,
    "address": null
   },
   {
@@ -757,8 +2563,35 @@
    "source": "osm",
    "name": "City Smoke",
    "category": "tobacco",
-   "lat": 37.761934,
-   "lng": -122.419576,
+   "lat": 37.7619341,
+   "lng": -122.4195757,
+   "address": null
+  },
+  {
+   "id": "osm:node/4100737134",
+   "source": "osm",
+   "name": "Charming Sun Market Inc",
+   "category": "convenience",
+   "lat": 37.794968,
+   "lng": -122.405911,
+   "address": "49 Walter U. Lum Place, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4100737139",
+   "source": "osm",
+   "name": "Jackson Produce",
+   "category": "convenience",
+   "lat": 37.7945907,
+   "lng": -122.4058471,
+   "address": null
+  },
+  {
+   "id": "osm:node/4103856293",
+   "source": "osm",
+   "name": "Kennedy's Market",
+   "category": "convenience",
+   "lat": 37.7363615,
+   "lng": -122.3904047,
    "address": null
   },
   {
@@ -766,8 +2599,8 @@
    "source": "osm",
    "name": "Bayview Liquors",
    "category": "alcohol",
-   "lat": 37.735551,
-   "lng": -122.390651,
+   "lat": 37.7355505,
+   "lng": -122.3906511,
    "address": null
   },
   {
@@ -775,36 +2608,45 @@
    "source": "osm",
    "name": "D & G Group",
    "category": "convenience",
-   "lat": 37.797621,
-   "lng": -122.407091,
-   "address": "615 Broadway, San Francisco, CA"
+   "lat": 37.7976215,
+   "lng": -122.4070914,
+   "address": null
   },
   {
    "id": "osm:node/4117790318",
    "source": "osm",
    "name": "Smoker Friendly",
    "category": "tobacco",
-   "lat": 37.764852,
-   "lng": -122.419518,
-   "address": "2017 Mission Street, San Francisco, CA"
+   "lat": 37.7648524,
+   "lng": -122.4195176,
+   "address": null
   },
   {
    "id": "osm:node/4134420491",
    "source": "osm",
    "name": "Smoke Shop #2",
    "category": "tobacco",
-   "lat": 37.764085,
-   "lng": -122.419426,
-   "address": "2059;2061;2063;2065 Mission Street, San Francisco, CA"
+   "lat": 37.7640851,
+   "lng": -122.4194261,
+   "address": null
   },
   {
    "id": "osm:node/4163679776",
    "source": "osm",
    "name": "Smoke King",
    "category": "tobacco",
-   "lat": 37.7866,
-   "lng": -122.420038,
+   "lat": 37.7865995,
+   "lng": -122.4200379,
    "address": "1047 Polk Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/416670014",
+   "source": "osm",
+   "name": "United Liquor & Deli",
+   "category": "alcohol",
+   "lat": 37.7998457,
+   "lng": -122.4429997,
+   "address": "2401 Chestnut Street, San Francisco, CA"
   },
   {
    "id": "osm:node/416781959",
@@ -820,9 +2662,54 @@
    "source": "osm",
    "name": "Marina Deli & Liquor",
    "category": "convenience",
-   "lat": 37.800111,
-   "lng": -122.441044,
+   "lat": 37.8001107,
+   "lng": -122.4410436,
    "address": "2299 Chestnut Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4203446059",
+   "source": "osm",
+   "name": "Food Mart",
+   "category": "convenience",
+   "lat": 37.7231604,
+   "lng": -122.4534241,
+   "address": "1015 Ocean Avenue, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4203446082",
+   "source": "osm",
+   "name": "Fastbreak",
+   "category": "convenience",
+   "lat": 37.7228532,
+   "lng": -122.45296,
+   "address": null
+  },
+  {
+   "id": "osm:node/4214319695",
+   "source": "osm",
+   "name": "Brother's Mini Market",
+   "category": "convenience",
+   "lat": 37.7528289,
+   "lng": -122.5052671,
+   "address": "3845 Noriega Street, San Francisco, CA 94122"
+  },
+  {
+   "id": "osm:node/4214320092",
+   "source": "osm",
+   "name": "J. M. Discount Liquors",
+   "category": "alcohol",
+   "lat": 37.752866,
+   "lng": -122.5044543,
+   "address": "3801 Noriega Street, San Francisco, CA 94122"
+  },
+  {
+   "id": "osm:node/4241975784",
+   "source": "osm",
+   "name": "Georges' Market",
+   "category": "convenience",
+   "lat": 37.7607798,
+   "lng": -122.419462,
+   "address": null
   },
   {
    "id": "osm:node/4242960099",
@@ -834,41 +2721,228 @@
    "address": null
   },
   {
+   "id": "osm:node/4242961501",
+   "source": "osm",
+   "name": "AMS Market",
+   "category": "convenience",
+   "lat": 37.73948,
+   "lng": -122.407244,
+   "address": "500 Bayshore Boulevard, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/426234118",
+   "source": "osm",
+   "name": "Chevron",
+   "category": "fuel",
+   "lat": 37.7809712,
+   "lng": -122.458522,
+   "address": null,
+   "openingHours": "24/7"
+  },
+  {
+   "id": "osm:node/4298873479",
+   "source": "osm",
+   "name": "Napoli Market",
+   "category": "convenience",
+   "lat": 37.8021042,
+   "lng": -122.4093854,
+   "address": null
+  },
+  {
+   "id": "osm:node/4322166640",
+   "source": "osm",
+   "name": "Casa Latina Market",
+   "category": "convenience",
+   "lat": 37.765158,
+   "lng": -122.4201651,
+   "address": null
+  },
+  {
+   "id": "osm:node/4331556518",
+   "source": "osm",
+   "name": "Holloway Market",
+   "category": "convenience",
+   "lat": 37.7219732,
+   "lng": -122.454983,
+   "address": "150 Holloway Avenue, San Francisco, CA 94112"
+  },
+  {
+   "id": "osm:node/4348866889",
+   "source": "osm",
+   "name": "Central Haight Market",
+   "category": "convenience",
+   "lat": 37.7702985,
+   "lng": -122.4437952,
+   "address": "1301 Haight Street, San Francisco, CA"
+  },
+  {
    "id": "osm:node/4349254493",
    "source": "osm",
    "name": "Richmond Market",
    "category": "convenience",
-   "lat": 37.775654,
-   "lng": -122.501457,
+   "lat": 37.7756542,
+   "lng": -122.5014571,
    "address": "3950 Balboa Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4349256218",
+   "source": "osm",
+   "name": "Better Food Market",
+   "category": "convenience",
+   "lat": 37.7758026,
+   "lng": -122.4928848,
+   "address": "3149 Balboa Street, San Francisco, CA 94121",
+   "openingHours": "Mo-Th 09:00-22:00; Fr 09:00-23:00; Sa 10:00-23:00; Su 10:00-22:00"
+  },
+  {
+   "id": "osm:node/4349265292",
+   "source": "osm",
+   "name": "Balboa Liquor and Deli",
+   "category": "alcohol",
+   "lat": 37.7758695,
+   "lng": -122.496728,
+   "address": "3524 Balboa Street, San Francisco, CA 94121",
+   "openingHours": "10:00-20:00"
+  },
+  {
+   "id": "osm:node/4370393191",
+   "source": "osm",
+   "name": "Tony Baloney's Market",
+   "category": "convenience",
+   "lat": 37.7781839,
+   "lng": -122.409412,
+   "address": "1098 Howard Street, San Francisco, CA 94103"
   },
   {
    "id": "osm:node/4400574570",
    "source": "osm",
    "name": "Sunset Strip Liquors",
    "category": "alcohol",
-   "lat": 37.760991,
-   "lng": -122.490006,
+   "lat": 37.7609907,
+   "lng": -122.4900058,
    "address": "2601 Judah Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/442258118",
+   "source": "osm",
+   "name": "Healthy Spirits",
+   "category": "alcohol",
+   "lat": 37.7680395,
+   "lng": -122.4223506,
+   "address": "300 Valencia Street, San Francisco, CA 94103",
+   "openingHours": "Mo-Su 12:00-20:00"
+  },
+  {
+   "id": "osm:node/4427822496",
+   "source": "osm",
+   "name": "All States Best Foods",
+   "category": "convenience",
+   "lat": 37.7598573,
+   "lng": -122.397501,
+   "address": "1607 20th Street, San Francisco, CA 94107",
+   "openingHours": "Mo-Sa 08:00-22:00; Su 08:00-21:00"
+  },
+  {
+   "id": "osm:node/4450963689",
+   "source": "osm",
+   "name": "Upper Terrace Market",
+   "category": "alcohol",
+   "lat": 37.7617743,
+   "lng": -122.445254,
+   "address": "4499 17th Street, San Francisco, CA 94114"
   },
   {
    "id": "osm:node/448036304",
    "source": "osm",
    "name": "Healthy Spirits",
    "category": "alcohol",
-   "lat": 37.782832,
-   "lng": -122.470722,
-   "address": "1042 Clement Street, San Francisco, CA",
+   "lat": 37.7828317,
+   "lng": -122.4707224,
+   "address": "1042 Clement Street, San Francisco, CA 94118",
    "openingHours": "Mo-Su 12:00-20:00"
+  },
+  {
+   "id": "osm:node/4536361678",
+   "source": "osm",
+   "name": "Drumm Liquors",
+   "category": "alcohol",
+   "lat": 37.7939081,
+   "lng": -122.3966519,
+   "address": "15 Drumm Street, San Francisco, CA",
+   "openingHours": "Mo-Su 09:00-24:00"
+  },
+  {
+   "id": "osm:node/4548821685",
+   "source": "osm",
+   "name": "76",
+   "category": "fuel",
+   "lat": 37.7541976,
+   "lng": -122.4821492,
+   "address": null
+  },
+  {
+   "id": "osm:node/4556360352",
+   "source": "osm",
+   "name": "Pearl Market",
+   "category": "convenience",
+   "lat": 37.780703,
+   "lng": -122.4391164,
+   "address": "1201 Divisadero Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4571196183",
+   "source": "osm",
+   "name": "Europa Plus",
+   "category": "convenience",
+   "lat": 37.7806319,
+   "lng": -122.4771037,
+   "address": "5350 Geary Boulevard, San Francisco, CA 94121",
+   "openingHours": "09:00-20:00"
   },
   {
    "id": "osm:node/4578158707",
    "source": "osm",
    "name": "Chevron",
    "category": "fuel",
-   "lat": 37.788881,
-   "lng": -122.435829,
+   "lat": 37.7888814,
+   "lng": -122.4358288,
    "address": "2500 California Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4578182600",
+   "source": "osm",
+   "name": "Exxon",
+   "category": "fuel",
+   "lat": 37.7858681,
+   "lng": -122.458843,
+   "address": null
+  },
+  {
+   "id": "osm:node/4578423704",
+   "source": "osm",
+   "name": "Fast Fill Market",
+   "category": "convenience",
+   "lat": 37.7993684,
+   "lng": -122.4423906,
+   "address": null
+  },
+  {
+   "id": "osm:node/4593719026",
+   "source": "osm",
+   "name": "Charlie's Market",
+   "category": "convenience",
+   "lat": 37.7608786,
+   "lng": -122.4985935,
+   "address": "3400 Judah Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4612096186",
+   "source": "osm",
+   "name": "Sonoma Market",
+   "category": "alcohol",
+   "lat": 37.7814207,
+   "lng": -122.4090223,
+   "address": null
   },
   {
    "id": "osm:node/4613711105",
@@ -876,43 +2950,307 @@
    "name": "Danah Enterprise Smoke Shop",
    "category": "tobacco",
    "lat": 37.763719,
-   "lng": -122.419384,
-   "address": "3280 17th Street, San Francisco, CA"
+   "lng": -122.4193842,
+   "address": null
+  },
+  {
+   "id": "osm:node/4613888429",
+   "source": "osm",
+   "name": "Amro Market",
+   "category": "convenience",
+   "lat": 37.8023727,
+   "lng": -122.4250252,
+   "address": null
+  },
+  {
+   "id": "osm:node/4613888436",
+   "source": "osm",
+   "name": "Mr. Liquor",
+   "category": "convenience",
+   "lat": 37.8053656,
+   "lng": -122.4221293,
+   "address": "901 North Point Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4614039300",
+   "source": "osm",
+   "name": "SunMoon Market",
+   "category": "convenience",
+   "lat": 37.7978842,
+   "lng": -122.4076485,
+   "address": null
+  },
+  {
+   "id": "osm:node/4614040396",
+   "source": "osm",
+   "name": "Broadway Cigar & Liquors",
+   "category": "alcohol",
+   "lat": 37.7980374,
+   "lng": -122.4064101,
+   "address": null
   },
   {
    "id": "osm:node/4614040549",
    "source": "osm",
    "name": "Green Street Market",
    "category": "alcohol",
-   "lat": 37.799834,
-   "lng": -122.407516,
+   "lat": 37.7998338,
+   "lng": -122.4075157,
    "address": null
+  },
+  {
+   "id": "osm:node/4614096539",
+   "source": "osm",
+   "name": "Nick's Liquor",
+   "category": "alcohol",
+   "lat": 37.7984595,
+   "lng": -122.4072789,
+   "address": null
+  },
+  {
+   "id": "osm:node/4616011734",
+   "source": "osm",
+   "name": "Summing Ho Trading Co.",
+   "category": "convenience",
+   "lat": 37.7971173,
+   "lng": -122.4069884,
+   "address": null
+  },
+  {
+   "id": "osm:node/4624048568",
+   "source": "osm",
+   "name": "Super Sam",
+   "category": "convenience",
+   "lat": 37.7795814,
+   "lng": -122.4233634,
+   "address": "691 McAllister Street, San Francisco, CA 94102",
+   "openingHours": "Su 08:00-22:00; Mo-Th 07:30-23:00; Sa 08:00-00:00"
+  },
+  {
+   "id": "osm:node/4625090829",
+   "source": "osm",
+   "name": "Hyde & Turk Market",
+   "category": "convenience",
+   "lat": 37.7824628,
+   "lng": -122.4158417,
+   "address": null
+  },
+  {
+   "id": "osm:node/4625105134",
+   "source": "osm",
+   "name": "SF OrganiCA",
+   "category": "convenience",
+   "lat": 37.7824966,
+   "lng": -122.4172183,
+   "address": "500 Larkin Street, San Francisco, CA"
   },
   {
    "id": "osm:node/4625129274",
    "source": "osm",
    "name": "Financial District Wine and Spirits",
    "category": "alcohol",
-   "lat": 37.790897,
-   "lng": -122.403946,
+   "lat": 37.7908972,
+   "lng": -122.4039457,
    "address": null
+  },
+  {
+   "id": "osm:node/4625139244",
+   "source": "osm",
+   "name": "Hyde St Gift and Snack Shop",
+   "category": "convenience",
+   "lat": 37.7819539,
+   "lng": -122.4154431,
+   "address": "112 Hyde Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4625139247",
+   "source": "osm",
+   "name": "Cadillac Market",
+   "category": "convenience",
+   "lat": 37.7834425,
+   "lng": -122.4157583,
+   "address": null
+  },
+  {
+   "id": "osm:node/4625185531",
+   "source": "osm",
+   "name": "Fox Market",
+   "category": "convenience",
+   "lat": 37.783207,
+   "lng": -122.4173545,
+   "address": null
+  },
+  {
+   "id": "osm:node/4625200056",
+   "source": "osm",
+   "name": "New Princess Market",
+   "category": "convenience",
+   "lat": 37.7836299,
+   "lng": -122.4160786,
+   "address": null,
+   "openingHours": "Mo-Su 06:00-02:00"
+  },
+  {
+   "id": "osm:node/4628177738",
+   "source": "osm",
+   "name": "Key Food Market",
+   "category": "convenience",
+   "lat": 37.7741397,
+   "lng": -122.4309984,
+   "address": "501 Fillmore Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4628441088",
+   "source": "osm",
+   "name": "Geary & Hyde Market",
+   "category": "convenience",
+   "lat": 37.7864467,
+   "lng": -122.416346,
+   "address": "798 Geary Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4628442789",
+   "source": "osm",
+   "name": "Hyde & O'Farrell Market",
+   "category": "convenience",
+   "lat": 37.7852604,
+   "lng": -122.4164164,
+   "address": null
+  },
+  {
+   "id": "osm:node/4628442791",
+   "source": "osm",
+   "name": "Serv-Well",
+   "category": "alcohol",
+   "lat": 37.7843602,
+   "lng": -122.4159152,
+   "address": null
+  },
+  {
+   "id": "osm:node/4628546592",
+   "source": "osm",
+   "name": "Woerners",
+   "category": "alcohol",
+   "lat": 37.7859814,
+   "lng": -122.4182248,
+   "address": null
+  },
+  {
+   "id": "osm:node/4628615917",
+   "source": "osm",
+   "name": "Green Apple Market",
+   "category": "convenience",
+   "lat": 37.7867415,
+   "lng": -122.419776,
+   "address": "1042 Polk Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4628704335",
+   "source": "osm",
+   "name": "Super Mira",
+   "category": "convenience",
+   "lat": 37.7866375,
+   "lng": -122.4298727,
+   "address": "1790 Sutter Street, San Francisco, CA"
   },
   {
    "id": "osm:node/4631708920",
    "source": "osm",
    "name": "Young-Ellis Food Center",
    "category": "convenience",
-   "lat": 37.785002,
+   "lat": 37.7850021,
    "lng": -122.412688,
    "address": "396 Ellis Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4631727981",
+   "source": "osm",
+   "name": "Chinatown Bargain Depot",
+   "category": "convenience",
+   "lat": 37.7916382,
+   "lng": -122.4056942,
+   "address": null
   },
   {
    "id": "osm:node/4631753994",
    "source": "osm",
    "name": "Nob Hill Liquors",
    "category": "alcohol",
-   "lat": 37.790183,
+   "lat": 37.7901831,
    "lng": -122.417092,
+   "address": null
+  },
+  {
+   "id": "osm:node/4631831950",
+   "source": "osm",
+   "name": "Franklin Market",
+   "category": "convenience",
+   "lat": 37.8006863,
+   "lng": -122.4259805,
+   "address": null
+  },
+  {
+   "id": "osm:node/4631865244",
+   "source": "osm",
+   "name": "Liquor Minimart",
+   "category": "alcohol",
+   "lat": 37.7851101,
+   "lng": -122.4100412,
+   "address": "251 Ellis Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4632085289",
+   "source": "osm",
+   "name": "Bay Food Mini Market",
+   "category": "convenience",
+   "lat": 37.7895104,
+   "lng": -122.4014511,
+   "address": "578 Market Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4637571918",
+   "source": "osm",
+   "name": "Bel Clift Market",
+   "category": "alcohol",
+   "lat": 37.7870281,
+   "lng": -122.4118455,
+   "address": "516 Geary Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4637571920",
+   "source": "osm",
+   "name": "Geary Wine & Spirits",
+   "category": "alcohol",
+   "lat": 37.786652,
+   "lng": -122.4130396,
+   "address": "599 Geary Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4637773272",
+   "source": "osm",
+   "name": "Daldas Market",
+   "category": "convenience",
+   "lat": 37.784303,
+   "lng": -122.4107195,
+   "address": null
+  },
+  {
+   "id": "osm:node/4637773276",
+   "source": "osm",
+   "name": "Napa Wines",
+   "category": "alcohol",
+   "lat": 37.7862798,
+   "lng": -122.4115605,
+   "address": null,
+   "openingHours": "Mo-Sa 10:00-18:00"
+  },
+  {
+   "id": "osm:node/4637773279",
+   "source": "osm",
+   "name": "Town and County Market",
+   "category": "alcohol",
+   "lat": 37.7879591,
+   "lng": -122.411887,
    "address": null
   },
   {
@@ -920,119 +3258,558 @@
    "source": "osm",
    "name": "US Smoke Shop",
    "category": "tobacco",
-   "lat": 37.784729,
-   "lng": -122.413116,
+   "lat": 37.7847287,
+   "lng": -122.4131164,
    "address": "415 Ellis Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4755628605",
+   "source": "osm",
+   "name": "Park Presidio Liquors",
+   "category": "convenience",
+   "lat": 37.7851234,
+   "lng": -122.4647446,
+   "address": null,
+   "openingHours": "Mo-Su 08:00-23:00"
+  },
+  {
+   "id": "osm:node/4840631551",
+   "source": "osm",
+   "name": "Oak Gourmet",
+   "category": "convenience",
+   "lat": 37.7742787,
+   "lng": -122.4273437,
+   "address": "497 Oak Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/4840631555",
+   "source": "osm",
+   "name": "Stewart's Grocery",
+   "category": "convenience",
+   "lat": 37.7851816,
+   "lng": -122.441416,
+   "address": "2498 Sutter Street, San Francisco, CA",
+   "openingHours": "Mo-Th 08:30-19:00; Fr,Sa 09:00-21:00; Su 09:00-19:00"
+  },
+  {
+   "id": "osm:node/4925215288",
+   "source": "osm",
+   "name": "Rhea's Market & Deli",
+   "category": "convenience",
+   "lat": 37.7599503,
+   "lng": -122.4215932,
+   "address": "800 Valencia Street, San Francisco, CA",
+   "openingHours": "Su-Th 10:00-21:00; Fr,Sa 10:00-22:00"
+  },
+  {
+   "id": "osm:node/4934813168",
+   "source": "osm",
+   "name": "Sam's Market",
+   "category": "convenience",
+   "lat": 37.7474973,
+   "lng": -122.4094856,
+   "address": "580 Precita Avenue, San Francisco, CA 94110"
+  },
+  {
+   "id": "osm:node/4934813428",
+   "source": "osm",
+   "name": "ABC Market",
+   "category": "convenience",
+   "lat": 37.7495179,
+   "lng": -122.4086665,
+   "address": "2801 Bryant Street, San Francisco, CA 94110"
   },
   {
    "id": "osm:node/4945079782",
    "source": "osm",
    "name": "Stop & Shop Market",
    "category": "convenience",
-   "lat": 37.748938,
-   "lng": -122.418307,
-   "address": "3000 Mission Street, San Francisco, CA"
+   "lat": 37.7489379,
+   "lng": -122.4183074,
+   "address": "3000 Mission Street, San Francisco, CA 94110"
+  },
+  {
+   "id": "osm:node/4947655358",
+   "source": "osm",
+   "name": "Bayshore Market Deli & Liquor",
+   "category": "convenience",
+   "lat": 37.7430476,
+   "lng": -122.4055358,
+   "address": "300 Bayshore Boulevard, San Francisco, CA 94124"
+  },
+  {
+   "id": "osm:node/4947838272",
+   "source": "osm",
+   "name": "Snack & Bottle Shop",
+   "category": "alcohol",
+   "lat": 37.7204367,
+   "lng": -122.4306351,
+   "address": "644 Persia Avenue, San Francisco, CA 94112",
+   "openingHours": "Mo-Sa 10:00-20:00"
+  },
+  {
+   "id": "osm:node/4947854931",
+   "source": "osm",
+   "name": "N & V Liquors & Grocery",
+   "category": "convenience",
+   "lat": 37.7530388,
+   "lng": -122.4066359,
+   "address": "2702 24th Street, San Francisco, CA 94110"
+  },
+  {
+   "id": "osm:node/4951457181",
+   "source": "osm",
+   "name": "Tony's Market",
+   "category": "convenience",
+   "lat": 37.7528111,
+   "lng": -122.4074282,
+   "address": "2751 24th Street, San Francisco, CA 94110"
+  },
+  {
+   "id": "osm:node/4951872001",
+   "source": "osm",
+   "name": "Roxie Food Center",
+   "category": "convenience",
+   "lat": 37.7267869,
+   "lng": -122.4413672,
+   "address": "1901 San Jose Avenue, San Francisco, CA 94112"
+  },
+  {
+   "id": "osm:node/4972855027",
+   "source": "osm",
+   "name": "Andi's Market",
+   "category": "convenience",
+   "lat": 37.7388099,
+   "lng": -122.414204,
+   "address": "820 Cortland Avenue, San Francisco, CA",
+   "openingHours": "Mo-Th 06:00-00:00; Fr-Sa 06:00-01:00; Su 06:00-00:00"
   },
   {
    "id": "osm:node/4972855028",
    "source": "osm",
    "name": "San Francisco Tequila Shop",
    "category": "alcohol",
-   "lat": 37.738984,
-   "lng": -122.414559,
+   "lat": 37.7389842,
+   "lng": -122.4145587,
    "address": "801 Cortland Avenue, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/497304181",
+   "source": "osm",
+   "name": "E & M Market",
+   "category": "convenience",
+   "lat": 37.7666683,
+   "lng": -122.4219156,
+   "address": "399 Valencia Street, San Francisco, CA 94103"
   },
   {
    "id": "osm:node/497304203",
    "source": "osm",
    "name": "Foodhall",
    "category": "convenience",
-   "lat": 37.765058,
-   "lng": -122.42207,
-   "address": "3100 16th Street, San Francisco, CA",
+   "lat": 37.7650583,
+   "lng": -122.4220701,
+   "address": "3100 16th Street, San Francisco, CA 94103",
    "openingHours": "Mo-Su 09:00-21:00"
+  },
+  {
+   "id": "osm:node/5061169918",
+   "source": "osm",
+   "name": "Europa Express",
+   "category": "convenience",
+   "lat": 37.7742945,
+   "lng": -122.509954,
+   "address": "750 La Playa Street, San Francisco, CA 94121",
+   "openingHours": "Mo-Su 10:00-19:00"
+  },
+  {
+   "id": "osm:node/5222768492",
+   "source": "osm",
+   "name": "Ashbury Market",
+   "category": "convenience",
+   "lat": 37.7670881,
+   "lng": -122.4465288,
+   "address": "205 Frederick Street, San Francisco, CA 94117",
+   "openingHours": "Mo-Su,PH 09:00-22:00"
+  },
+  {
+   "id": "osm:node/527505796",
+   "source": "osm",
+   "name": "Fred's Liquor",
+   "category": "convenience",
+   "lat": 37.76976,
+   "lng": -122.422503,
+   "address": "200 Valencia Street, San Francisco, CA"
   },
   {
    "id": "osm:node/529117813",
    "source": "osm",
    "name": "K&D Market",
    "category": "convenience",
-   "lat": 37.764699,
-   "lng": -122.42358,
+   "lat": 37.7646987,
+   "lng": -122.4235801,
    "address": null
+  },
+  {
+   "id": "osm:node/5311107139",
+   "source": "osm",
+   "name": "Fort Mason Market and Deli",
+   "category": "convenience",
+   "lat": 37.7998816,
+   "lng": -122.427797,
+   "address": "1701 Greenwich Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/5315466469",
+   "source": "osm",
+   "name": "Friends Liquor Groceries",
+   "category": "convenience",
+   "lat": 37.7860068,
+   "lng": -122.4331305,
+   "address": "1758 Fillmore Street, San Francisco, CA 94115"
+  },
+  {
+   "id": "osm:node/5404705172",
+   "source": "osm",
+   "name": "Crown Market Liquor",
+   "category": "alcohol",
+   "lat": 37.7865891,
+   "lng": -122.4152114,
+   "address": "712 Geary Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/5408971979",
+   "source": "osm",
+   "name": "New India Bazar",
+   "category": "convenience",
+   "lat": 37.7870122,
+   "lng": -122.4201097,
+   "address": "1107 Polk Street, San Francisco, CA",
+   "openingHours": "Mo-Su 10:00-20:00"
+  },
+  {
+   "id": "osm:node/5461090840",
+   "source": "osm",
+   "name": "U-Save Liquor & Grocery",
+   "category": "convenience",
+   "lat": 37.7350041,
+   "lng": -122.4169502,
+   "address": "399 Crescent Avenue, San Francisco, CA 94110",
+   "openingHours": "Mo-Sa 05:00-22:00"
   },
   {
    "id": "osm:node/5485382230",
    "source": "osm",
    "name": "23rd & Guerrero Liquor Store",
    "category": "alcohol",
-   "lat": 37.753682,
-   "lng": -122.422866,
+   "lat": 37.7536818,
+   "lng": -122.4228665,
    "address": "3558 23rd Street, San Francisco, CA",
    "openingHours": "Mo-Su 08:30-23:00"
+  },
+  {
+   "id": "osm:node/5538811234",
+   "source": "osm",
+   "name": "New Potrero Market",
+   "category": "convenience",
+   "lat": 37.7625243,
+   "lng": -122.3957876,
+   "address": "1301 18th Street, San Francisco, CA 94107"
+  },
+  {
+   "id": "osm:node/5538811238",
+   "source": "osm",
+   "name": "Le Marché Cezanne",
+   "category": "convenience",
+   "lat": 37.7626475,
+   "lng": -122.397181,
+   "address": "1426 18th Street, San Francisco, CA 94107",
+   "openingHours": "Mo-Su 08:00-20:00"
   },
   {
    "id": "osm:node/5613252829",
    "source": "osm",
    "name": "Walla’s Smoke Shop",
    "category": "tobacco",
-   "lat": 37.752444,
-   "lng": -122.418636,
-   "address": "2792 Mission Street, San Francisco, CA",
+   "lat": 37.7524442,
+   "lng": -122.4186361,
+   "address": "2792 Mission Street, San Francisco, CA 94110",
    "openingHours": "Su-Th 09:00-21:00; Fr,Sa 09:00-23:00"
+  },
+  {
+   "id": "osm:node/5650690021",
+   "source": "osm",
+   "name": "RJ’s market",
+   "category": "convenience",
+   "lat": 37.8033968,
+   "lng": -122.4034072,
+   "address": "1425 Sansome Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/5678163982",
+   "source": "osm",
+   "name": "Glen Park Market",
+   "category": "convenience",
+   "lat": 37.7334515,
+   "lng": -122.4342823,
+   "address": "2900 Diamond Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/571457963",
+   "source": "osm",
+   "name": "Good Life Grocery",
+   "category": "convenience",
+   "lat": 37.7600939,
+   "lng": -122.3968164,
+   "address": "1524 20th Street, San Francisco, CA 94107",
+   "openingHours": "Mo-Su 08:00-20:00"
+  },
+  {
+   "id": "osm:node/5792800295",
+   "source": "osm",
+   "name": "Teddy's Market",
+   "category": "convenience",
+   "lat": 37.7152284,
+   "lng": -122.4084473,
+   "address": null
   },
   {
    "id": "osm:node/5876905609",
    "source": "osm",
    "name": "Western Sunset Market",
    "category": "convenience",
-   "lat": 37.760302,
-   "lng": -122.505758,
+   "lat": 37.7603023,
+   "lng": -122.5057581,
    "address": "4099 Judah Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/5893320826",
+   "source": "osm",
+   "name": "Tommy's Market & Deli",
+   "category": "convenience",
+   "lat": 37.7484256,
+   "lng": -122.4783682,
+   "address": "2101 21st Avenue, San Francisco, CA"
   },
   {
    "id": "osm:node/5893378712",
    "source": "osm",
    "name": "Cheaper Cigarettes",
    "category": "tobacco",
-   "lat": 37.753849,
-   "lng": -122.482044,
-   "address": "1711 Noriega Street, San Francisco, CA"
+   "lat": 37.7538491,
+   "lng": -122.4820439,
+   "address": "1711 Noriega Street, San Francisco, CA 94122"
+  },
+  {
+   "id": "osm:node/5893590056",
+   "source": "osm",
+   "name": "Cable Car",
+   "category": "alcohol",
+   "lat": 37.7826462,
+   "lng": -122.4684215,
+   "address": "841 Clement Street, San Francisco, CA 94118"
+  },
+  {
+   "id": "osm:node/590623598",
+   "source": "osm",
+   "name": "76",
+   "category": "fuel",
+   "lat": 37.7643035,
+   "lng": -122.407073,
+   "address": "401 Potrero Avenue, San Francisco, CA 94110",
+   "openingHours": "24/7"
+  },
+  {
+   "id": "osm:node/590624549",
+   "source": "osm",
+   "name": "Shell",
+   "category": "fuel",
+   "lat": 37.7647445,
+   "lng": -122.407736,
+   "address": null
   },
   {
    "id": "osm:node/6005674234",
    "source": "osm",
    "name": "Royal Gas",
    "category": "fuel",
-   "lat": 37.756695,
+   "lat": 37.7566948,
    "lng": -122.501673,
    "address": null
+  },
+  {
+   "id": "osm:node/615143634",
+   "source": "osm",
+   "name": "7-Eleven",
+   "category": "convenience",
+   "lat": 37.7265162,
+   "lng": -122.4645819,
+   "address": "2000 Ocean Avenue, San Francisco, CA 94127-2723"
+  },
+  {
+   "id": "osm:node/615277703",
+   "source": "osm",
+   "name": "76",
+   "category": "fuel",
+   "lat": 37.7229871,
+   "lng": -122.4529257,
+   "address": null
+  },
+  {
+   "id": "osm:node/6167347390",
+   "source": "osm",
+   "name": "Serv-u-market",
+   "category": "alcohol",
+   "lat": 37.7576959,
+   "lng": -122.4098073,
+   "address": null
+  },
+  {
+   "id": "osm:node/621793543",
+   "source": "osm",
+   "name": "King Liquor",
+   "category": "alcohol",
+   "lat": 37.7875731,
+   "lng": -122.4132116,
+   "address": "693 Post Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/621818319",
+   "source": "osm",
+   "name": "Mason Liquor & Deli",
+   "category": "convenience",
+   "lat": 37.7886224,
+   "lng": -122.4100569,
+   "address": "530 Mason Street, San Francisco, CA",
+   "openingHours": "Fr 10:00-24:00; Mo-Th 10:00-22:00; Sa 15:00-24:00; Su off"
+  },
+  {
+   "id": "osm:node/621851566",
+   "source": "osm",
+   "name": "MMC Wine & Spirit",
+   "category": "convenience",
+   "lat": 37.7888877,
+   "lng": -122.4105878,
+   "address": "615 Sutter Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/6269161786",
+   "source": "osm",
+   "name": "D&M Wine and Liquor",
+   "category": "alcohol",
+   "lat": 37.7899707,
+   "lng": -122.4339517,
+   "address": "2200 Fillmore Street, San Francisco, CA",
+   "openingHours": "Mo-Th,Su 11:00-19:00; Fr-Sa 11:00-20:00"
   },
   {
    "id": "osm:node/632889237",
    "source": "osm",
    "name": "Valero",
    "category": "fuel",
-   "lat": 37.7405,
-   "lng": -122.464829,
+   "lat": 37.7405002,
+   "lng": -122.4648289,
    "address": null
+  },
+  {
+   "id": "osm:node/6373019260",
+   "source": "osm",
+   "name": "BevMo!",
+   "category": "alcohol",
+   "lat": 37.7812086,
+   "lng": -122.456063,
+   "address": "3455 Geary Boulevard, San Francisco, CA 94118"
   },
   {
    "id": "osm:node/6377341564",
    "source": "osm",
    "name": "Balboa Bi-rite Market",
    "category": "convenience",
-   "lat": 37.776133,
-   "lng": -122.485373,
+   "lat": 37.7761327,
+   "lng": -122.4853733,
    "address": "2449 Balboa Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/6397680533",
+   "source": "osm",
+   "name": "Tigers Liquors",
+   "category": "convenience",
+   "lat": 37.7821322,
+   "lng": -122.485026,
+   "address": "2400 Clement Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/6417228186",
+   "source": "osm",
+   "name": "Wok Shop",
+   "category": "convenience",
+   "lat": 37.7936988,
+   "lng": -122.4060709,
+   "address": "718 Grant Avenue, San Francisco, CA 94108",
+   "openingHours": "Mo-Su 10:00-18:00"
+  },
+  {
+   "id": "osm:node/647656834",
+   "source": "osm",
+   "name": "Haight Fillmore Whole Foods Co.",
+   "category": "convenience",
+   "lat": 37.7719921,
+   "lng": -122.4305641,
+   "address": "501 Haight Street, San Francisco, CA 94117"
+  },
+  {
+   "id": "osm:node/6486930280",
+   "source": "osm",
+   "name": "Mainland Market Co.",
+   "category": "convenience",
+   "lat": 37.7801447,
+   "lng": -122.4795405,
+   "address": "5601 Geary Boulevard, San Francisco, CA 94121"
+  },
+  {
+   "id": "osm:node/6516857460",
+   "source": "osm",
+   "name": "G & Y Bakery Cafe",
+   "category": "convenience",
+   "lat": 37.794007,
+   "lng": -122.4075782,
+   "address": null
+  },
+  {
+   "id": "osm:node/6582227557",
+   "source": "osm",
+   "name": "Russell’s",
+   "category": "convenience",
+   "lat": 37.7917231,
+   "lng": -122.3974122,
+   "address": "333 Market Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/6591801233",
+   "source": "osm",
+   "name": "Sunny Market",
+   "category": "convenience",
+   "lat": 37.7817838,
+   "lng": -122.4512893,
+   "address": "3001 Geary Boulevard, San Francisco, CA",
+   "openingHours": "Mo-Sa 08:00-24:00; Su 09:30-24:00"
+  },
+  {
+   "id": "osm:node/6645406775",
+   "source": "osm",
+   "name": "Tim’s Market",
+   "category": "convenience",
+   "lat": 37.7757295,
+   "lng": -122.4313234,
+   "address": null
   },
   {
    "id": "osm:node/6720332255",
    "source": "osm",
    "name": "19th Avenue Liquors",
    "category": "alcohol",
-   "lat": 37.754113,
-   "lng": -122.476173,
+   "lat": 37.7541128,
+   "lng": -122.4761733,
    "address": null
   },
   {
@@ -1040,17 +3817,27 @@
    "source": "osm",
    "name": "Cole Street Smoke Shop",
    "category": "tobacco",
-   "lat": 37.769301,
-   "lng": -122.450545,
+   "lat": 37.7693014,
+   "lng": -122.4505445,
    "address": "610A Cole Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/6791676302",
+   "source": "osm",
+   "name": "T & L Market",
+   "category": "convenience",
+   "lat": 37.7829075,
+   "lng": -122.4629968,
+   "address": "339 Clement Street, San Francisco, CA",
+   "openingHours": "Mo-Su 09:00-18:30"
   },
   {
    "id": "osm:node/6815206669",
    "source": "osm",
    "name": "Liquid Experience",
    "category": "alcohol",
-   "lat": 37.76974,
-   "lng": -122.448222,
+   "lat": 37.7697397,
+   "lng": -122.4482224,
    "address": "1589 Haight Street, San Francisco, CA"
   },
   {
@@ -1058,17 +3845,84 @@
    "source": "osm",
    "name": "Day Dreamz Smoke Shop",
    "category": "tobacco",
-   "lat": 37.769746,
+   "lat": 37.7697461,
    "lng": -122.44816,
    "address": "1589 Haight Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/6829148246",
+   "source": "osm",
+   "name": "Hokkaido Sashimi Marketplace",
+   "category": "convenience",
+   "lat": 37.7802335,
+   "lng": -122.4776853,
+   "address": "5423 Geary Boulevard, San Francisco, CA 94121",
+   "openingHours": "Mo-Su 11:00-18:30"
+  },
+  {
+   "id": "osm:node/6829148263",
+   "source": "osm",
+   "name": "City Discount Market #2",
+   "category": "convenience",
+   "lat": 37.7801867,
+   "lng": -122.4788947,
+   "address": "5527 Geary Boulevard, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/6831790667",
+   "source": "osm",
+   "name": "Gourmand",
+   "category": "convenience",
+   "lat": 37.7806414,
+   "lng": -122.4687676,
+   "address": "4605 Geary Boulevard, San Francisco, CA",
+   "openingHours": "Mo-Sa 09:00-18:00; Su 10:00-17:00"
+  },
+  {
+   "id": "osm:node/6831833987",
+   "source": "osm",
+   "name": "State Market",
+   "category": "convenience",
+   "lat": 37.7805681,
+   "lng": -122.470578,
+   "address": null
+  },
+  {
+   "id": "osm:node/6833462315",
+   "source": "osm",
+   "name": "Modera Liquor & Wine",
+   "category": "convenience",
+   "lat": 37.7807228,
+   "lng": -122.4665611,
+   "address": "4401 Geary Boulevard, San Francisco, CA",
+   "openingHours": "Mo-Fr 08:00-24:00; Sa 00:00-01:00,08:00-24:00; Su 00:00-01:00,09:00-23:00"
+  },
+  {
+   "id": "osm:node/6856410823",
+   "source": "osm",
+   "name": "Pipe Dreams",
+   "category": "tobacco",
+   "lat": 37.7703851,
+   "lng": -122.4448596,
+   "address": "1376 Haight Street, San Francisco, CA 94117"
+  },
+  {
+   "id": "osm:node/6967881716",
+   "source": "osm",
+   "name": "Denhard's Market",
+   "category": "convenience",
+   "lat": 37.7750476,
+   "lng": -122.468281,
+   "address": "701 10th Avenue, San Francisco, CA",
+   "openingHours": "Mo-Su 09:00-21:00"
   },
   {
    "id": "osm:node/6986281616",
    "source": "osm",
    "name": "Food Mart",
    "category": "convenience",
-   "lat": 37.764782,
-   "lng": -122.41714,
+   "lat": 37.7647819,
+   "lng": -122.4171403,
    "address": null
   },
   {
@@ -1076,54 +3930,303 @@
    "source": "osm",
    "name": "Tower Car Wash",
    "category": "convenience",
-   "lat": 37.772142,
-   "lng": -122.418775,
+   "lat": 37.7721424,
+   "lng": -122.4187754,
    "address": "1601 Mission Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/718375843",
+   "source": "osm",
+   "name": "Sea Bee Liquors",
+   "category": "convenience",
+   "lat": 37.742187,
+   "lng": -122.4983446,
+   "address": "3000 Taraval Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/7236129266",
+   "source": "osm",
+   "name": "Stardust Market",
+   "category": "convenience",
+   "lat": 37.7810277,
+   "lng": -122.4601659,
+   "address": "3801 Geary Boulevard, San Francisco, CA 94118"
+  },
+  {
+   "id": "osm:node/7237427005",
+   "source": "osm",
+   "name": "Island Market & Deli",
+   "category": "convenience",
+   "lat": 37.8166546,
+   "lng": -122.3708828,
+   "address": null
+  },
+  {
+   "id": "osm:node/724824664",
+   "source": "osm",
+   "name": "Amity Market",
+   "category": "convenience",
+   "lat": 37.7420078,
+   "lng": -122.5023245,
+   "address": "3350 Taraval Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/734841519",
+   "source": "osm",
+   "name": "Eureka Market",
+   "category": "convenience",
+   "lat": 37.7621857,
+   "lng": -122.4385594,
+   "address": "4151 17th Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/7418043294",
+   "source": "osm",
+   "name": "Bus Stop Liquors",
+   "category": "alcohol",
+   "lat": 37.7277054,
+   "lng": -122.4038021,
+   "address": null
+  },
+  {
+   "id": "osm:node/8252704387",
+   "source": "osm",
+   "name": "Lowell Market",
+   "category": "convenience",
+   "lat": 37.7096699,
+   "lng": -122.4456009,
+   "address": null
+  },
+  {
+   "id": "osm:node/830588349",
+   "source": "osm",
+   "name": "Deena's Market",
+   "category": "convenience",
+   "lat": 37.7856885,
+   "lng": -122.4147799,
+   "address": "600 O'Farrell Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/8366211958",
+   "source": "osm",
+   "name": "Healthy Spirits",
+   "category": "alcohol",
+   "lat": 37.7656552,
+   "lng": -122.4353024,
+   "address": "2299 15th Street, San Francisco, CA 94114",
+   "openingHours": "Mo-Su 12:00-20:00"
+  },
+  {
+   "id": "osm:node/8386152677",
+   "source": "osm",
+   "name": "Gabby’s Market and Deli",
+   "category": "convenience",
+   "lat": 37.7879258,
+   "lng": -122.3903167,
+   "address": "201 Harrison Street, San Francisco, CA 94105",
+   "openingHours": "Mo-Su 08:30-21:30"
+  },
+  {
+   "id": "osm:node/8421358944",
+   "source": "osm",
+   "name": "Christa Wonderful Market",
+   "category": "convenience",
+   "lat": 37.788685,
+   "lng": -122.442084,
+   "address": "1926 Broderick Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/8444493288",
+   "source": "osm",
+   "name": "Royal Market",
+   "category": "convenience",
+   "lat": 37.7839862,
+   "lng": -122.4432127,
+   "address": "1401 Baker Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/8444510291",
+   "source": "osm",
+   "name": "Indian Market & Liquor",
+   "category": "convenience",
+   "lat": 37.7846931,
+   "lng": -122.4433343,
+   "address": "2601 Sutter Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/8813047253",
+   "source": "osm",
+   "name": "Victoria Liquor & Groceries",
+   "category": "alcohol",
+   "lat": 37.7751184,
+   "lng": -122.422761,
+   "address": "201 Gough Street, San Francisco, CA 94102"
+  },
+  {
+   "id": "osm:node/8893186811",
+   "source": "osm",
+   "name": "ExtraMile",
+   "category": "convenience",
+   "lat": 37.7117952,
+   "lng": -122.4558476,
+   "address": null
+  },
+  {
+   "id": "osm:node/8893186812",
+   "source": "osm",
+   "name": "Ana's Market",
+   "category": "convenience",
+   "lat": 37.7130572,
+   "lng": -122.4563881,
+   "address": null
+  },
+  {
+   "id": "osm:node/9132814110",
+   "source": "osm",
+   "name": "NOPA Corner Market",
+   "category": "convenience",
+   "lat": 37.7760934,
+   "lng": -122.4432864,
+   "address": "1601 Fulton Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/9203665042",
+   "source": "osm",
+   "name": "EM Deli",
+   "category": "convenience",
+   "lat": 37.7877396,
+   "lng": -122.4137255,
+   "address": "714 Post Street, San Francisco, CA",
+   "openingHours": "Tu,We,Fr-Su 12:00-20:00; Th 12:00-24:00; Mo off"
+  },
+  {
+   "id": "osm:node/9251446486",
+   "source": "osm",
+   "name": "Rainbow Market",
+   "category": "convenience",
+   "lat": 37.7605884,
+   "lng": -122.4384111,
+   "address": null
   },
   {
    "id": "osm:node/9301912408",
    "source": "osm",
    "name": "Dean's Fine Cigars",
    "category": "tobacco",
-   "lat": 37.787058,
+   "lat": 37.7870579,
    "lng": -122.40389,
-   "address": "715;717;719 Market Street, San Francisco, CA"
+   "address": null
   },
   {
    "id": "osm:node/9354883865",
    "source": "osm",
    "name": "Smoking Aces",
    "category": "tobacco",
-   "lat": 37.787036,
-   "lng": -122.419816,
+   "lat": 37.7870358,
+   "lng": -122.4198161,
    "address": "1108 Polk Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/9426889455",
+   "source": "osm",
+   "name": "Market Mayflower and Deli",
+   "category": "convenience",
+   "lat": 37.7894691,
+   "lng": -122.4133918,
+   "address": "985 Bush Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/9426889459",
+   "source": "osm",
+   "name": "Round The Clock Market",
+   "category": "convenience",
+   "lat": 37.7894216,
+   "lng": -122.4138435,
+   "address": "1001 Bush Street, San Francisco, CA",
+   "openingHours": "Su,Mo-Th 10:00-21:30; Fr-Sa 10:00-22:00"
+  },
+  {
+   "id": "osm:node/9427241921",
+   "source": "osm",
+   "name": "Fred's Food Mart",
+   "category": "convenience",
+   "lat": 37.7863575,
+   "lng": -122.4095909,
+   "address": null
+  },
+  {
+   "id": "osm:node/9446437511",
+   "source": "osm",
+   "name": "Pine & Jones Market",
+   "category": "convenience",
+   "lat": 37.7905471,
+   "lng": -122.4140681,
+   "address": "1100 Pine Street, San Francisco, CA",
+   "openingHours": "Mo-Su 09:00-22:00"
   },
   {
    "id": "osm:node/9536568764",
    "source": "osm",
    "name": "The Twilight Zone",
    "category": "tobacco",
-   "lat": 37.766904,
-   "lng": -122.428756,
+   "lat": 37.7669038,
+   "lng": -122.4287562,
    "address": "237 Church Street, San Francisco, CA",
    "openingHours": "11:00-21:00"
+  },
+  {
+   "id": "osm:node/9553542985",
+   "source": "osm",
+   "name": "Al's Super Lotto",
+   "category": "convenience",
+   "lat": 37.7865875,
+   "lng": -122.4101695,
+   "address": null
+  },
+  {
+   "id": "osm:node/9602333336",
+   "source": "osm",
+   "name": "S&B Grocery Liquors",
+   "category": "convenience",
+   "lat": 37.7871084,
+   "lng": -122.4186333,
+   "address": "1012 Post Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/9657626206",
+   "source": "osm",
+   "name": "Nick's Super Market",
+   "category": "convenience",
+   "lat": 37.7741196,
+   "lng": -122.4232073,
+   "address": "144 Page Street, San Francisco, CA",
+   "openingHours": "Mo-Sa 08:00-20:00; Su 09:00-18:00"
   },
   {
    "id": "osm:node/9686500603",
    "source": "osm",
    "name": "True Sake",
    "category": "alcohol",
-   "lat": 37.776653,
+   "lat": 37.7766529,
    "lng": -122.425606,
    "address": "560 Hayes Street, San Francisco, CA",
    "openingHours": "Mo-Th 12:00-17:00; Fr-Sa 11:00-19:00"
+  },
+  {
+   "id": "osm:node/9718811195",
+   "source": "osm",
+   "name": "Golden State Food & Liquor",
+   "category": "alcohol",
+   "lat": 37.7708279,
+   "lng": -122.4244078,
+   "address": "1859 Market Street, San Francisco, CA"
   },
   {
    "id": "osm:node/9735505807",
    "source": "osm",
    "name": "Alma's Cigarettes and Pipes",
    "category": "tobacco",
-   "lat": 37.785375,
+   "lat": 37.7853745,
    "lng": -122.417823,
    "address": "808 Larkin Street, San Francisco, CA"
   },
@@ -1133,7 +4236,7 @@
    "name": "Tobacco & Market",
    "category": "tobacco",
    "lat": 37.782677,
-   "lng": -122.414181,
+   "lng": -122.4141808,
    "address": null
   },
   {
@@ -1141,8 +4244,8 @@
    "source": "osm",
    "name": "Via Vai",
    "category": "alcohol",
-   "lat": 37.787933,
-   "lng": -122.420307,
+   "lat": 37.7879334,
+   "lng": -122.4203071,
    "address": "1203 Polk Street, San Francisco, CA"
   },
   {
@@ -1150,8 +4253,91 @@
    "source": "osm",
    "name": "UN Market",
    "category": "alcohol",
-   "lat": 37.78734,
+   "lat": 37.7873399,
    "lng": -122.41683,
+   "address": null
+  },
+  {
+   "id": "osm:node/9863215086",
+   "source": "osm",
+   "name": "Natural Market",
+   "category": "convenience",
+   "lat": 37.7880475,
+   "lng": -122.4321382,
+   "address": null
+  },
+  {
+   "id": "osm:node/9863236231",
+   "source": "osm",
+   "name": "Franklin Market Deli",
+   "category": "convenience",
+   "lat": 37.788695,
+   "lng": -122.4235471,
+   "address": null
+  },
+  {
+   "id": "osm:node/9869464068",
+   "source": "osm",
+   "name": "Nob Hill General Store",
+   "category": "convenience",
+   "lat": 37.7938439,
+   "lng": -122.4161675,
+   "address": null
+  },
+  {
+   "id": "osm:node/9882394960",
+   "source": "osm",
+   "name": "Ales Unlimited",
+   "category": "alcohol",
+   "lat": 37.7926002,
+   "lng": -122.4327846,
+   "address": "2398 Webster Street, San Francisco, CA 94115",
+   "openingHours": "Mo-Su 10:00-20:00"
+  },
+  {
+   "id": "osm:node/9896481396",
+   "source": "osm",
+   "name": "Polk N Post Convenience Store",
+   "category": "convenience",
+   "lat": 37.7867126,
+   "lng": -122.4200542,
+   "address": "1101 Post Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/9908618530",
+   "source": "osm",
+   "name": "College Market",
+   "category": "convenience",
+   "lat": 37.7835229,
+   "lng": -122.4224598,
+   "address": "995 Ellis Street, San Francisco, CA 94109"
+  },
+  {
+   "id": "osm:node/992609557",
+   "source": "osm",
+   "name": "Fuel 24:7",
+   "category": "fuel",
+   "lat": 37.798587,
+   "lng": -122.44452,
+   "address": null,
+   "openingHours": "24/7"
+  },
+  {
+   "id": "osm:node/992609579",
+   "source": "osm",
+   "name": "Chevron",
+   "category": "fuel",
+   "lat": 37.8007618,
+   "lng": -122.4309646,
+   "address": "1790 Lombard Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/992609590",
+   "source": "osm",
+   "name": "Shell",
+   "category": "fuel",
+   "lat": 37.800661,
+   "lng": -122.431458,
    "address": null
   },
   {
@@ -1159,10 +4345,19 @@
    "source": "osm",
    "name": "F T I Arco Gas Station",
    "category": "fuel",
-   "lat": 37.713871,
+   "lat": 37.7138712,
    "lng": -122.435997,
-   "address": "1200 Geneva Avenue, San Francisco, CA",
+   "address": "1200 Geneva Avenue, San Francisco, CA 94112",
    "openingHours": "24/7"
+  },
+  {
+   "id": "osm:node/9955974083",
+   "source": "osm",
+   "name": "Mid City Market",
+   "category": "convenience",
+   "lat": 37.7862911,
+   "lng": -122.417614,
+   "address": "868 Geary Street, San Francisco, CA 94109"
   },
   {
    "id": "osm:node/9955991897",
@@ -1170,7 +4365,7 @@
    "name": "USA Market",
    "category": "alcohol",
    "lat": 37.782776,
-   "lng": -122.422621,
+   "lng": -122.4226212,
    "address": "904 Eddy Street, San Francisco, CA"
   },
   {
@@ -1178,36 +4373,174 @@
    "source": "osm",
    "name": "Salem Grocery and Liquor",
    "category": "convenience",
-   "lat": 37.786148,
-   "lng": -122.418693,
+   "lat": 37.7861477,
+   "lng": -122.4186933,
    "address": null
+  },
+  {
+   "id": "osm:node/9976266125",
+   "source": "osm",
+   "name": "7-Eleven",
+   "category": "convenience",
+   "lat": 37.7923826,
+   "lng": -122.401163,
+   "address": "221 Sansome Street, San Francisco, CA 94104"
+  },
+  {
+   "id": "osm:node/9982793233",
+   "source": "osm",
+   "name": "Indian Market and Liquor",
+   "category": "convenience",
+   "lat": 37.7464738,
+   "lng": -122.4225349,
+   "address": "1546 Guerrero Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/9982796153",
+   "source": "osm",
+   "name": "Spot Lite Market Liquors",
+   "category": "alcohol",
+   "lat": 37.7665029,
+   "lng": -122.4244468,
+   "address": null
+  },
+  {
+   "id": "osm:node/9982800259",
+   "source": "osm",
+   "name": "Hom's Grocery and Liquor",
+   "category": "convenience",
+   "lat": 37.7632937,
+   "lng": -122.4238231,
+   "address": "499 Guerrero Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/9991812620",
+   "source": "osm",
+   "name": "Maryland Market",
+   "category": "convenience",
+   "lat": 37.7828911,
+   "lng": -122.4142279,
+   "address": null
+  },
+  {
+   "id": "osm:node/9991815244",
+   "source": "osm",
+   "name": "T.L. Market & Deli",
+   "category": "convenience",
+   "lat": 37.7829243,
+   "lng": -122.413955,
+   "address": null
+  },
+  {
+   "id": "osm:node/9994003454",
+   "source": "osm",
+   "name": "Van Ness Market",
+   "category": "convenience",
+   "lat": 37.7841367,
+   "lng": -122.4208432,
+   "address": "920 Van Ness Avenue, San Francisco, CA"
+  },
+  {
+   "id": "osm:node/9995635821",
+   "source": "osm",
+   "name": "Econo Market",
+   "category": "convenience",
+   "lat": 37.7855184,
+   "lng": -122.4143931,
+   "address": "593 O'Farrell Street, San Francisco, CA",
+   "openingHours": "07:00-02:00"
+  },
+  {
+   "id": "osm:relation/3474418",
+   "source": "osm",
+   "name": "Chevron",
+   "category": "convenience",
+   "lat": 37.7468221,
+   "lng": -122.403348,
+   "address": "101 Bayshore Boulevard, San Francisco, CA 94124"
   },
   {
    "id": "osm:way/1189071440",
    "source": "osm",
    "name": "Ferry Plaza Wine Merchant",
    "category": "alcohol",
-   "lat": 37.795409,
-   "lng": -122.393234,
+   "lat": 37.7953964,
+   "lng": -122.3932336,
    "address": null,
    "openingHours": "Mo,Su 11:00-19:30; Tu 10:30-19:30; We-Fr 10:30-20:00; Sa 09:00-19:30"
+  },
+  {
+   "id": "osm:way/1247327332",
+   "source": "osm",
+   "name": "Food Mart",
+   "category": "convenience",
+   "lat": 37.7637518,
+   "lng": -122.50913,
+   "address": "1200 La Playa Street, San Francisco, CA 94122"
+  },
+  {
+   "id": "osm:way/124889461",
+   "source": "osm",
+   "name": "Shell",
+   "category": "fuel",
+   "lat": 37.7806554,
+   "lng": -122.39468,
+   "address": "551 3rd Street, San Francisco, CA 94107",
+   "openingHours": "24/7"
+  },
+  {
+   "id": "osm:way/124889473",
+   "source": "osm",
+   "name": "Shell",
+   "category": "convenience",
+   "lat": 37.780558,
+   "lng": -122.3944734,
+   "address": null
+  },
+  {
+   "id": "osm:way/1411609226",
+   "source": "osm",
+   "name": "Shell",
+   "category": "fuel",
+   "lat": 37.7645163,
+   "lng": -122.4244044,
+   "address": null
   },
   {
    "id": "osm:way/1427741653",
    "source": "osm",
    "name": "Standard",
    "category": "fuel",
-   "lat": 37.789622,
-   "lng": -122.422627,
+   "lat": 37.7896223,
+   "lng": -122.4226266,
    "address": "1501 Van Ness Avenue, San Francisco, CA"
+  },
+  {
+   "id": "osm:way/148174272",
+   "source": "osm",
+   "name": "828 Irving Market",
+   "category": "convenience",
+   "lat": 37.7642659,
+   "lng": -122.4669176,
+   "address": "828 Irving Street, San Francisco, CA 94122",
+   "openingHours": "07:00-02:00"
+  },
+  {
+   "id": "osm:way/159953344",
+   "source": "osm",
+   "name": "Shell",
+   "category": "fuel",
+   "lat": 37.7799165,
+   "lng": -122.3980191,
+   "address": null
   },
   {
    "id": "osm:way/173103722",
    "source": "osm",
    "name": "Sam Truong's 76",
    "category": "fuel",
-   "lat": 37.74245,
-   "lng": -122.486113,
+   "lat": 37.742429,
+   "lng": -122.4861117,
    "address": null
   },
   {
@@ -1215,36 +4548,65 @@
    "source": "osm",
    "name": "76",
    "category": "fuel",
-   "lat": 37.80566,
-   "lng": -122.415015,
+   "lat": 37.8056798,
+   "lng": -122.4150184,
    "address": null
+  },
+  {
+   "id": "osm:way/206679814",
+   "source": "osm",
+   "name": "Polk Street Market",
+   "category": "convenience",
+   "lat": 37.7972744,
+   "lng": -122.4217804,
+   "address": "2222 Polk Street, San Francisco, CA 94109",
+   "openingHours": "Mo-Th 07:30-22:00; Fr-Sa 07:30-23:00; Su 07:30-21:00"
   },
   {
    "id": "osm:way/216085684",
    "source": "osm",
    "name": "Arco",
    "category": "fuel",
-   "lat": 37.779934,
-   "lng": -122.403327,
+   "lat": 37.7799343,
+   "lng": -122.4033271,
    "address": null
+  },
+  {
+   "id": "osm:way/219783346",
+   "source": "osm",
+   "name": "Shell",
+   "category": "convenience",
+   "lat": 37.7732987,
+   "lng": -122.4085699,
+   "address": "1201 Harrison Street, San Francisco, CA 94103",
+   "openingHours": "24/7"
   },
   {
    "id": "osm:way/219783391",
    "source": "osm",
    "name": "Shell",
    "category": "fuel",
-   "lat": 37.773407,
-   "lng": -122.408454,
+   "lat": 37.7734068,
+   "lng": -122.4084541,
    "address": null,
    "openingHours": "24/7"
+  },
+  {
+   "id": "osm:way/224920136",
+   "source": "osm",
+   "name": "Gas & Shop",
+   "category": "fuel",
+   "lat": 37.7638321,
+   "lng": -122.4170576,
+   "address": null
   },
   {
    "id": "osm:way/224920138",
    "source": "osm",
    "name": "Chevron",
    "category": "fuel",
-   "lat": 37.764961,
-   "lng": -122.41724,
+   "lat": 37.7649622,
+   "lng": -122.4172397,
    "address": null
   },
   {
@@ -1253,16 +4615,52 @@
    "name": "76",
    "category": "fuel",
    "lat": 37.799257,
-   "lng": -122.44241,
+   "lng": -122.4424101,
    "address": null
+  },
+  {
+   "id": "osm:way/229239082",
+   "source": "osm",
+   "name": "Valero",
+   "category": "fuel",
+   "lat": 37.7614932,
+   "lng": -122.4767313,
+   "address": null
+  },
+  {
+   "id": "osm:way/243356572",
+   "source": "osm",
+   "name": "Chevron",
+   "category": "fuel",
+   "lat": 37.7773064,
+   "lng": -122.4046341,
+   "address": null
+  },
+  {
+   "id": "osm:way/243356581",
+   "source": "osm",
+   "name": "ExtraMile",
+   "category": "convenience",
+   "lat": 37.7774987,
+   "lng": -122.4048891,
+   "address": "1000 Harrison Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:way/256061659",
+   "source": "osm",
+   "name": "Food and Liquor World",
+   "category": "alcohol",
+   "lat": 37.7877865,
+   "lng": -122.413932,
+   "address": "728 Post Street, San Francisco, CA 94109"
   },
   {
    "id": "osm:way/256495486",
    "source": "osm",
    "name": "Poppy",
    "category": "fuel",
-   "lat": 37.781899,
-   "lng": -122.422682,
+   "lat": 37.7818991,
+   "lng": -122.4226825,
    "address": null,
    "openingHours": "24/7"
   },
@@ -1271,9 +4669,9 @@
    "source": "osm",
    "name": "Chevron",
    "category": "fuel",
-   "lat": 37.762751,
-   "lng": -122.434566,
-   "address": "2399 Market Street, San Francisco, CA"
+   "lat": 37.7627598,
+   "lng": -122.4346523,
+   "address": "2399 Market Street, San Francisco, CA 94114"
   },
   {
    "id": "osm:way/256969995",
@@ -1285,21 +4683,48 @@
    "address": "330 5th Street, San Francisco, CA"
   },
   {
+   "id": "osm:way/258866762",
+   "source": "osm",
+   "name": "Chevron",
+   "category": "fuel",
+   "lat": 37.7469777,
+   "lng": -122.4033647,
+   "address": "101 Bayshore Boulevard, San Francisco, CA 94124"
+  },
+  {
    "id": "osm:way/258866770",
    "source": "osm",
    "name": "BevMo!",
    "category": "alcohol",
-   "lat": 37.744951,
-   "lng": -122.403556,
-   "address": "201 Bayshore Boulevard, San Francisco, CA"
+   "lat": 37.7449322,
+   "lng": -122.4035353,
+   "address": "201 Bayshore Boulevard, San Francisco, CA 94124"
+  },
+  {
+   "id": "osm:way/261142905",
+   "source": "osm",
+   "name": "Royal Liquors and Wine",
+   "category": "alcohol",
+   "lat": 37.7897778,
+   "lng": -122.4203141,
+   "address": "1400 Polk Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:way/261268776",
+   "source": "osm",
+   "name": "George's Market",
+   "category": "convenience",
+   "lat": 37.7678905,
+   "lng": -122.429277,
+   "address": "702 14th Street, San Francisco, CA"
   },
   {
    "id": "osm:way/262106675",
    "source": "osm",
    "name": "Chevron",
    "category": "fuel",
-   "lat": 37.773212,
-   "lng": -122.445608,
+   "lat": 37.7732116,
+   "lng": -122.4456082,
    "address": "1698 Fell Street, San Francisco, CA",
    "openingHours": "24/7"
   },
@@ -1308,8 +4733,8 @@
    "source": "osm",
    "name": "Shell",
    "category": "fuel",
-   "lat": 37.788415,
-   "lng": -122.43577,
+   "lat": 37.7884321,
+   "lng": -122.4357749,
    "address": null
   },
   {
@@ -1317,8 +4742,8 @@
    "source": "osm",
    "name": "76",
    "category": "fuel",
-   "lat": 37.773784,
-   "lng": -122.43782,
+   "lat": 37.7737838,
+   "lng": -122.4378196,
    "address": null
   },
   {
@@ -1326,45 +4751,119 @@
    "source": "osm",
    "name": "Bitters & Bottles",
    "category": "alcohol",
-   "lat": 37.773728,
-   "lng": -122.439058,
+   "lat": 37.7737257,
+   "lng": -122.4390571,
    "address": "1275 Fell Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:way/264954276",
+   "source": "osm",
+   "name": "Castro Gas & Food Mart",
+   "category": "fuel",
+   "lat": 37.7629628,
+   "lng": -122.435423,
+   "address": null
+  },
+  {
+   "id": "osm:way/264954418",
+   "source": "osm",
+   "name": "Castro Gas & Food Mart",
+   "category": "fuel",
+   "lat": 37.7628143,
+   "lng": -122.4354968,
+   "address": null
   },
   {
    "id": "osm:way/267026076",
    "source": "osm",
    "name": "Shell",
    "category": "fuel",
-   "lat": 37.765734,
-   "lng": -122.464508,
+   "lat": 37.7657342,
+   "lng": -122.4645083,
    "address": "601 Lincoln Way, San Francisco, CA"
+  },
+  {
+   "id": "osm:way/267730623",
+   "source": "osm",
+   "name": "Loop",
+   "category": "convenience",
+   "lat": 37.7651898,
+   "lng": -122.4767967,
+   "address": "1759 Lincoln Way, San Francisco, CA 94122",
+   "openingHours": "24/7"
   },
   {
    "id": "osm:way/267730627",
    "source": "osm",
    "name": "Shell",
    "category": "fuel",
-   "lat": 37.76513,
-   "lng": -122.477033,
+   "lat": 37.7651305,
+   "lng": -122.4770327,
    "address": null,
    "openingHours": "Mo-Su 00:00-24:00+"
+  },
+  {
+   "id": "osm:way/268918005",
+   "source": "osm",
+   "name": "Chevron",
+   "category": "fuel",
+   "lat": 37.7526934,
+   "lng": -122.4760694,
+   "address": null
+  },
+  {
+   "id": "osm:way/269057128",
+   "source": "osm",
+   "name": "Olympian",
+   "category": "fuel",
+   "lat": 37.7502846,
+   "lng": -122.4758901,
+   "address": null
   },
   {
    "id": "osm:way/274834414",
    "source": "osm",
    "name": "76",
    "category": "fuel",
-   "lat": 37.780927,
-   "lng": -122.471541,
+   "lat": 37.7809496,
+   "lng": -122.4715423,
    "address": null
+  },
+  {
+   "id": "osm:way/274834418",
+   "source": "osm",
+   "name": "7-Eleven",
+   "category": "convenience",
+   "lat": 37.7810984,
+   "lng": -122.4714888,
+   "address": "4850 Geary Boulevard, San Francisco, CA 94118",
+   "openingHours": "Mo-Su 06:00-01:00"
+  },
+  {
+   "id": "osm:way/276049470",
+   "source": "osm",
+   "name": "Speedway Express",
+   "category": "fuel",
+   "lat": 37.7485193,
+   "lng": -122.4162009,
+   "address": "3300 Cesar Chavez Street, San Francisco, CA"
+  },
+  {
+   "id": "osm:way/276587667",
+   "source": "osm",
+   "name": "Sunrise Irving Market",
+   "category": "convenience",
+   "lat": 37.7632552,
+   "lng": -122.4787965,
+   "address": "1933 Irving Street, San Francisco, CA 94122"
   },
   {
    "id": "osm:way/282077938",
    "source": "osm",
    "name": "Valero",
    "category": "fuel",
-   "lat": 37.724696,
-   "lng": -122.461064,
+   "lat": 37.7246957,
+   "lng": -122.4610637,
    "address": null
   },
   {
@@ -1372,8 +4871,8 @@
    "source": "osm",
    "name": "Shell",
    "category": "fuel",
-   "lat": 37.743408,
-   "lng": -122.475968,
+   "lat": 37.7434078,
+   "lng": -122.4759677,
    "address": null
   },
   {
@@ -1381,8 +4880,8 @@
    "source": "osm",
    "name": "Olympian",
    "category": "fuel",
-   "lat": 37.744695,
-   "lng": -122.476079,
+   "lat": 37.7446915,
+   "lng": -122.4760788,
    "address": "2301 19th Avenue, San Francisco, CA"
   },
   {
@@ -1390,35 +4889,98 @@
    "source": "osm",
    "name": "Chevron",
    "category": "fuel",
-   "lat": 37.780398,
-   "lng": -122.4841,
-   "address": "6000 Geary Boulevard, San Francisco, CA"
+   "lat": 37.7803982,
+   "lng": -122.4841004,
+   "address": "6000 Geary Boulevard, San Francisco, CA 94121"
+  },
+  {
+   "id": "osm:way/286264839",
+   "source": "osm",
+   "name": "Food Mart",
+   "category": "convenience",
+   "lat": 37.7805257,
+   "lng": -122.484198,
+   "address": "6002 Geary Boulevard, San Francisco, CA 94121"
+  },
+  {
+   "id": "osm:way/286270194",
+   "source": "osm",
+   "name": "7-Eleven",
+   "category": "convenience",
+   "lat": 37.780876,
+   "lng": -122.4741693,
+   "address": "5100 Geary Boulevard, San Francisco, CA 94118-2816"
+  },
+  {
+   "id": "osm:way/286277225",
+   "source": "osm",
+   "name": "Arco Food Mart",
+   "category": "convenience",
+   "lat": 37.7613932,
+   "lng": -122.4774238,
+   "address": "1401 Judah Street, San Francisco, CA 94122"
+  },
+  {
+   "id": "osm:way/286277226",
+   "source": "osm",
+   "name": "Arco",
+   "category": "fuel",
+   "lat": 37.7614411,
+   "lng": -122.4772717,
+   "address": null
   },
   {
    "id": "osm:way/288725636",
    "source": "osm",
    "name": "Royal Gas",
    "category": "fuel",
-   "lat": 37.732082,
-   "lng": -122.403972,
-   "address": "975 Bayshore Boulevard, San Francisco, CA"
+   "lat": 37.7320905,
+   "lng": -122.4039792,
+   "address": "975 Bayshore Boulevard, San Francisco, CA 94124"
+  },
+  {
+   "id": "osm:way/288947557",
+   "source": "osm",
+   "name": "Park Plaza Fine Foods",
+   "category": "convenience",
+   "lat": 37.7172927,
+   "lng": -122.4735663,
+   "address": "111 Cambon Drive, San Francisco, CA 94132"
+  },
+  {
+   "id": "osm:way/289390188",
+   "source": "osm",
+   "name": "Lee’s Food Market",
+   "category": "convenience",
+   "lat": 37.7293471,
+   "lng": -122.3864344,
+   "address": "1397 Revere Avenue, San Francisco, CA"
   },
   {
    "id": "osm:way/289546333",
    "source": "osm",
    "name": "Arco",
    "category": "fuel",
-   "lat": 37.730649,
-   "lng": -122.402786,
-   "address": "2190 Carroll Avenue, San Francisco, CA"
+   "lat": 37.7306476,
+   "lng": -122.4027865,
+   "address": "2190 Carroll Avenue, San Francisco, CA 94124"
+  },
+  {
+   "id": "osm:way/289935634",
+   "source": "osm",
+   "name": "Red Sea Market",
+   "category": "convenience",
+   "lat": 37.72873,
+   "lng": -122.4399719,
+   "address": "1801 San Jose Avenue, San Francisco, CA 94112"
   },
   {
    "id": "osm:way/290544650",
    "source": "osm",
    "name": "Beacon",
    "category": "fuel",
-   "lat": 37.740806,
-   "lng": -122.465218,
+   "lat": 37.7408064,
+   "lng": -122.4652179,
    "address": null
   },
   {
@@ -1426,8 +4988,8 @@
    "source": "osm",
    "name": "Chevron",
    "category": "fuel",
-   "lat": 37.76383,
-   "lng": -122.476819,
+   "lat": 37.7638269,
+   "lng": -122.4768201,
    "address": null
   },
   {
@@ -1435,8 +4997,44 @@
    "source": "osm",
    "name": "Arco",
    "category": "fuel",
-   "lat": 37.773869,
-   "lng": -122.437375,
+   "lat": 37.7738694,
+   "lng": -122.4373751,
+   "address": null
+  },
+  {
+   "id": "osm:way/407324073",
+   "source": "osm",
+   "name": "Chevron",
+   "category": "fuel",
+   "lat": 37.7718863,
+   "lng": -122.4187281,
+   "address": null
+  },
+  {
+   "id": "osm:way/407408481",
+   "source": "osm",
+   "name": "Valero",
+   "category": "convenience",
+   "lat": 37.7613545,
+   "lng": -122.4766815,
+   "address": null
+  },
+  {
+   "id": "osm:way/536504534",
+   "source": "osm",
+   "name": "Independent",
+   "category": "fuel",
+   "lat": 37.7457956,
+   "lng": -122.4518796,
+   "address": null
+  },
+  {
+   "id": "osm:way/580088835",
+   "source": "osm",
+   "name": "Twin Peaks",
+   "category": "fuel",
+   "lat": 37.7458722,
+   "lng": -122.4515437,
    "address": null
   }
  ]

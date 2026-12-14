@@ -25,7 +25,7 @@ export default function LeadDetail({
       <header className="flex items-start gap-2 px-5 pt-4">
         <div className="min-w-0 flex-1">
           <UnverifiedBadge />
-          <h2 className="mt-2 text-xl font-semibold leading-tight text-ink">{lead.name}</h2>
+          <h2 className="display mt-2 text-[26px] leading-[1.05] text-ink">{lead.name}</h2>
           <p className="mt-0.5 text-[13px] text-ink-dim">
             {[categoryLabel(lead.category), hood].filter(Boolean).join(" · ")}
           </p>
@@ -36,7 +36,7 @@ export default function LeadDetail({
       </header>
 
       <div className="thin-scrollbar mt-3 min-h-0 flex-1 space-y-4 overflow-y-auto px-5 pb-5">
-        <p className="rounded-2xl border border-dashed border-white/20 px-3.5 py-3 text-[13px] leading-relaxed text-ink-dim">
+        <p className="rounded-2xl border border-dashed border-ink-faint px-3.5 py-3 text-[13px] leading-relaxed text-ink-dim">
           Nobody has checked this store yet.{" "}
           <strong className="font-semibold text-ink">
             We don&apos;t know whether it sells Zyn, which flavors, or at what price.
@@ -60,7 +60,7 @@ export default function LeadDetail({
             onClick={() => onVerify("not_carried")}
             className="btn-ghost flex flex-1 items-center justify-center gap-1.5 rounded-2xl py-2.5 text-xs font-semibold text-ink-dim"
           >
-            <Ban size={13} /> Confirmed: doesn&apos;t carry
+            <Ban size={13} /> Confirmed: Doesn&apos;t carry
           </button>
           <a
             href={getDirectionsUrl(lead.lat, lead.lng)}

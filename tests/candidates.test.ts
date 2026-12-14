@@ -3,9 +3,13 @@ import { afterEach, describe, it } from "node:test";
 import seed from "@/data/osm-seed.json";
 import {
   excludeVerified,
+  leadSourceSummary,
   mergeCandidates,
   storeNamesMatch,
   type Candidate,
+  type CandidatesMeta,
+  type CandidatesStatus,
+  type SourceReport,
 } from "@/lib/candidates";
 import { isInSFBounds } from "@/lib/geo";
 import {
@@ -35,6 +39,43 @@ describe("bundled OSM seed", () => {
       assert.ok(isInSFBounds(lead.lat, lead.lng), `${lead.id} is outside San Francisco`);
     }
     assert.equal(new Set(leads.map((lead) => lead.id)).size, leads.length);
+  });
+});
+
+describe("leadSourceSummary", () => {
+  function meta(status: CandidatesStatus, osm: Partial<SourceReport> = {}): CandidatesMeta {
+    const fetchedAt = osm.fetchedAt === undefined ? "2026-12-12T08:00:00.000Z" : osm.fetchedAt;
+    return {
+      status,
+      refreshing: false,
+      fetchedAt,
+      total: 0,
+      alreadyVerified: 0,
+      sources: [{ source: "osm", status: "ok", count: 0, ...osm, fetchedAt }],
+      attribution: [],
+    };
+  }
+
+  it("names live and cached OpenStreetMap data plainly", () => {
+    assert.equal(leadSourceSummary(meta("live"), 540), "540 real stores · OpenStreetMap");
+    assert.equal(leadSourceSummary(meta("cached"), 1), "1 real store · OpenStreetMap");
+    assert.equal(leadSourceSummary(meta("stale"), 540), "540 real stores · cached OpenStreetMap data");
+  });
+
+  it("never passes the bundled snapshot off as live: it is named, dated, and called partial when it is", () => {
+    const full = meta("seed", { status: "seed", coverage: "full", fetchedAt: "2026-12-12" });
+    assert.equal(leadSourceSummary(full, 545), "545 real stores · OSM snapshot, Dec 2026");
+
+    const partial = meta("seed", { status: "seed", coverage: "partial", fetchedAt: "2026-01-31" });
+    assert.equal(leadSourceSummary(partial, 156), "156 real stores · partial OSM snapshot, Jan 2026");
+
+    const undated = meta("seed", { status: "seed", coverage: "full", fetchedAt: null });
+    assert.equal(leadSourceSummary(undated, 545), "545 real stores · OSM snapshot");
+  });
+
+  it("says so when it is still loading or has nothing", () => {
+    assert.equal(leadSourceSummary(null, 0), "Loading real SF stores…");
+    assert.equal(leadSourceSummary(meta("unavailable"), 0), "Lead sources are unavailable right now");
   });
 });
 
