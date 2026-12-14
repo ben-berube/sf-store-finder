@@ -271,7 +271,7 @@ function SlideBody({
           <p className="mt-1 text-xs text-ink-faint">Stars are the stores you visited, where they are in SF. Color is the flavor you logged.</p>
           <div className="mt-4 grid grid-cols-4 gap-2">
             {data?.months.map((month) => (
-              <div key={month.month} className="rounded-xl bg-hover p-1.5 text-center">
+              <div key={month.month} className="rounded-xl bg-sunk p-1.5 text-center shadow-[inset_0_0_0_1px_var(--line)]">
                 {month.stars.length > 0 ? (
                   <Constellation month={month} className="aspect-square w-full" />
                 ) : (

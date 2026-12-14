@@ -25,7 +25,7 @@ export function StarDust({ seed, count = 60 }: { seed: number; count?: number })
     }));
   }, [seed, count]);
   return (
-    <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+    <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden>
       {stars.map((star) => (
         <circle
           key={star.key}
