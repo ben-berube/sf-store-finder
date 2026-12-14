@@ -1,41 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sql } from "@/lib/db";
-import type { NewPin } from "@/lib/types";
+import { errorMessage, hasDatabase } from "@/lib/db";
+import { deletePin, updatePin } from "@/lib/server/pins-repo";
+import { noDatabaseResponse, notFoundResponse } from "@/lib/server/responses";
+import { isUuid, parsePinInput, readJson } from "@/lib/validation";
+
+export const dynamic = "force-dynamic";
 
 export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const body: Partial<NewPin> = await request.json();
+  const parsed = parsePinInput(await readJson(request));
 
-  if (!body.name) {
-    return NextResponse.json({ error: "name is required" }, { status: 400 });
+  if (!parsed.ok) {
+    return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
+  if (!hasDatabase()) return noDatabaseResponse();
+  if (!isUuid(id)) return notFoundResponse();
 
   try {
-    const { rows } = await sql`
-      UPDATE pins SET
-        name = ${body.name},
-        address = ${body.address || null},
-        lat = ${body.lat ?? null},
-        lng = ${body.lng ?? null},
-        price = ${body.price || null},
-        availability = ${body.availability || null},
-        flavors = ${body.flavors || null},
-        notes = ${body.notes || null}
-      WHERE id = ${id}
-      RETURNING *
-    `;
-
-    if (rows.length === 0) {
-      return NextResponse.json({ error: "Pin not found" }, { status: 404 });
-    }
-
-    return NextResponse.json(rows[0]);
+    const pin = await updatePin(id, parsed.value);
+    return pin ? NextResponse.json(pin) : notFoundResponse();
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Database error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: errorMessage(error) }, { status: 500 });
   }
 }
 
@@ -45,18 +33,13 @@ export async function DELETE(
 ) {
   const { id } = await params;
 
+  if (!hasDatabase()) return noDatabaseResponse();
+  if (!isUuid(id)) return notFoundResponse();
+
   try {
-    const { rows } = await sql`
-      DELETE FROM pins WHERE id = ${id} RETURNING id
-    `;
-
-    if (rows.length === 0) {
-      return NextResponse.json({ error: "Pin not found" }, { status: 404 });
-    }
-
-    return NextResponse.json({ deleted: true });
+    const deleted = await deletePin(id);
+    return deleted ? NextResponse.json({ deleted: true }) : notFoundResponse();
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Database error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: errorMessage(error) }, { status: 500 });
   }
 }
