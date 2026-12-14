@@ -12,8 +12,8 @@ export interface Scout {
 export const SCOUT_HANDLE_MIN = 3;
 export const SCOUT_HANDLE_MAX = 24;
 
-/** Shown on contributions made before scout accounts existed. */
-export const LEGACY_CONTRIBUTOR = "Before scout accounts";
+/** Shown on contributions made before scout accounts existed, or without one. */
+export const LEGACY_CONTRIBUTOR = "before scout accounts";
 
 const ADJECTIVES = [
   "Foggy", "Neon", "Golden", "Misty", "Salty", "Breezy", "Hilly", "Sunset",
@@ -80,12 +80,12 @@ export function handleInitials(handle: string): string {
   return handle.slice(0, 2).toUpperCase();
 }
 
-/** How a contribution is credited: "you", the handle, or the legacy label. */
+/** Who a contribution is credited to: "you", their handle, or null when it has no scout. */
 export function creditLabel(
   scoutId: string | null | undefined,
   handle: string | null | undefined,
   meId: string | null | undefined
-): string {
+): string | null {
   if (scoutId && meId && scoutId === meId) return "you";
-  return handle ?? LEGACY_CONTRIBUTOR;
+  return handle ?? null;
 }

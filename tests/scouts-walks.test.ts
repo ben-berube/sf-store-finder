@@ -56,7 +56,8 @@ describe("scout handles and keys", () => {
   it("credits you, a handle, or the time before accounts", () => {
     assert.equal(creditLabel("a", "Fog Otter 12", "a"), "you");
     assert.equal(creditLabel("a", "Fog Otter 12", "b"), "Fog Otter 12");
-    assert.equal(creditLabel(null, null, "b"), LEGACY_CONTRIBUTOR);
+    assert.equal(creditLabel(null, null, "b"), null);
+    assert.equal(LEGACY_CONTRIBUTOR, "before scout accounts");
     assert.equal(handleInitials("Foggy Sea Lion 27"), "FS");
     assert.equal(handleInitials("karl"), "KA");
   });
