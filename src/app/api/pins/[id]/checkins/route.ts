@@ -3,6 +3,7 @@ import { errorMessage, hasDatabase } from "@/lib/db";
 import { buildSampleCheckins, isSampleId } from "@/lib/sample-pins";
 import { addCheckin, listCheckins } from "@/lib/server/pins-repo";
 import { noDatabaseResponse, notFoundResponse } from "@/lib/server/responses";
+import { optionalScout } from "@/lib/server/scouts-repo";
 import { isAvailability, isUuid, readJson } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -55,7 +56,8 @@ export async function POST(
       : true;
 
   try {
-    const result = await addCheckin(id, body.availability, carries);
+    const scout = await optionalScout(request);
+    const result = await addCheckin(id, body.availability, carries, scout?.id ?? null);
     return result ? NextResponse.json(result, { status: 201 }) : notFoundResponse();
   } catch (error: unknown) {
     return NextResponse.json({ error: errorMessage(error) }, { status: 500 });

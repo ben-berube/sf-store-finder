@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { errorMessage, hasDatabase } from "@/lib/db";
 import { deletePin, updatePin } from "@/lib/server/pins-repo";
 import { noDatabaseResponse, notFoundResponse } from "@/lib/server/responses";
+import { optionalScout } from "@/lib/server/scouts-repo";
 import { isUuid, parsePinInput, readJson } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,8 @@ export async function PUT(
   if (!isUuid(id)) return notFoundResponse();
 
   try {
-    const pin = await updatePin(id, parsed.value);
+    const scout = await optionalScout(request);
+    const pin = await updatePin(id, parsed.value, scout?.id ?? null);
     return pin ? NextResponse.json(pin) : notFoundResponse();
   } catch (error: unknown) {
     return NextResponse.json({ error: errorMessage(error) }, { status: 500 });

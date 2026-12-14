@@ -30,7 +30,9 @@ export async function run(text: string, values: unknown[] = []): Promise<Record<
 
 /** Drops everything the app creates. */
 export async function resetDatabase(): Promise<void> {
-  await (await connection()).exec("DROP TABLE IF EXISTS pin_checkins; DROP TABLE IF EXISTS pins;");
+  await (await connection()).exec(
+    "DROP TABLE IF EXISTS wrapped_stories, group_members, zyn_groups, visits, pin_checkins, pins, scouts CASCADE;"
+  );
 }
 
 /** Makes the connection behave like a role that may read and write rows but not change the schema. */
