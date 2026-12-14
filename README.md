@@ -107,6 +107,24 @@ opens the report form with the store's name, address and position filled in. "Co
 Doesn't carry" is one tap, and stores no price and no flavors, so the next person doesn't
 waste a trip.
 
+### Voice pin drop
+
+With `XAI_API_KEY` set, "Drop a pin" starts with a mic. Say something like "7-Eleven on
+Market, they had cool mint and citrus 6mg, about seven bucks" and the form fills itself in.
+
+- The browser transcribes (Web Speech API). Browsers without it, or a blocked mic, get a
+  "quick note" box instead that goes through the same parsing.
+- `POST /api/voice-parse` sends the text to Grok (`grok-4.7`, structured output) from the
+  server. Every value Grok returns must quote the words it came from, and the server drops
+  any value whose quote is not in the note or does not say that value: a flavor not named,
+  a price that is not the number spoken, a strength not said. Fields the note didn't mention
+  stay empty. A bare "mint" stays "Mint" rather than becoming Cool Mint.
+- Price becomes the matching price range ("about seven bucks" → `$7 - $8`). Strength has no
+  column of its own and goes into the notes.
+- Nothing is saved automatically. Filled fields are marked "heard", Undo restores the form,
+  and the location is still chosen by the user (Zap offers known stores matching the spoken
+  name and street). The form's own button saves.
+
 The Scout Radar layer can be switched off: with the switch under the map on desktop, with the
 radar button on the map on phones.
 
@@ -137,6 +155,9 @@ explore the app:
 | `GOOGLE_PLACES_API_KEY` | no | Server-side key for lead discovery through Places Nearby Search (New). Falls back to the browser key. |
 | `GOOGLE_PLACES_DISCOVERY` | no | Set to `off` to never call Google Places for leads. |
 | `OVERPASS_API_URLS` | no | Comma-separated Overpass endpoints, to replace the default public mirrors. |
+| `XAI_API_KEY` | for voice notes | xAI API key, server-side only. Turns on voice pin drop. Without it the voice option is hidden. |
+| `XAI_MODEL` | no | xAI model for voice notes. Defaults to `grok-4.7`. |
+| `XAI_BASE_URL` | no | xAI API base URL. Defaults to `https://api.x.ai/v1`. |
 
 After connecting a database, open `/api/setup` once. It creates the `pins` table if it is
 missing and applies the additive schema below. It is safe to run again.
@@ -169,7 +190,7 @@ Nothing changes for an existing deployment: same framework preset, same build co
    needs the dev dependencies, which Vercel installs by default.
 2. Add a Postgres database from the Storage tab, so that `POSTGRES_URL` is set, then open
    `/api/setup` once. Without it the deployment runs in preview mode and says so.
-3. Optional: add the Google variables above.
+3. Optional: add the Google variables above, and `XAI_API_KEY` for voice pin drop.
 
 Notes:
 
@@ -222,6 +243,8 @@ flavors.
 | `POST /api/pins/:id/checkins` | One-tap check-in: `{ "availability": "in_stock" \| "limited" \| "out_of_stock", "carries"?: false }`. |
 | `GET /api/candidates` | Unverified leads, minus stores that already have a sighting. `meta` says where the data came from. `?fresh=1` waits for live data and answers 503 if there is none. |
 | `GET /api/geocode?q=` | Address lookup inside San Francisco through OpenStreetMap Nominatim, for deployments without a Google key. Only runs on an explicit search, is cached, and is limited to one upstream request per second. |
+| `GET /api/voice-parse` | `{ "enabled": boolean }`: whether this deployment has an xAI key. |
+| `POST /api/voice-parse` | `{ "transcript": string }` (up to 600 characters) → `{ transcript, extraction }`, the pin fields the note stated. 503 `NO_VOICE_KEY` without a key, 429 past 20 notes a minute per client, 502 if xAI fails. |
 | `GET /api/setup` | Creates or upgrades the schema. |
 
 Without a database, every write answers `503 { "code": "NO_DATABASE" }` rather than
