@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, BookOpen, CameraOff, ImagePlus, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, BookOpen, Camera, CameraOff, ImagePlus, RotateCcw, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { ZOOM_LEVELS, type Zoom } from "@/lib/bird/frame";
@@ -227,7 +227,11 @@ export default function BirdMode() {
       {live && camera.status !== "live" && (
         <div className="absolute inset-x-6 top-1/2 z-10 -translate-y-1/2">
           <div className="glass-solid mx-auto max-w-sm rounded-3xl p-5 text-center">
-            <CameraOff size={22} className="mx-auto text-accent-ink" />
+            {camera.status === "starting" ? (
+              <Camera size={22} className="mx-auto text-accent-ink" />
+            ) : (
+              <CameraOff size={22} className="mx-auto text-accent-ink" />
+            )}
             <p className="mt-2 text-sm text-ink">{CAMERA_MESSAGE[camera.status]}</p>
             {camera.status !== "starting" && camera.status !== "unavailable" && (
               <button
