@@ -9,25 +9,30 @@ import {
   LoaderCircle,
   LocateFixed,
   MapPin,
+  Mic,
   Radar,
   TriangleAlert,
   X,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useMemo, useState } from "react";
+import { useVoiceEnabled } from "@/hooks/useVoiceEnabled";
 import { categoryLabel } from "@/lib/candidates";
 import { FLAVORS, flavorByName } from "@/lib/flavors";
 import { isInSFBounds } from "@/lib/geo";
 import { neighborhoodAt } from "@/lib/neighborhoods";
 import type { LeadView } from "@/lib/pin-view";
 import { PRICE_TIERS } from "@/lib/pricing";
-import { bestScore, normalizeQuery } from "@/lib/search";
+import { bestScore, isDirectMatch, normalizeQuery } from "@/lib/search";
 import { STOCK_META, reportToFields } from "@/lib/status";
 import type { CheckInReport, LatLng, NewPin } from "@/lib/types";
 import { cx } from "@/lib/utils";
+import { applyVoiceToDraft, type HeardField, type VoiceDraftFields } from "@/lib/voice-draft";
+import type { VoiceExtraction } from "@/lib/voice-parse";
 import AddressAutocomplete, { type PlaceResult } from "./AddressAutocomplete";
 import AddressLookup from "./AddressLookup";
 import { FlavorPuck, IconButton, UnverifiedBadge } from "./ui";
+import VoiceNote from "./VoiceNote";
 
 export interface SightingDraft {
   name: string;
@@ -130,6 +135,10 @@ export default function AddPinSheet({
   const [locating, setLocating] = useState(false);
   const [locateFailed, setLocateFailed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const voiceEnabled = useVoiceEnabled();
+  const [heard, setHeard] = useState<HeardField[]>([]);
+  const [beforeVoice, setBeforeVoice] = useState<VoiceDraftFields | null>(null);
+  const [spokenStore, setSpokenStore] = useState<{ name: string; hint: string | null } | null>(null);
 
   const notCarried = status === "not_carried";
   const hood = location ? neighborhoodAt(location.lat, location.lng) : null;
@@ -152,6 +161,52 @@ export default function AddPinSheet({
       .slice(0, 5)
       .map((entry) => entry.view);
   }, [name, leads, mode, link.sourceRef]);
+
+  // Stores Zap knows that match the spoken name. With a street, only stores on it;
+  // without one, only when distance can rank them. Never picked automatically.
+  const voiceMatches = useMemo(() => {
+    if (!spokenStore || location || link.sourceRef) return [];
+    const query = normalizeQuery(spokenStore.name);
+    const street = spokenStore.hint ? normalizeQuery(spokenStore.hint) : null;
+    return leads
+      .filter((view) => isDirectMatch(bestScore(query, [view.lead.name])))
+      .filter((view) =>
+        street
+          ? normalizeQuery(`${view.lead.address ?? ""} ${view.hood ?? ""}`).includes(street)
+          : view.distanceMi !== null
+      )
+      .sort((a, b) => (a.distanceMi ?? 0) - (b.distanceMi ?? 0))
+      .slice(0, 3);
+  }, [spokenStore, location, link.sourceRef, leads]);
+
+  const unhear = (field: HeardField) => setHeard((current) => current.filter((entry) => entry !== field));
+
+  const fillFromVoice = (extraction: VoiceExtraction): HeardField[] => {
+    const current: VoiceDraftFields = { name, status, price, flavors, notes };
+    const result = applyVoiceToDraft(current, extraction, { linked: Boolean(link.sourceRef) });
+    setBeforeVoice(current);
+    setName(result.draft.name);
+    setStatus(result.draft.status);
+    setPrice(result.draft.price);
+    setFlavors(result.draft.flavors);
+    setNotes(result.draft.notes);
+    setHeard(result.heard);
+    setSpokenStore(extraction.name ? { name: extraction.name, hint: extraction.locationHint } : null);
+    return result.heard;
+  };
+
+  const undoVoice = () => {
+    if (beforeVoice) {
+      setName(beforeVoice.name);
+      setStatus(beforeVoice.status);
+      setPrice(beforeVoice.price);
+      setFlavors(beforeVoice.flavors);
+      setNotes(beforeVoice.notes);
+    }
+    setBeforeVoice(null);
+    setHeard([]);
+    setSpokenStore(null);
+  };
 
   const pickLead = (view: LeadView) => {
     setName(view.lead.name);
@@ -184,6 +239,7 @@ export default function AddPinSheet({
   };
 
   const toggleFlavor = (flavorName: string) => {
+    unhear("flavors");
     setFlavors((current) =>
       current.includes(flavorName)
         ? current.filter((entry) => entry !== flavorName)
@@ -266,6 +322,15 @@ export default function AddPinSheet({
         </header>
 
         <div className="thin-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto px-5 pb-4">
+          {voiceEnabled && mode === "new" && (
+            <VoiceNote
+              matches={voiceMatches}
+              onFill={fillFromVoice}
+              onUndo={undoVoice}
+              onPickMatch={pickLead}
+            />
+          )}
+
           {link.sourceRef && (
             <div className="flex items-center gap-2 rounded-xl border border-dashed border-ink-faint px-3 py-2 text-xs text-ink-dim">
               <Link2 size={13} className="flex-none" />
@@ -281,13 +346,14 @@ export default function AddPinSheet({
             </div>
           )}
 
-          <Field label="Store" htmlFor="pin-name">
+          <Field label="Store" htmlFor="pin-name" heard={heard.includes("name")}>
             <div className="relative">
               <input
                 id="pin-name"
                 className="input"
                 value={name}
                 onChange={(event) => {
+                  unhear("name");
                   setName(event.target.value);
                   setSuggestOpen(true);
                 }}
@@ -410,7 +476,7 @@ export default function AddPinSheet({
             </div>
           </Field>
 
-          <Field label="What did you see?">
+          <Field label="What did you see?" heard={heard.includes("status")}>
             <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Stock status">
               {STATUS_OPTIONS.map((option) => {
                 const selected = status === option.value;
@@ -421,7 +487,10 @@ export default function AddPinSheet({
                     type="button"
                     role="radio"
                     aria-checked={selected}
-                    onClick={() => setStatus(selected && allowNoStatus ? null : option.value)}
+                    onClick={() => {
+                      unhear("status");
+                      setStatus(selected && allowNoStatus ? null : option.value);
+                    }}
                     className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left transition-transform active:scale-[0.97]"
                     style={{
                       background: selected ? meta.wash : "var(--hover)",
@@ -454,7 +523,7 @@ export default function AddPinSheet({
             </p>
           ) : (
             <>
-              <Field label="Price per tin" optional>
+              <Field label="Price per tin" optional heard={heard.includes("price")}>
                 <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label="Price range">
                   {PRICE_TIERS.map((tier) => {
                     const selected = price === tier.range;
@@ -464,7 +533,10 @@ export default function AddPinSheet({
                         type="button"
                         role="radio"
                         aria-checked={selected}
-                        onClick={() => setPrice(selected ? "" : tier.range)}
+                        onClick={() => {
+                          unhear("price");
+                          setPrice(selected ? "" : tier.range);
+                        }}
                         className="tnum rounded-xl px-1 py-2.5 font-mono text-xs font-bold transition-transform active:scale-95"
                         style={{
                           color: tier.ink,
@@ -484,6 +556,7 @@ export default function AddPinSheet({
               <Field
                 label="Flavors on the shelf"
                 optional
+                heard={heard.includes("flavors")}
                 aside={flavors.length > 0 ? `${flavors.length} selected` : undefined}
               >
                 <div className="grid grid-cols-4 gap-x-1 gap-y-3 sm:grid-cols-6">
@@ -530,12 +603,15 @@ export default function AddPinSheet({
             </>
           )}
 
-          <Field label="Notes" optional htmlFor="pin-notes">
+          <Field label="Notes" optional htmlFor="pin-notes" heard={heard.includes("notes")}>
             <textarea
               id="pin-notes"
               className="input min-h-[72px] resize-none"
               value={notes}
-              onChange={(event) => setNotes(event.target.value)}
+              onChange={(event) => {
+                unhear("notes");
+                setNotes(event.target.value);
+              }}
               placeholder="Behind the counter, ask for 6mg, cash only…"
               maxLength={600}
               rows={2}
@@ -566,12 +642,15 @@ export default function AddPinSheet({
 function Field({
   label,
   optional = false,
+  heard = false,
   aside,
   htmlFor,
   children,
 }: {
   label: string;
   optional?: boolean;
+  /** Filled from a voice note and not yet touched by hand. */
+  heard?: boolean;
   aside?: string;
   htmlFor?: string;
   children: React.ReactNode;
@@ -582,7 +661,13 @@ function Field({
         <label htmlFor={htmlFor} className="eyebrow">
           {label}
         </label>
-        {optional && <span className="text-[10px] text-ink-faint">optional</span>}
+        {heard ? (
+          <span className="flex items-center gap-1 self-center rounded-full bg-press px-1.5 py-0.5 text-[10px] font-semibold text-accent-ink">
+            <Mic size={10} /> heard
+          </span>
+        ) : (
+          optional && <span className="text-[10px] text-ink-faint">optional</span>
+        )}
         {aside && <span className="ml-auto text-[11px] font-medium text-accent-ink">{aside}</span>}
       </div>
       {children}
