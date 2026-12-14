@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useAppMode } from "@/lib/bird/mode";
 import Splash from "./Splash";
 
 // The app is a live map driven by browser state (viewport, geolocation,
@@ -10,6 +11,11 @@ const ZapApp = dynamic(() => import("./ZapApp"), {
   loading: () => <Splash />,
 });
 
+const BirdMode = dynamic(() => import("./bird/BirdMode"), {
+  ssr: false,
+  loading: () => <Splash label="Waking the birds" />,
+});
+
 export default function AppLoader() {
-  return <ZapApp />;
+  return useAppMode() === "bird" ? <BirdMode /> : <ZapApp />;
 }

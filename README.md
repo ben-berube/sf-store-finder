@@ -110,6 +110,35 @@ waste a trip.
 The Scout Radar layer can be switched off: with the switch under the map on desktop, with the
 radar button on the map on phones.
 
+## Bird mode (Easter egg)
+
+Tap the ZAP sign five times in quick succession (each tap within 0.7 s of the last). Nothing
+happens on the first two taps; from the third a small bird says how many taps are left. On the
+fifth, the app turns into a bird identifier: a full-screen rear camera with 1×, 2× and 4×
+digital zoom, a shutter, and a photo picker for pictures taken with a real camera. "Zap" in the
+top bar, or five taps on the BIRD sign, goes back. The mode is remembered on the device, so a
+home-screen web app reopens where it was left.
+
+Each photo is sent to `POST /api/bird-id`, which asks Grok vision (`grok-4.7`) for the species,
+the field marks it can see, look-alikes that the photo does not rule out, and the age class:
+
+- Age is reported as a class, `juvenile`, `immature` or `adult` (with `first-year`, `breeding`,
+  `non-breeding` or `eclipse` plumage where it applies), with the visible cues behind it and a
+  confidence. Never an age in years: a photo shows plumage stage, not a birthday.
+- The server enforces this on the model's answer: a class with no visible cue becomes "Age
+  unclear", cues that state years, months or weeks are dropped, plumage words that don't fit
+  the class are removed, and a poor photo cannot give a high-confidence species.
+- Confidence is a label (high, medium, low) rather than a percentage, because a model's
+  percentages are not calibrated.
+
+Recent identifications are kept in a field log on the device (12 entries, small thumbnails).
+Photos are not stored on the server, and xAI is asked not to store them (`store: false`).
+Without `XAI_API_KEY`, bird mode still opens and says identification is offline.
+
+On iPhone the camera works in Safari and in the home-screen app (iOS 13.4 or newer). The
+camera is released when the app goes to the background and reopened when it comes back,
+because iOS freezes a backgrounded web app's camera.
+
 ## Getting started
 
 ```bash
@@ -137,6 +166,9 @@ explore the app:
 | `GOOGLE_PLACES_API_KEY` | no | Server-side key for lead discovery through Places Nearby Search (New). Falls back to the browser key. |
 | `GOOGLE_PLACES_DISCOVERY` | no | Set to `off` to never call Google Places for leads. |
 | `OVERPASS_API_URLS` | no | Comma-separated Overpass endpoints, to replace the default public mirrors. |
+| `XAI_API_KEY` | for bird ID | xAI API key, server only. Enables photo identification in bird mode. |
+| `XAI_BIRD_MODEL` | no | Vision model for bird ID. Defaults to `grok-4.7`. |
+| `XAI_BASE_URL` | no | xAI API base URL. Defaults to `https://api.x.ai/v1`. |
 
 After connecting a database, open `/api/setup` once. It creates the `pins` table if it is
 missing and applies the additive schema below. It is safe to run again.
@@ -169,7 +201,7 @@ Nothing changes for an existing deployment: same framework preset, same build co
    needs the dev dependencies, which Vercel installs by default.
 2. Add a Postgres database from the Storage tab, so that `POSTGRES_URL` is set, then open
    `/api/setup` once. Without it the deployment runs in preview mode and says so.
-3. Optional: add the Google variables above.
+3. Optional: add the Google variables above, and `XAI_API_KEY` for bird ID.
 
 Notes:
 
@@ -223,6 +255,8 @@ flavors.
 | `GET /api/candidates` | Unverified leads, minus stores that already have a sighting. `meta` says where the data came from. `?fresh=1` waits for live data and answers 503 if there is none. |
 | `GET /api/geocode?q=` | Address lookup inside San Francisco through OpenStreetMap Nominatim, for deployments without a Google key. Only runs on an explicit search, is cached, and is limited to one upstream request per second. |
 | `GET /api/setup` | Creates or upgrades the schema. |
+| `GET /api/bird-id` | `{ "enabled": boolean }`: whether bird ID is set up. |
+| `POST /api/bird-id` | `{ "photo": "data:image/jpeg;base64,…" }` (JPEG, PNG or WebP, under 4 MB) → `{ "result": { birdFound, species, alternatives, age, imageQuality, imageIssues } }`. 400 for a bad photo, 429 after 12 a minute per client, 502 when xAI fails, 503 `NO_BIRD_KEY` without a key. Allows itself 60 seconds. |
 
 Without a database, every write answers `503 { "code": "NO_DATABASE" }` rather than
 pretending to save.
@@ -270,6 +304,7 @@ the `@/` alias and swaps two modules for stand-ins:
 | `tests/api-pins.test.ts` | Preview mode and its 503s, the legacy table (read-only and migrated), create, update, check-in, delete, validation |
 | `tests/api-candidates.test.ts` | Live, cached and fallback leads, mirror failover and backoff, exclusion of verified stores, that leads carry only factual fields, that the snapshot is labeled and dated |
 | `tests/api-geocode.test.ts` | Validation, SF-only results, caching, rate limiting |
+| `tests/api-bird-id.test.ts`, `bird-mode.test.ts` | The bird-ID request to xAI, its errors and rate limit, the age honesty rules, the Easter egg tap run, photo framing and zoom, age labels, the field log |
 | `tests/candidates.test.ts`, `sightings.test.ts`, `search.test.ts`, `osm-seed-script.test.ts` | Lead merging and dedupe, Google Places discovery, flavor, price and stock rules, input validation, sample data, search ranking, the snapshot script |
 
 ## Data and attribution
@@ -288,13 +323,15 @@ the `@/` alias and swaps two modules for stand-ins:
 ## Project layout
 
 ```
-src/app/api/            route handlers (pins, check-ins, candidates, geocode, setup)
+src/app/api/            route handlers (pins, check-ins, candidates, geocode, setup, bird-id)
 src/lib/solar/          sun position, elevation to t, the theme function, the live clock
 src/lib/                flavors, pricing, status, validation, dedupe, geo
-src/lib/server/         Postgres queries, Overpass, Nominatim and Google Places clients
+src/lib/server/         Postgres queries, Overpass, Nominatim, Google Places and xAI clients
 src/hooks/              solar clock, pins store (optimistic), leads, geolocation
 src/components/         HUD: solar dial, flavor vault, price pulse, lists, panels, palette, sheet
 src/components/map/     canvas map engine, Google Maps view, markers
+src/components/bird/    bird mode: secret sign, camera, result card, field log
+src/lib/bird/           app mode, tap run, framing, bird-ID types and labels
 scripts/                pre-paint script bundler, basemap builder, snapshot refresher, test hooks
 tests/                  unit tests; tests/support holds the stand-ins
 ```

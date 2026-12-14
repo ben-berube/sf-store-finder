@@ -43,6 +43,7 @@ import { STOCK_META, isNotCarried, stockKey } from "@/lib/status";
 import type { CheckInReport, LatLng, NewPin, Pin } from "@/lib/types";
 import { cx } from "@/lib/utils";
 import AddPinSheet, { EMPTY_DRAFT, type SightingDraft } from "./AddPinSheet";
+import SecretSign from "./bird/SecretSign";
 import BrowsePanel, { type BrowseTab } from "./BrowsePanel";
 import CommandPalette, { type PaletteAction } from "./CommandPalette";
 import { Celebration, Toasts } from "./Feedback";
@@ -711,7 +712,9 @@ function RadarShell({
 
   const brand = desktop ? (
     <div className="flex items-center gap-2.5">
-      <span className="sign text-[34px] leading-none">ZAP</span>
+      <SecretSign to="bird" className="sign text-[34px] leading-none">
+        ZAP
+      </SecretSign>
       <span className="min-w-0">
         <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-dim">
           SF Zyn Radar
@@ -724,7 +727,9 @@ function RadarShell({
     </div>
   ) : (
     <div className="flex items-center gap-1.5" title={dataStatus}>
-      <span className="sign text-[26px] leading-none">ZAP</span>
+      <SecretSign to="bird" className="sign text-[26px] leading-none">
+        ZAP
+      </SecretSign>
       {statusDot}
       <span className="sr-only">SF Zyn Radar. {dataStatus}</span>
     </div>
