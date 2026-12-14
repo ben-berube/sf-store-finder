@@ -30,6 +30,10 @@ export interface Pin {
   category?: string | null;
   /** Provenance of the lead this sighting verified, e.g. `osm:node/123`. */
   source_ref?: string | null;
+  /** The scout who dropped this pin. Null for pins from before scout accounts. */
+  scout_id?: string | null;
+  /** That scout's handle, joined in by the API. */
+  scout_handle?: string | null;
 
   /** Client-side only: bundled sample data, never real stock. */
   sample?: boolean;
@@ -59,6 +63,9 @@ export interface CheckIn {
   availability: Availability;
   carries?: boolean | null;
   created_at: string;
+  /** Who checked in. Null for check-ins from before scout accounts. */
+  scout_id?: string | null;
+  scout_handle?: string | null;
   sample?: boolean;
 }
 

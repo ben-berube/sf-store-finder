@@ -3,6 +3,7 @@ import { errorMessage, hasDatabase } from "@/lib/db";
 import { buildSamplePins } from "@/lib/sample-pins";
 import { insertPin, listPins } from "@/lib/server/pins-repo";
 import { noDatabaseResponse } from "@/lib/server/responses";
+import { optionalScout } from "@/lib/server/scouts-repo";
 import { PINS_SOURCE_HEADER, type NewPin, type PinsSource } from "@/lib/types";
 import { parsePinInput, readJson } from "@/lib/validation";
 
@@ -45,7 +46,8 @@ export async function POST(request: NextRequest) {
   if (!hasDatabase()) return noDatabaseResponse();
 
   try {
-    const pin = await insertPin(parsed.value as NewPin);
+    const scout = await optionalScout(request);
+    const pin = await insertPin(parsed.value as NewPin, scout?.id ?? null);
     return NextResponse.json(pin, { status: 201 });
   } catch (error: unknown) {
     return NextResponse.json({ error: errorMessage(error) }, { status: 500 });

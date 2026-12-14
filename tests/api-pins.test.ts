@@ -239,6 +239,7 @@ describe("a database that predates the redesign, migrated on first write", () =>
       "carries",
       "category",
       "source_ref",
+      "scout_id",
     ]);
 
     const legacy = (await list()).find((pin) => pin.id === legacyId);
@@ -290,8 +291,16 @@ describe("pins API on Postgres", () => {
       "carries",
       "category",
       "source_ref",
+      "scout_id",
     ]);
-    assert.deepEqual(await columnsOf("pin_checkins"), ["id", "pin_id", "availability", "carries", "created_at"]);
+    assert.deepEqual(await columnsOf("pin_checkins"), [
+      "id",
+      "pin_id",
+      "availability",
+      "carries",
+      "created_at",
+      "scout_id",
+    ]);
     assert.deepEqual(await list(), []);
   });
 
