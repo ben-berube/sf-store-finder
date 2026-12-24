@@ -28,11 +28,23 @@ async function withAdditiveSchema<T>(run: () => Promise<T>, legacy: () => Promis
 }
 
 export async function listPins(): Promise<Pin[]> {
-  const { rows } = await sql`SELECT * FROM pins ORDER BY created_at DESC`;
-  return rows as Pin[];
+  return withAdditiveSchema(
+    async () => {
+      const { rows } = await sql`
+        SELECT p.*, s.handle AS scout_handle
+        FROM pins p LEFT JOIN scouts s ON s.id = p.scout_id
+        ORDER BY p.created_at DESC
+      `;
+      return rows as Pin[];
+    },
+    async () => {
+      const { rows } = await sql`SELECT * FROM pins ORDER BY created_at DESC`;
+      return rows as Pin[];
+    }
+  );
 }
 
-export async function insertPin(pin: NewPin): Promise<Pin> {
+export async function insertPin(pin: NewPin, scoutId: string | null = null): Promise<Pin> {
   const availability = pin.availability ?? null;
   return withAdditiveSchema(
     async () => {
@@ -40,7 +52,7 @@ export async function insertPin(pin: NewPin): Promise<Pin> {
         WITH inserted AS (
           INSERT INTO pins (
             name, address, lat, lng, price, availability, flavors, notes,
-            carries, category, source_ref, last_verified_at
+            carries, category, source_ref, last_verified_at, scout_id
           )
           VALUES (
             ${pin.name},
@@ -54,17 +66,19 @@ export async function insertPin(pin: NewPin): Promise<Pin> {
             ${pin.carries ?? null}::boolean,
             ${pin.category ?? null},
             ${pin.source_ref ?? null},
-            CASE WHEN ${availability}::text IS NULL THEN NULL ELSE now() END
+            CASE WHEN ${availability}::text IS NULL THEN NULL ELSE now() END,
+            ${scoutId}::uuid
           )
           RETURNING *
         ),
         logged AS (
-          INSERT INTO pin_checkins (pin_id, availability, carries, created_at)
-          SELECT id, availability, carries, created_at FROM inserted
+          INSERT INTO pin_checkins (pin_id, availability, carries, created_at, scout_id)
+          SELECT id, availability, carries, created_at, scout_id FROM inserted
           WHERE availability IS NOT NULL
           RETURNING id
         )
-        SELECT * FROM inserted
+        SELECT inserted.*, (SELECT handle FROM scouts WHERE id = inserted.scout_id) AS scout_handle
+        FROM inserted
       `;
       return rows[0] as Pin;
     },
@@ -93,7 +107,11 @@ export async function insertPin(pin: NewPin): Promise<Pin> {
  * additive columns keep their stored value when the payload omits them. A
  * change of availability is recorded in the check-in history.
  */
-export async function updatePin(id: string, pin: PinInput): Promise<Pin | null> {
+export async function updatePin(
+  id: string,
+  pin: PinInput,
+  scoutId: string | null = null
+): Promise<Pin | null> {
   const availability = pin.availability ?? null;
   const lat = pin.lat ?? null;
   const lng = pin.lng ?? null;
@@ -129,14 +147,15 @@ export async function updatePin(id: string, pin: PinInput): Promise<Pin | null> 
           RETURNING *
         ),
         logged AS (
-          INSERT INTO pin_checkins (pin_id, availability, carries)
-          SELECT u.id, u.availability, u.carries
+          INSERT INTO pin_checkins (pin_id, availability, carries, scout_id)
+          SELECT u.id, u.availability, u.carries, ${scoutId}::uuid
           FROM updated u, previous p
           WHERE u.availability IS NOT NULL
             AND u.availability IS DISTINCT FROM p.availability
           RETURNING id
         )
-        SELECT * FROM updated
+        SELECT updated.*, (SELECT handle FROM scouts WHERE id = updated.scout_id) AS scout_handle
+        FROM updated
       `;
       return (rows[0] as Pin | undefined) ?? null;
     },
@@ -168,10 +187,11 @@ export async function listCheckins(pinId: string, limit = 20): Promise<CheckIn[]
   return withAdditiveSchema(
     async () => {
       const { rows } = await sql`
-        SELECT id, pin_id, availability, carries, created_at
-        FROM pin_checkins
-        WHERE pin_id = ${pinId}
-        ORDER BY created_at DESC
+        SELECT c.id, c.pin_id, c.availability, c.carries, c.created_at, c.scout_id,
+          s.handle AS scout_handle
+        FROM pin_checkins c LEFT JOIN scouts s ON s.id = c.scout_id
+        WHERE c.pin_id = ${pinId}
+        ORDER BY c.created_at DESC
         LIMIT ${limit}
       `;
       return rows as CheckIn[];
@@ -193,7 +213,8 @@ export interface CheckInResult {
 export async function addCheckin(
   pinId: string,
   availability: Availability,
-  carries: boolean | null
+  carries: boolean | null,
+  scoutId: string | null = null
 ): Promise<CheckInResult | null> {
   return withAdditiveSchema(
     async () => {
@@ -207,13 +228,21 @@ export async function addCheckin(
           RETURNING *
         ),
         logged AS (
-          INSERT INTO pin_checkins (pin_id, availability, carries)
-          SELECT id, availability, ${carries}::boolean FROM updated
-          RETURNING id, pin_id, availability, carries, created_at
+          INSERT INTO pin_checkins (pin_id, availability, carries, scout_id)
+          SELECT id, availability, ${carries}::boolean, ${scoutId}::uuid FROM updated
+          RETURNING id, pin_id, availability, carries, created_at, scout_id
+        ),
+        credited AS (
+          SELECT updated.*, s.handle AS scout_handle
+          FROM updated LEFT JOIN scouts s ON s.id = updated.scout_id
+        ),
+        credited_checkin AS (
+          SELECT logged.*, s.handle AS scout_handle
+          FROM logged LEFT JOIN scouts s ON s.id = logged.scout_id
         )
         SELECT
-          (SELECT row_to_json(updated) FROM updated) AS pin,
-          (SELECT row_to_json(logged) FROM logged) AS checkin
+          (SELECT row_to_json(credited) FROM credited) AS pin,
+          (SELECT row_to_json(credited_checkin) FROM credited_checkin) AS checkin
       `;
       const row = rows[0] as { pin: Pin | null; checkin: CheckIn | null } | undefined;
       return row?.pin ? { pin: row.pin, checkin: row.checkin } : null;

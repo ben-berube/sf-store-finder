@@ -1073,3 +1073,33 @@ button:active > .puck {
     animation: none !important;
   }
 }
+
+/* ── Zyn Wrapped: a night sky, painted with the midnight tokens scoped to it ── */
+
+.night-sky {
+  background:
+    radial-gradient(120% 80% at 85% -10%, color-mix(in oklab, var(--accent) 24%, transparent), transparent 60%),
+    radial-gradient(90% 70% at 0% 110%, color-mix(in oklab, var(--gate) 20%, transparent), transparent 65%),
+    var(--bg);
+}
+
+.star-twinkle {
+  animation: star-twinkle 3.8s ease-in-out infinite;
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-twinkle {
+    animation: none;
+    opacity: 0.6;
+  }
+}

@@ -15,6 +15,9 @@ import {
   Radar,
   RotateCcw,
   Search,
+  Sparkles,
+  UserRound,
+  Users,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
@@ -24,9 +27,12 @@ import { useMediaQuery, useViewportSize } from "@/hooks/useMediaQuery";
 import { useNow } from "@/hooks/useNow";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { usePins } from "@/hooks/usePins";
+import { useScout } from "@/hooks/useScout";
 import { useToasts } from "@/hooks/useToasts";
+import { useVisits, type VisitOutcome } from "@/hooks/useVisits";
 import { leadSourceSummary } from "@/lib/candidates";
 import { FLAVORS, flavorAccent, hasFlavor, parseFlavors, type FlavorTheme } from "@/lib/flavors";
+import { normalizeGroupCode } from "@/lib/groups";
 import { neighborhoodAt, neighborhoodByName } from "@/lib/neighborhoods";
 import {
   sortPinViews,
@@ -42,6 +48,8 @@ import { solar } from "@/lib/solar/store";
 import { STOCK_META, isNotCarried, stockKey } from "@/lib/status";
 import type { CheckInReport, LatLng, NewPin, Pin } from "@/lib/types";
 import { cx } from "@/lib/utils";
+import { formatMiles } from "@/lib/walks";
+import { wrappedWindow } from "@/lib/wrapped";
 import AddPinSheet, { EMPTY_DRAFT, type SightingDraft } from "./AddPinSheet";
 import SecretSign from "./bird/SecretSign";
 import BrowsePanel, { type BrowseTab } from "./BrowsePanel";
@@ -57,7 +65,10 @@ import GoogleMapView from "./map/GoogleMapView";
 import MapBoundary from "./map/MapBoundary";
 import RadarMap from "./map/RadarMap";
 import type { MapHandle, MapPadding, Selection } from "./map/types";
+import ScoutButton from "./ScoutButton";
+import ScoutHub, { type HubTab } from "./ScoutHub";
 import { Kbd } from "./ui";
+import WrappedPlayer from "./WrappedPlayer";
 
 const GOOGLE_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "";
 
@@ -79,6 +90,16 @@ interface SheetState {
   initial: SightingDraft;
   pinId?: string;
   allowNoStatus: boolean;
+}
+
+interface HubState {
+  tab: HubTab;
+  groupCode: string | null;
+}
+
+function awayText(meters: number): string {
+  const feet = meters * 3.281;
+  return feet < 1000 ? `${Math.round(feet / 10) * 10} ft` : `${formatMiles(meters / 1609.344)} mi`;
 }
 
 export default function ZapApp() {
@@ -119,6 +140,9 @@ function RadarShell({
   const store = usePins(notify);
   const candidates = useCandidates(store.pins);
   const geo = useGeolocation();
+  const visits = useVisits();
+  const scout = useScout();
+  const meId = scout.status === "ready" ? scout.scout.id : null;
   const now = useNow();
   const desktop = useMediaQuery("(min-width: 1024px)");
   const viewport = useViewportSize();
@@ -140,6 +164,8 @@ function RadarShell({
   const [snap, setSnap] = useState<DrawerSnap>("peek");
   const [legendOpen, setLegendOpen] = useState(false);
   const [burst, setBurst] = useState(0);
+  const [hub, setHub] = useState<HubState | null>(null);
+  const [wrappedYear, setWrappedYear] = useState<number | null>(null);
   const mapRef = useRef<MapHandle>(null);
   const sheetKey = useRef(0);
 
@@ -150,6 +176,22 @@ function RadarShell({
   useEffect(() => {
     solar.setAccent(flavorAccent(flavor));
   }, [flavor]);
+
+  // Each fix is a candidate trip start, so the walk to the next store can be measured.
+  const { noteFix } = visits;
+  useEffect(() => {
+    if (geo.location) noteFix(geo.location);
+  }, [geo.location, noteFix]);
+
+  // A home-screen app resumes rather than reloads, so pick up a fresh fix when it comes back.
+  const refreshFix = useEffectEvent(() => {
+    if (document.visibilityState === "visible" && geo.status === "ready") void geo.request();
+  });
+  useEffect(() => {
+    const listener = () => refreshFix();
+    document.addEventListener("visibilitychange", listener);
+    return () => document.removeEventListener("visibilitychange", listener);
+  }, []);
 
   // ── Derived data ───────────────────────────────────────────────────────────
 
@@ -375,6 +417,34 @@ function RadarShell({
     setPlacing(false);
   }, []);
 
+  const announceVisit = (outcome: VisitOutcome, explainMisses: boolean) => {
+    switch (outcome.kind) {
+      case "recorded": {
+        const { visit } = outcome;
+        const walk = visit.walk_status === "counted" ? ` · ${formatMiles(visit.miles)} mi walked` : "";
+        notify(
+          visit.points > 0
+            ? `Visit logged: +${visit.points} pts${walk}.`
+            : `Visit logged${walk}. Points for this store already counted today.`,
+          "success"
+        );
+        return;
+      }
+      case "not_at_store":
+        if (explainMisses) notify(`No visit points: you look about ${awayText(outcome.metersAway)} from the store.`, "info");
+        return;
+      case "no_location":
+        if (explainMisses) notify("Allow location at the store to earn visit points and log your miles.", "info");
+        return;
+      case "unavailable":
+        return;
+      default: {
+        const unreachable: never = outcome;
+        return unreachable;
+      }
+    }
+  };
+
   const submitSheet = async (input: NewPin): Promise<boolean> => {
     if (!sheet) return false;
     if (sheet.mode === "edit" && sheet.pinId) {
@@ -386,6 +456,8 @@ function RadarShell({
     }
     const saved = await store.addPin(input);
     if (!saved) return false;
+    // Only when location is already allowed, so dropping a pin never prompts for it.
+    if (geo.status === "ready") void visits.record(saved, "pin").then((outcome) => announceVisit(outcome, false));
     closeSheet();
     setTab("sightings");
     setSelection({ kind: "pin", id: saved.id });
@@ -405,6 +477,9 @@ function RadarShell({
   const checkIn = async (view: PinView, report: CheckInReport) => {
     const ok = await store.checkIn(view.pin.id, report);
     if (!ok) return;
+    if (!store.preview && !view.pin.sample && !view.pin.local) {
+      void visits.record(view.pin, "checkin").then((outcome) => announceVisit(outcome, true));
+    }
     if (report === "in_stock") setBurst((value) => value + 1);
     const label = report === "not_carried" ? "Doesn't carry" : STOCK_META[report].label;
     notify(
@@ -466,21 +541,43 @@ function RadarShell({
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
   }, [sharedPinId]);
 
+  // ── Invite link: ?group=<code> opens the hub ready to join ─────────────────
+
+  const openInvite = useEffectEvent(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("group")) return;
+    const code = normalizeGroupCode(url.searchParams.get("group") ?? "");
+    url.searchParams.delete("group");
+    window.history.replaceState(window.history.state, "", url);
+    if (code) setHub({ tab: "groups", groupCode: code });
+  });
+
+  useEffect(() => {
+    openInvite();
+  }, []);
+
+  const openHub = useCallback((tab: HubTab = "you") => {
+    setHub({ tab, groupCode: null });
+    setPaletteOpen(false);
+  }, []);
+
   // ── Keyboard ───────────────────────────────────────────────────────────────
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (wrappedYear !== null) return;
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
       setPaletteOpen((open) => !open);
       return;
     }
-    if (event.key === "/" && !isTyping(event.target) && !sheet) {
+    if (event.key === "/" && !isTyping(event.target) && !sheet && !hub) {
       event.preventDefault();
       setPaletteOpen(true);
       return;
     }
     if (event.key === "Escape") {
       if (paletteOpen) setPaletteOpen(false);
+      else if (hub) setHub(null);
       else if (placing) setPlacing(false);
       else if (sheet) closeSheet();
       else if (selection) setSelection(null);
@@ -501,6 +598,36 @@ function RadarShell({
       keywords: "add new sighting report",
       icon: <Plus size={16} />,
       run: openNewSheet,
+    },
+    {
+      id: "profile",
+      title: "Your scout profile and miles",
+      hint: "No sign-in: your handle lives on this device",
+      keywords: "account handle rename miles walked points",
+      icon: <UserRound size={16} />,
+      run: () => openHub("you"),
+    },
+    {
+      id: "groups",
+      title: "Zyn groups",
+      hint: "Join or start a group and climb the leaderboard",
+      keywords: "group join leaderboard points rank",
+      icon: <Users size={16} />,
+      run: () => openHub("groups"),
+    },
+    {
+      id: "wrapped",
+      title: "Zyn Wrapped",
+      hint: "Your year as flavor constellations",
+      keywords: "year review constellation stars",
+      icon: <Sparkles size={16} />,
+      run: () => {
+        const season = wrappedWindow(Date.now());
+        if (season.open && !store.preview) {
+          setPaletteOpen(false);
+          setWrappedYear(season.year);
+        } else openHub("wrapped");
+      },
     },
     {
       id: "scout",
@@ -668,6 +795,11 @@ function RadarShell({
       onCheckIn={(report) => void checkIn(selectedView, report)}
       onEdit={() => editPin(selectedView.pin)}
       onDelete={() => void removePin(selectedView)}
+      meId={meId}
+      visit={visits.lastVisit?.pin_id === selectedView.pin.id ? visits.lastVisit : null}
+      onLogBought={(flavors) =>
+        visits.lastVisit ? visits.logBought(visits.lastVisit.id, flavors) : Promise.resolve(false)
+      }
     />
   ) : selectedLead ? (
     <LeadDetail
@@ -808,6 +940,29 @@ function RadarShell({
         )}
       </AnimatePresence>
 
+      <AnimatePresence>
+        {hub && (
+          <ScoutHub
+            key="hub"
+            initialTab={hub.tab}
+            pendingGroupCode={hub.groupCode}
+            onPendingGroupHandled={() => setHub((current) => (current ? { ...current, groupCode: null } : current))}
+            version={visits.version}
+            preview={store.preview}
+            fullscreen={!desktop}
+            notify={notify}
+            onClose={() => setHub(null)}
+            onPlayWrapped={setWrappedYear}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {wrappedYear !== null && (
+          <WrappedPlayer key="wrapped" year={wrappedYear} onClose={() => setWrappedYear(null)} />
+        )}
+      </AnimatePresence>
+
       {burst > 0 && <Celebration key={burst} />}
       <Toasts toasts={toasts} onDismiss={dismiss} top={desktop ? null : MOBILE_HEADER + 14} />
     </>
@@ -855,7 +1010,8 @@ function RadarShell({
             </button>
           </div>
           <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto px-4 pb-4">{browse}</div>
-          <div className="border-t border-line px-4 pb-4 pt-3">
+          <div className="space-y-2 border-t border-line px-4 pb-4 pt-3">
+            <ScoutButton wide onClick={() => openHub()} />
             <button
               type="button"
               onClick={openNewSheet}
@@ -955,6 +1111,7 @@ function RadarShell({
             >
               <Search size={17} className="text-accent-ink" />
             </button>
+            <ScoutButton onClick={() => openHub()} />
           </div>
           <div className="mt-2 px-2">
             <SolarModePills />

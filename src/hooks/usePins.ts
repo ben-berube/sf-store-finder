@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { scoutHeaders } from "@/lib/scout-client";
 import { reportToFields } from "@/lib/status";
 import { readStored, writeStored } from "@/lib/storage";
 import {
@@ -196,7 +197,7 @@ export function usePins(notify: Notify): PinsStore {
       try {
         const response = await fetch("/api/pins", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...(await scoutHeaders()) },
           body: JSON.stringify(input),
         });
         if (!response.ok) throw new Error(await readError(response));
@@ -230,7 +231,7 @@ export function usePins(notify: Notify): PinsStore {
       try {
         const response = await fetch(`/api/pins/${id}`, {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...(await scoutHeaders()) },
           body: JSON.stringify(input),
         });
         if (!response.ok) throw new Error(await readError(response));
@@ -283,7 +284,7 @@ export function usePins(notify: Notify): PinsStore {
       try {
         const response = await fetch(`/api/pins/${id}/checkins`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...(await scoutHeaders()) },
           body: JSON.stringify(fields),
         });
         if (!response.ok) throw new Error(await readError(response));

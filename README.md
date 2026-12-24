@@ -128,6 +128,78 @@ Market, they had cool mint and citrus 6mg, about seven bucks" and the form fills
 The Scout Radar layer can be switched off: with the switch under the map on desktop, with the
 radar button on the map on phones.
 
+## Scouts, miles, Zyn groups and Wrapped
+
+### Scout accounts, no sign-in
+
+The first time someone drops a pin, checks in or opens the scout hub (the monogram button in
+the header), the server creates a **scout**: a random SF-flavored handle such as
+"Foggy Sea Lion 27" and a device key. The key lives in the browser's `localStorage` and is
+sent as `Authorization: Bearer zap_…`; the database stores only its SHA-256 hash. There is no
+email and no password. The handle can be renamed (3–24 characters, unique, case-insensitive).
+
+Every new pin and every check-in is credited to its scout, and the app shows who: "Pinned by
+Foggy Sea Lion 27 · 2h ago" on the store, "· by …" on each stock check and in the list.
+Editing a pin credits the editor's check-in but leaves the pin with the scout who dropped it.
+Rows from before accounts read "Pinned before scout accounts"; sample rows say they have no
+scout.
+
+On iPhone, Safari and the home-screen app keep separate storage, so each starts as its own
+scout. The hub's "Use Zap on another device" copies the key, and pasting it on the other side
+makes both the same scout.
+
+### Visits, points and miles
+
+A check-in or a new pin becomes a **visit** when the phone is at the store: within 150 m,
+plus the GPS accuracy (counted up to 100 m). The location is read once, at the tap, and only
+when location access is allowed. Visits are private to the scout.
+
+**Points:** 10 for the first visit to a store each SF day, +5 the first time ever at that
+store, +10 when the visit is a new pin the scout dropped there in the last 15 minutes. Repeat
+visits the same day log the walk and earn nothing; a unique index enforces this even for double
+taps.
+
+**Miles walked** are an estimate, and the hub says so ("How we measure"):
+
+1. Zap remembers, on the device only, where the current trip started: the first location
+   fix after opening the app, or the last store visited.
+2. At the next visit, the straight-line distance from that start to the store is multiplied
+   by 4/π ≈ 1.27, the average ratio of walking distance on a street grid to the crow-flies
+   distance.
+3. A leg counts only if the start is under 2 hours old, the leg is at most 3 miles, and the
+   implied pace is at most 4.5 mph. Otherwise it is logged as a drive, too far or too old,
+   and adds 0 miles.
+
+Only the resulting miles and that status are stored, never the start point. Totals are summed
+by the SF calendar: today, this week (from Monday) and this year. Browsers cannot track a walk
+in the background, so this measures the trip, not the steps.
+
+### Zyn groups
+
+Anyone can start a group (a unique name) or join one, from the list or with its 6-character
+join code. Invite links (`/?group=CODE`) open the hub ready to join; because iOS opens links in
+Safari rather than in the home-screen app, the code is also shown large enough to type. A
+scout can be in up to 5 groups.
+
+A group's score is the sum of its members' points from visits made after they joined, and
+groups are ranked by score. The group page shows the leaderboard, the next tier (Loose Pouch,
+Fresh Tin, Tin Stack, Mint Condition, Fog Legends, Celestial) and a "Rewards: coming later"
+placeholder. Rewards are not built.
+
+### Zyn Wrapped
+
+From December 1 to January 31 the hub offers the year's Wrapped: a full-screen story, tap or
+arrow keys to advance. Each month with visits is a constellation: one star per store visited,
+placed where the store is in the city, colored by the flavor logged there (white if none), and
+joined in visit order. Flavors come from "What did you buy?" on the visit card after a
+check-in. That answer is stored on the visit only and never changes the store's flavors.
+
+Each month also gets one short story about a visit, **invented** and badged
+"Made-up story · fiction". With `XAI_API_KEY` set, Grok writes them server-side from the month,
+the store's name, the neighborhood, the time of day and the flavors. The prompt and a filter
+keep prices, stock and claims about the store out of them; anything that fails the filter, or
+any Grok error, falls back to a built-in template. Stories are cached per month.
+
 ## Bird mode (Easter egg)
 
 Tap the ZAP sign five times in quick succession (each tap within 0.7 s of the last). Nothing
@@ -184,9 +256,10 @@ explore the app:
 | `GOOGLE_PLACES_API_KEY` | no | Server-side key for lead discovery through Places Nearby Search (New). Falls back to the browser key. |
 | `GOOGLE_PLACES_DISCOVERY` | no | Set to `off` to never call Google Places for leads. |
 | `OVERPASS_API_URLS` | no | Comma-separated Overpass endpoints, to replace the default public mirrors. |
-| `XAI_API_KEY` | for bird ID and voice notes | xAI API key, server only. Enables photo identification in bird mode and voice pin drop. Without it both are hidden. |
+| `XAI_API_KEY` | for bird ID and voice notes | xAI API key, server only. Enables photo identification in bird mode and voice pin drop, and lets Grok write the made-up Wrapped stories. Without it bird ID and voice notes are hidden and stories come from templates. |
 | `XAI_BIRD_MODEL` | no | Vision model for bird ID. Defaults to `grok-4.7`. |
 | `XAI_VOICE_MODEL` | no | Model for voice notes. Defaults to `grok-4.7`. |
+| `XAI_STORY_MODEL` | no | Model for the Wrapped stories. Defaults to `grok-4.7`. |
 | `XAI_BASE_URL` | no | xAI API base URL. Defaults to `https://api.x.ai/v1`. |
 
 After connecting a database, open `/api/setup` once. It creates the `pins` table if it is
@@ -220,7 +293,7 @@ Nothing changes for an existing deployment: same framework preset, same build co
    needs the dev dependencies, which Vercel installs by default.
 2. Add a Postgres database from the Storage tab, so that `POSTGRES_URL` is set, then open
    `/api/setup` once. Without it the deployment runs in preview mode and says so.
-3. Optional: add the Google variables above, and `XAI_API_KEY` for bird ID and voice pin drop.
+3. Optional: add the Google variables above, and `XAI_API_KEY` for bird ID, voice pin drop and Grok-written Wrapped stories.
 
 Notes:
 
@@ -261,6 +334,23 @@ original queries on the original columns. In that case there is no check-in hist
 original `availability` check constraint is untouched. Such a report never stores a price or
 flavors.
 
+Scout accounts, visits, groups and Wrapped add their own tables and one nullable column each
+on `pins` and `pin_checkins` (`/api/setup` creates them, and so does the first request that
+needs them):
+
+```sql
+CREATE TABLE IF NOT EXISTS scouts (id UUID PRIMARY KEY, handle TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, created_at, last_seen_at);
+ALTER TABLE pins ADD COLUMN IF NOT EXISTS scout_id UUID REFERENCES scouts(id) ON DELETE SET NULL;
+ALTER TABLE pin_checkins ADD COLUMN IF NOT EXISTS scout_id UUID REFERENCES scouts(id) ON DELETE SET NULL;
+CREATE TABLE IF NOT EXISTS visits (id, scout_id, pin_id, store_name, store_lat, store_lng, kind, miles, walk_status, points, flavors, sf_day, created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS visits_points_once_idx ON visits (scout_id, pin_id, sf_day) WHERE points > 0;
+CREATE TABLE IF NOT EXISTS zyn_groups (id, name, code UNIQUE, created_by, created_at);
+CREATE TABLE IF NOT EXISTS group_members (group_id, scout_id, joined_at, PRIMARY KEY (group_id, scout_id));
+CREATE TABLE IF NOT EXISTS wrapped_stories (scout_id, year, month, visit_id, story, source, created_at, PRIMARY KEY (scout_id, year, month));
+```
+
+The full definitions are in `src/lib/db.ts`.
+
 ## API
 
 | Route | Notes |
@@ -276,6 +366,19 @@ flavors.
 | `GET /api/voice-parse` | `{ "enabled": boolean }`: whether this deployment has an xAI key. |
 | `POST /api/voice-parse` | `{ "transcript": string }` (up to 600 characters) → `{ transcript, extraction }`, the pin fields the note stated. 503 `NO_VOICE_KEY` without a key, 429 past 20 notes a minute per client, 502 if xAI fails. |
 | `GET /api/setup` | Creates or upgrades the schema. |
+| `POST /api/scouts` | Creates a scout; answers `{ scout, token }` once. Limited to 20 per hour per address. |
+| `GET` / `PATCH /api/scouts/me` | The scout with points, visits, stores, miles (day, week, year, last 7 days) and recent visits / rename: `{ "handle": "…" }`. |
+| `POST /api/visits` | `{ pin_id, kind: "checkin" \| "pin", position: { lat, lng, accuracy }, trip_start? }`. `422 NOT_AT_STORE` with `meters_away` when the phone is not at the store. |
+| `PATCH /api/visits/:id` | `{ "flavors": [...] }`: what the scout bought, for Wrapped only. |
+| `GET` / `POST /api/groups` | Groups ranked by points, `?q=` searches names and codes / create `{ "name": "…" }` (the creator joins). |
+| `GET /api/groups/:id` | Group with its rank and leaderboard. |
+| `POST /api/groups/join` | `{ "id" }` or `{ "code" }`. |
+| `DELETE /api/groups/:id/members/me` | Leave a group. |
+| `GET /api/wrapped?year=` | The scout's Wrapped: months, constellations, flavors, cached stories. |
+| `POST /api/wrapped/stories` | Writes any missing made-up stories (Grok or template) and returns them with their label. |
+
+Every scout route needs the device key; without it they answer `401 { "code": "NO_SCOUT" }`.
+`POST /api/pins` and check-ins accept the key and credit the scout, and still work without it.
 | `GET /api/bird-id` | `{ "enabled": boolean }`: whether bird ID is set up. |
 | `POST /api/bird-id` | `{ "photo": "data:image/jpeg;base64,…" }` (JPEG, PNG or WebP, under 4 MB) → `{ "result": { birdFound, species, alternatives, age, imageQuality, imageIssues } }`. 400 for a bad photo, 429 after 12 a minute per client, 502 when xAI fails, 503 `NO_BIRD_KEY` without a key. Allows itself 60 seconds. |
 
@@ -325,6 +428,8 @@ the `@/` alias and swaps two modules for stand-ins:
 | `tests/api-pins.test.ts` | Preview mode and its 503s, the legacy table (read-only and migrated), create, update, check-in, delete, validation |
 | `tests/api-candidates.test.ts` | Live, cached and fallback leads, mirror failover and backoff, exclusion of verified stores, that leads carry only factual fields, that the snapshot is labeled and dated |
 | `tests/api-geocode.test.ts` | Validation, SF-only results, caching, rate limiting |
+| `tests/api-scouts.test.ts` | Scout accounts and renames, attribution on pins and check-ins, visits and points, miles, groups and their ranking, Wrapped with Grok mocked and with the template fallback |
+| `tests/scouts-walks.test.ts`, `wrapped.test.ts` | Handles and keys, the walk estimate and its limits, SF-calendar rollups, group codes and tiers, constellations, the Wrapped window, the fiction filter |
 | `tests/api-bird-id.test.ts`, `bird-mode.test.ts` | The bird-ID request to xAI, its errors and rate limit, the age honesty rules, the Easter egg tap run, photo framing and zoom, age labels, the field log |
 | `tests/candidates.test.ts`, `sightings.test.ts`, `search.test.ts`, `osm-seed-script.test.ts` | Lead merging and dedupe, Google Places discovery, flavor, price and stock rules, input validation, sample data, search ranking, the snapshot script |
 
@@ -344,7 +449,7 @@ the `@/` alias and swaps two modules for stand-ins:
 ## Project layout
 
 ```
-src/app/api/            route handlers (pins, check-ins, candidates, geocode, setup, bird-id)
+src/app/api/            route handlers (pins, check-ins, candidates, geocode, setup, scouts, visits, groups, wrapped, bird-id, voice-parse)
 src/lib/solar/          sun position, elevation to t, the theme function, the live clock
 src/lib/                flavors, pricing, status, validation, dedupe, geo
 src/lib/server/         Postgres queries, Overpass, Nominatim, Google Places and xAI clients

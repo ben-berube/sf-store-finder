@@ -10,6 +10,7 @@ import {
   Pencil,
   Trash2,
   TriangleAlert,
+  UserRound,
   X,
 } from "lucide-react";
 import { useState } from "react";
@@ -19,10 +20,13 @@ import { FLAVORS, hasFlavor, otherFlavors } from "@/lib/flavors";
 import type { PinView } from "@/lib/pin-view";
 import { formatDollars } from "@/lib/pricing";
 import { SAMPLE_DATA_LABEL } from "@/lib/sample-pins";
+import { LEGACY_CONTRIBUTOR, creditLabel } from "@/lib/scouts";
 import { STOCK_META, checkinStockKey, type StockKey } from "@/lib/status";
 import { getDirectionsUrl, type CheckIn, type CheckInReport } from "@/lib/types";
 import { cx, formatDistance, formatWalk, timeAgo } from "@/lib/utils";
+import type { Visit } from "@/lib/visits";
 import { FlavorPuck, IconButton, StockBadge } from "./ui";
+import VisitCard from "./VisitCard";
 
 const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -55,6 +59,9 @@ export default function StoreDetail({
   onCheckIn,
   onEdit,
   onDelete,
+  meId,
+  visit,
+  onLogBought,
 }: {
   view: PinView;
   now: number;
@@ -66,6 +73,11 @@ export default function StoreDetail({
   onCheckIn: (report: CheckInReport) => void;
   onEdit: () => void;
   onDelete: () => void;
+  /** The scout on this device, to credit their own contributions as "you". */
+  meId: string | null;
+  /** The visit just recorded at this store, if any. */
+  visit: Visit | null;
+  onLogBought: (flavors: string[]) => Promise<boolean>;
 }) {
   const { pin, tier, stock, hood, fresh, distanceMi } = view;
   const { entries, loading } = useCheckins(pin, localCheckins, historyVersion);
@@ -76,6 +88,7 @@ export default function StoreDetail({
   const delta = tier && cityAvg !== null ? tier.mid - cityAvg : null;
   const source = sourceLink(pin.source_ref);
   const category = categoryLabel(pin.category);
+  const pinnedBy = creditLabel(pin.scout_id, pin.scout_handle, meId);
 
   return (
     <article className="flex h-full min-h-0 flex-col">
@@ -88,6 +101,26 @@ export default function StoreDetail({
           <h2 className="display mt-1 text-[26px] leading-[1.05] text-ink">{pin.name}</h2>
           <p className="mt-0.5 text-[13px] text-ink-dim">
             {[hood, pin.address].filter(Boolean).join(" · ") || "San Francisco"}
+          </p>
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-faint">
+            <UserRound size={12} className="flex-none" />
+            {pin.sample ? (
+              "Sample entry · no scout"
+            ) : pin.local ? (
+              "Pinned by you, on this device"
+            ) : (
+              <span className="min-w-0 truncate">
+                {pinnedBy ? (
+                  <>
+                    Pinned by <span className="font-semibold text-ink-dim">{pinnedBy}</span>
+                  </>
+                ) : (
+                  `Pinned ${LEGACY_CONTRIBUTOR}`
+                )}
+                {" · "}
+                {timeAgo(pin.created_at, now).toLowerCase()}
+              </span>
+            )}
           </p>
         </div>
         <IconButton label="Close" onClick={onClose} className="-mr-2 -mt-1">
@@ -203,6 +236,7 @@ export default function StoreDetail({
             <Ban size={12} />
             {notCarried ? "Marked: this store doesn't carry Zyn" : "This store doesn't carry Zyn at all"}
           </button>
+          {visit && <VisitCard key={visit.id} visit={visit} onLogBought={onLogBought} />}
         </section>
 
         {!notCarried && (
@@ -277,6 +311,12 @@ export default function StoreDetail({
                     </p>
                     <p className="text-[11px] text-ink-faint">
                       {timeAgo(entry.created_at, now)} · {DATE_FORMAT.format(new Date(entry.created_at))}
+                      {!entry.sample && !pin.local && (
+                        <>
+                          {" · "}
+                          <CheckinCredit label={creditLabel(entry.scout_id, entry.scout_handle, meId)} />
+                        </>
+                      )}
                     </p>
                   </li>
                 );
@@ -336,6 +376,16 @@ export default function StoreDetail({
         </footer>
       </div>
     </article>
+  );
+}
+
+function CheckinCredit({ label }: { label: string | null }) {
+  return label ? (
+    <>
+      by <span className="font-medium text-ink-dim">{label}</span>
+    </>
+  ) : (
+    <>{LEGACY_CONTRIBUTOR}</>
   );
 }
 

@@ -100,6 +100,7 @@ function SightingCard({
           <span className="mt-0.5 block truncate text-xs text-ink-faint">
             {hood ?? pin.address ?? "San Francisco"}
             {distanceMi !== null && <> · {formatDistance(distanceMi)}</>}
+            {pin.scout_handle && <> · by {pin.scout_handle}</>}
           </span>
         </span>
         <span className="flex-none text-right">
