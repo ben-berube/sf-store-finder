@@ -980,6 +980,22 @@ button:active > .puck {
   animation: radar-spin 0.9s linear infinite;
 }
 
+/* The mic while it is listening. */
+.voice-ping {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-line);
+  pointer-events: none;
+  animation: puck-ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-ping {
+    animation: none;
+  }
+}
+
 /* ── Google Maps integration ─────────────────── */
 
 /* Keep map internals snappy — no transition lag */
