@@ -431,24 +431,20 @@ describe("Zyn Wrapped", () => {
 
     // Grok writes two acceptable stories and one that talks about prices: that one is replaced.
     process.env.XAI_API_KEY = "test-key";
-    const sent: Array<{ model: string; messages: Array<{ content: string }> }> = [];
-    globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+    const sent: Array<{ model: string; input: Array<{ content: unknown }>; store: boolean }> = [];
+    const urls: string[] = [];
+    globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+      urls.push(String(url));
       sent.push(JSON.parse(String(init?.body)));
       return new Response(
         JSON.stringify({
-          choices: [
-            {
-              message: {
-                content: JSON.stringify({
-                  stories: [
-                    { month: 1, story: "You strolled into Mission Corner Market and a sea lion in sunglasses asked you to judge a poetry slam. You picked Cool Mint as the winner." },
-                    { month: 3, story: "Legend has it you found the price of everything was $2 that day, and the fog applauded." },
-                    { month: 7, story: "On the Fourth of July a cable car with opinions followed you to the door, humming. You shared some Wintergreen with it and it purred like a cat." },
-                  ],
-                }),
-              },
-            },
-          ],
+          output_text: JSON.stringify({
+            stories: [
+              { month: 1, story: "You strolled into Mission Corner Market and a sea lion in sunglasses asked you to judge a poetry slam. You picked Cool Mint as the winner." },
+              { month: 3, story: "Legend has it you found the price of everything was $2 that day, and the fog applauded." },
+              { month: 7, story: "On the Fourth of July a cable car with opinions followed you to the door, humming. You shared some Wintergreen with it and it purred like a cat." },
+            ],
+          }),
         }),
         { status: 200, headers: { "content-type": "application/json" } }
       );
@@ -468,7 +464,10 @@ describe("Zyn Wrapped", () => {
     );
     assert.doesNotMatch(stories[1].text, /\$|price/i);
     assert.equal(sent.length, 1);
-    assert.match(sent[0].messages[0].content, /never mention prices/);
+    assert.equal(urls[0], "https://api.x.ai/v1/responses");
+    assert.match(String(sent[0].input[0].content), /never mention prices/);
+    assert.equal(sent[0].model, "grok-4.7");
+    assert.equal(sent[0].store, false);
 
     // Cached: Wrapped now includes them without asking Grok again.
     globalThis.fetch = (async () => {

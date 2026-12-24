@@ -1,25 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { hasDatabase } from "@/lib/db";
+import { clientIp, createRateLimiter } from "@/lib/server/rate-limit";
 import { noDatabaseResponse, serverError } from "@/lib/server/responses";
 import { createScout } from "@/lib/server/scouts-repo";
 
 export const dynamic = "force-dynamic";
 
-const WINDOW_MS = 60 * 60 * 1000;
-const PER_WINDOW = 20;
-const recent = new Map<string, number[]>();
-
-function rateLimited(ip: string, now: number): boolean {
-  const times = (recent.get(ip) ?? []).filter((time) => now - time < WINDOW_MS);
-  if (times.length >= PER_WINDOW) {
-    recent.set(ip, times);
-    return true;
-  }
-  times.push(now);
-  recent.set(ip, times);
-  if (recent.size > 5000) recent.clear();
-  return false;
-}
+const allowNewScout = createRateLimiter({ limit: 20, windowMs: 60 * 60 * 1000 });
 
 /**
  * Issues a scout account: no email, no password. The response carries the
@@ -27,8 +14,7 @@ function rateLimited(ip: string, now: number): boolean {
  */
 export async function POST(request: NextRequest) {
   if (!hasDatabase()) return noDatabaseResponse();
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (rateLimited(ip, Date.now())) {
+  if (!allowNewScout(clientIp(request.headers))) {
     return NextResponse.json({ error: "Too many new accounts from here. Try again later." }, { status: 429 });
   }
   try {

@@ -6,6 +6,7 @@ import {
   type StoryPrompt,
   type WrappedStory,
 } from "@/lib/wrapped";
+import { XAI_DEFAULT_MODEL, xaiKey, xaiStructured } from "./xai";
 
 /*
  * Made-up visit stories for Zyn Wrapped, written by Grok (xAI) on the server.
@@ -13,12 +14,14 @@ import {
  * like a store fact, and anything missing or rejected falls back to a template.
  */
 
-const DEFAULT_BASE_URL = "https://api.x.ai/v1";
-const DEFAULT_MODEL = "grok-4.7";
 const TIMEOUT_MS = 20_000;
 
 export function storiesConfigured(): boolean {
-  return Boolean(process.env.XAI_API_KEY);
+  return Boolean(xaiKey());
+}
+
+function storyModel(): string {
+  return process.env.XAI_STORY_MODEL?.trim() || XAI_DEFAULT_MODEL;
 }
 
 export const STORY_SYSTEM_PROMPT = [
@@ -68,39 +71,21 @@ function promptFor(prompts: readonly StoryPrompt[]): string {
 }
 
 /** Asks Grok for one story per prompt. Returns only stories that pass the fiction filter. */
-export async function grokStories(
-  prompts: readonly StoryPrompt[],
-  fetcher: typeof fetch = fetch
-): Promise<Map<number, string>> {
-  const key = process.env.XAI_API_KEY;
+export async function grokStories(prompts: readonly StoryPrompt[]): Promise<Map<number, string>> {
   const accepted = new Map<number, string>();
-  if (!key || prompts.length === 0) return accepted;
-  const base = (process.env.XAI_BASE_URL || DEFAULT_BASE_URL).replace(/\/$/, "");
+  if (!xaiKey() || prompts.length === 0) return accepted;
   try {
-    const response = await fetcher(`${base}/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: process.env.XAI_MODEL || DEFAULT_MODEL,
-        messages: [
-          { role: "system", content: STORY_SYSTEM_PROMPT },
-          { role: "user", content: promptFor(prompts) },
-        ],
-        response_format: {
-          type: "json_schema",
-          json_schema: { name: "wrapped_stories", strict: true, schema: SCHEMA },
-        },
-        temperature: 1,
-      }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (!response.ok) return accepted;
-    const body = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
-    const content = body.choices?.[0]?.message?.content;
-    if (!content) return accepted;
-    const parsed = JSON.parse(content) as { stories?: Array<{ month?: unknown; story?: unknown }> };
+    const parsed = (await xaiStructured({
+      model: storyModel(),
+      system: STORY_SYSTEM_PROMPT,
+      content: [{ type: "input_text", text: promptFor(prompts) }],
+      schemaName: "wrapped_stories",
+      schema: SCHEMA,
+      reasoningEffort: "low",
+      timeoutMs: TIMEOUT_MS,
+    })) as { stories?: Array<{ month?: unknown; story?: unknown }> } | null;
     const wanted = new Set(prompts.map((p) => p.month));
-    for (const entry of parsed.stories ?? []) {
+    for (const entry of parsed?.stories ?? []) {
       if (typeof entry.month !== "number" || !wanted.has(entry.month) || accepted.has(entry.month)) continue;
       if (isAcceptableStory(entry.story)) accepted.set(entry.month, entry.story.trim().slice(0, STORY_MAX));
     }
@@ -130,13 +115,12 @@ export async function cachedStories(scoutId: string, year: number): Promise<Wrap
 export async function ensureStories(
   scoutId: string,
   year: number,
-  prompts: readonly StoryPrompt[],
-  fetcher: typeof fetch = fetch
+  prompts: readonly StoryPrompt[]
 ): Promise<WrappedStory[]> {
   const cached = new Map((await cachedStories(scoutId, year)).map((story) => [story.month, story]));
   const missing = prompts.filter((p) => cached.get(p.month)?.visitId !== p.visitId);
   if (missing.length > 0) {
-    const written = await grokStories(missing, fetcher);
+    const written = await grokStories(missing);
     for (const prompt of missing) {
       const grok = written.get(prompt.month);
       const story: WrappedStory = {
